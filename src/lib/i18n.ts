@@ -148,6 +148,10 @@ export const dictionaries = {
       save: 'حفظ',
       close: 'إغلاق',
       savedNotice: 'تم الحفظ محلياً بنجاح',
+      exportSuccess: 'تم تصدير النسخة الاحتياطية بنجاح.',
+      importSuccess: 'تمت استعادة البيانات المحلية بنجاح.',
+      importError: 'ملف النسخة الاحتياطية غير صالح أو تالف.',
+      clearSuccess: 'تم مسح جميع البيانات المحلية.',
     },
     common: {
       loading: 'جارٍ التحميل...',
@@ -299,6 +303,10 @@ export const dictionaries = {
       save: 'Save',
       close: 'Close',
       savedNotice: 'Saved locally',
+      exportSuccess: 'Backup JSON exported successfully.',
+      importSuccess: 'Backup data restored successfully.',
+      importError: 'Invalid or corrupted backup JSON file.',
+      clearSuccess: 'All local data cleared.',
     },
     common: {
       loading: 'Loading...',

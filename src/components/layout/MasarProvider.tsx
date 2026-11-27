@@ -35,5 +35,23 @@ export function MasarProvider({ children }: { children: React.ReactNode }) {
     }
   }, [theme]);
 
+  useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      'serviceWorker' in navigator &&
+      process.env.NODE_ENV === 'production'
+    ) {
+      const register = () => {
+        void navigator.serviceWorker.register('/sw.js').catch(() => {});
+      };
+      if (document.readyState === 'complete') {
+        register();
+      } else {
+        window.addEventListener('load', register, { once: true });
+        return () => window.removeEventListener('load', register);
+      }
+    }
+  }, []);
+
   return <>{children}</>;
 }

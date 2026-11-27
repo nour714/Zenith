@@ -22,6 +22,10 @@ export const metadata: Metadata = {
   title: 'Masar | مسار — Local-First Learning & Productivity',
   description:
     'Track YouTube playlists, write Markdown notes with Gemini AI, and manage tasks 100% locally in your browser.',
+  icons: {
+    icon: '/icons/icon-192.png',
+    apple: '/icons/icon-192.png',
+  },
 };
 
 export default function RootLayout({

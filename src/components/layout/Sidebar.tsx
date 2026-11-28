@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   BookOpen,
@@ -19,8 +19,8 @@ export type NavTab = 'playlists' | 'notes' | 'tasks' | 'settings';
 interface SidebarProps {
   activeTab: NavTab;
   onSelectTab: (tab: NavTab) => void;
-  mobileOpen: boolean;
-  onCloseMobile: () => void;
+  isOpen: boolean;
+  onClose: () => void;
   searchQuery?: string;
   onSearchChange?: (query: string) => void;
   selectedPlaylistId?: string | null;
@@ -36,23 +36,29 @@ const WORKSPACE_ITEMS: Array<{
   { id: 'tasks', icon: CheckSquare },
 ];
 
+export function MasarLogoIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      className={cn('h-5 w-5', className)}
+      aria-hidden="true"
+    >
+      <path
+        d="M5 17V7L12 13.5L19 7V17"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function GeometricMLogo() {
   return (
     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#141518] text-white shadow-xs">
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        className="h-4.5 w-4.5"
-        aria-hidden="true"
-      >
-        <path
-          d="M5 17V7L12 13.5L19 7V17"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+      <MasarLogoIcon className="h-4.5 w-4.5" />
     </div>
   );
 }
@@ -60,8 +66,8 @@ export function GeometricMLogo() {
 export function Sidebar({
   activeTab,
   onSelectTab,
-  mobileOpen,
-  onCloseMobile,
+  isOpen,
+  onClose,
   searchQuery: controlledSearch,
   onSearchChange,
   selectedPlaylistId,
@@ -72,6 +78,17 @@ export function Sidebar({
 
   const search = controlledSearch ?? internalSearch;
   const setSearch = onSearchChange ?? setInternalSearch;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   const tasks = useLiveQuery(() => db.tasks.toArray(), []);
   const videos = useLiveQuery(() => db.videos.toArray(), []);
@@ -116,15 +133,24 @@ export function Sidebar({
     );
   }, [playlists, search]);
 
+  const closeIfMobile = () => {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(max-width: 1023px)').matches
+    ) {
+      onClose();
+    }
+  };
+
   const handleSelect = (tab: NavTab) => {
     onSelectTab(tab);
-    onCloseMobile();
+    closeIfMobile();
   };
 
   const handlePlaylistClick = (playlistId: string) => {
     onSelectTab('playlists');
     onSelectPlaylist?.(playlistId);
-    onCloseMobile();
+    closeIfMobile();
   };
 
   const sidebarBody = (
@@ -151,9 +177,9 @@ export function Sidebar({
 
           <button
             type="button"
-            onClick={onCloseMobile}
+            onClick={onClose}
             aria-label={t.nav.menuClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518] lg:hidden"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -354,30 +380,56 @@ export function Sidebar({
 
   return (
     <>
-      {/* Desktop Floating White Secondary Sidebar */}
-      <aside
-        aria-label={t.nav.primaryNav}
-        className="sticky top-4 hidden h-[calc(100vh-2rem)] w-68 shrink-0 flex-col justify-between rounded-2xl border border-black/[0.06] bg-white/95 p-4 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] lg:flex"
+      {/* Desktop Collapsible Floating White Secondary Panel */}
+      <div
+        aria-hidden={!isOpen}
+        className={cn(
+          'sticky top-4 hidden h-[calc(100vh-2rem)] shrink-0 transition-all duration-200 ease-out lg:block',
+          isOpen
+            ? 'w-68 opacity-100'
+            : 'pointer-events-none -me-4 w-0 overflow-hidden opacity-0',
+        )}
       >
-        {sidebarBody}
-      </aside>
+        <aside
+          aria-label={t.nav.primaryNav}
+          className={cn(
+            'flex h-full w-68 flex-col justify-between rounded-2xl border border-black/[0.06] bg-white/95 p-4 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] transition-[transform,visibility] duration-200 ease-out',
+            isOpen
+              ? 'visible translate-x-0'
+              : 'invisible ltr:-translate-x-4 rtl:translate-x-4',
+          )}
+        >
+          {sidebarBody}
+        </aside>
+      </div>
 
       {/* Mobile RTL/LTR-Safe Slide-Over Drawer */}
-      {mobileOpen ? (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div
-            className="fixed inset-0 bg-black/25 backdrop-blur-xs"
-            onClick={onCloseMobile}
-            aria-hidden="true"
-          />
-          <aside
-            aria-label={t.nav.primaryNav}
-            className="fixed inset-y-3 start-3 z-50 flex w-72 max-w-[calc(100vw-1.5rem)] flex-col justify-between rounded-2xl border border-black/[0.06] bg-white p-4 shadow-[0_16px_40px_-12px_rgba(15,23,42,0.2)]"
-          >
-            {sidebarBody}
-          </aside>
-        </div>
-      ) : null}
+      <div
+        aria-hidden={!isOpen}
+        className={cn(
+          'fixed inset-0 z-50 transition-opacity duration-200 ease-out lg:hidden',
+          isOpen
+            ? 'pointer-events-auto opacity-100'
+            : 'pointer-events-none opacity-0',
+        )}
+      >
+        <div
+          className="fixed inset-0 bg-black/20 backdrop-blur-sm"
+          onClick={onClose}
+          aria-hidden="true"
+        />
+        <aside
+          aria-label={t.nav.primaryNav}
+          className={cn(
+            'fixed inset-y-3 start-3 z-50 flex w-72 max-w-[calc(100vw-1.5rem)] flex-col justify-between rounded-2xl border border-black/[0.06] bg-white p-4 shadow-[0_16px_40px_-12px_rgba(15,23,42,0.2)] transition-[transform,visibility] duration-200 ease-out',
+            isOpen
+              ? 'visible translate-x-0'
+              : 'invisible ltr:-translate-x-full rtl:translate-x-full',
+          )}
+        >
+          {sidebarBody}
+        </aside>
+      </div>
     </>
   );
 }

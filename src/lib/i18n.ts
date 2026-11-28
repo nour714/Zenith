@@ -30,6 +30,7 @@ export const dictionaries = {
       completedVideos: 'فيديوهات مكتملة',
       noPlaylistsYet: 'لا توجد قوائم بعد',
       localOffline: 'محفوظ على جهازك',
+      toggleSidebar: 'فتح/إغلاق القائمة الجانبية',
     },
     header: {
       languageToggle: 'AR / EN',
@@ -225,6 +226,7 @@ export const dictionaries = {
       completedVideos: 'Completed Videos',
       noPlaylistsYet: 'No playlists yet',
       localOffline: 'Saved on device',
+      toggleSidebar: 'Toggle sidebar panel',
     },
     header: {
       languageToggle: 'AR / EN',

@@ -13,7 +13,11 @@ import {
   type HeaderFilterConfig,
   type HeaderPrimaryAction,
 } from '@/components/layout/Header';
-import { type NavTab, Sidebar } from '@/components/layout/Sidebar';
+import {
+  MasarLogoIcon,
+  type NavTab,
+  Sidebar,
+} from '@/components/layout/Sidebar';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
@@ -54,7 +58,7 @@ export function AppShell({
   renderTab,
 }: AppShellProps) {
   const [internalTab, setInternalTab] = useState<NavTab>(initialTab);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
   const { t } = useTranslation();
 
   const activeTab = controlledTab ?? internalTab;
@@ -95,6 +99,25 @@ export function AppShell({
         className="sticky top-4 hidden h-[calc(100vh-2rem)] w-14 shrink-0 flex-col items-center justify-between py-2 lg:flex"
       >
         <div className="flex flex-col items-center gap-2 rounded-full bg-[#141518] p-2 shadow-md">
+          {/* Masar Logo Toggle Button */}
+          <button
+            type="button"
+            onClick={() => setIsPanelOpen((prev) => !prev)}
+            aria-label={t.nav.toggleSidebar}
+            title={t.nav.toggleSidebar}
+            aria-expanded={isPanelOpen}
+            className={cn(
+              'flex h-10 w-10 items-center justify-center rounded-full text-white transition-all',
+              isPanelOpen
+                ? 'bg-white/15 ring-1 ring-white/20'
+                : 'hover:bg-white/10',
+            )}
+          >
+            <MasarLogoIcon />
+          </button>
+
+          <div className="h-px w-6 bg-white/15" aria-hidden="true" />
+
           {RAIL_ITEMS.map(({ id, icon: Icon }) => {
             const isActive = activeTab === id;
             return (
@@ -146,12 +169,12 @@ export function AppShell({
         </button>
       </aside>
 
-      {/* Floating White Secondary Sidebar + Mobile Drawer */}
+      {/* Collapsible Floating White Secondary Panel + Mobile Drawer */}
       <Sidebar
         activeTab={activeTab}
         onSelectTab={setTab}
-        mobileOpen={mobileOpen}
-        onCloseMobile={() => setMobileOpen(false)}
+        isOpen={isPanelOpen}
+        onClose={() => setIsPanelOpen(false)}
         searchQuery={sidebarSearch}
         onSearchChange={onSidebarSearchChange}
         selectedPlaylistId={selectedPlaylistId}
@@ -162,7 +185,7 @@ export function AppShell({
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         <Header
           activeTab={activeTab}
-          onOpenMobileMenu={() => setMobileOpen(true)}
+          onOpenMobileMenu={() => setIsPanelOpen(true)}
           primaryAction={headerPrimaryAction}
           filterConfig={headerFilter}
         />

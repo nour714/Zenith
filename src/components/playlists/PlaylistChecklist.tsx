@@ -99,7 +99,7 @@ export function PlaylistChecklist({ videos }: PlaylistChecklistProps) {
                 rel="noopener noreferrer"
                 aria-label={`${t.playlists.watchVideo}: ${video.title}`}
                 title={t.playlists.watchVideo}
-                className="rounded-full p-1.5 text-[#62666F] transition-colors hover:bg-[#E9EBEE] hover:text-[#141518]"
+                className="rounded-full p-2.5 text-[#62666F] transition-colors hover:bg-[#E9EBEE] hover:text-[#141518] sm:p-1.5"
               >
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>

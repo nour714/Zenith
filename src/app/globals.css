@@ -22,6 +22,22 @@
 }
 
 @layer base {
+  a,
+  button,
+  input,
+  textarea,
+  select,
+  [role="option"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (max-width: 639px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    textarea {
+      font-size: 1rem;
+    }
+  }
+
   :where(a, button, [tabindex]):focus-visible {
     outline: 2px solid #141518;
     outline-offset: 2px;
@@ -65,11 +81,11 @@ body {
   }
 
   .masar-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#141518] px-5 py-2.5 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_8px_rgba(0,0,0,0.16)] transition-colors hover:bg-[#23252A] disabled:cursor-not-allowed disabled:bg-[#E4E6EA] disabled:text-[#666A73] disabled:shadow-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#141518] px-5 py-2.5 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_8px_rgba(0,0,0,0.16)] transition-colors hover:bg-[#23252A] motion-safe:enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-[#E4E6EA] disabled:text-[#666A73] disabled:shadow-none;
   }
 
   .masar-btn-secondary {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-full border border-black/[0.08] bg-white px-4 py-2 text-xs font-medium text-[#141518] shadow-xs transition-colors hover:bg-[#F7F8FA] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full border border-black/[0.08] bg-white px-4 py-2 text-xs font-medium text-[#141518] shadow-xs transition-colors hover:bg-[#F7F8FA] motion-safe:enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .masar-segmented-track {

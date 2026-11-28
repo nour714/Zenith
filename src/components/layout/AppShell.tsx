@@ -92,7 +92,7 @@ export function AppShell({
   );
 
   return (
-    <div className="min-h-screen bg-[#F1F2F4] p-3 text-[#141518] sm:p-4 lg:flex lg:gap-4">
+    <div className="min-h-dvh bg-[#F1F2F4] p-3 pb-24 text-[#141518] sm:p-4 sm:pb-24 lg:flex lg:gap-4 lg:pb-4">
       {/* Far-Start Floating Dark Icon Rail */}
       <aside
         aria-label={t.nav.primaryNav}
@@ -194,6 +194,41 @@ export function AppShell({
           {renderTab ? renderTab(activeTab) : defaultView}
         </main>
       </div>
+
+      {/* Mobile Floating Bottom Navigation Bar */}
+      <nav
+        aria-label={t.nav.primaryNav}
+        className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center justify-between gap-1 rounded-full bg-[#141518]/95 p-1.5 text-white shadow-[0_12px_32px_-8px_rgba(0,0,0,0.35)] backdrop-blur-md lg:hidden"
+      >
+        {(
+          [
+            ...RAIL_ITEMS,
+            { id: 'settings' as const, icon: Settings },
+          ] as const
+        ).map(({ id, icon: Icon }) => {
+          const isActive = activeTab === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setTab(id)}
+              aria-label={t.nav[id]}
+              aria-current={isActive ? 'page' : undefined}
+              className={cn(
+                'flex min-h-11 items-center justify-center gap-2 rounded-full px-3.5 text-xs font-semibold transition-colors focus-visible:outline-[#DDF867]',
+                isActive
+                  ? 'flex-1 bg-[#DDF867] text-[#141518] shadow-xs'
+                  : 'min-w-11 text-white/75 hover:bg-white/10 hover:text-white',
+              )}
+            >
+              <Icon size={18} aria-hidden="true" className="shrink-0" />
+              {isActive ? (
+                <span className="truncate">{t.nav[id]}</span>
+              ) : null}
+            </button>
+          );
+        })}
+      </nav>
     </div>
   );
 }

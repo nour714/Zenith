@@ -48,7 +48,7 @@ export function Header({
           type="button"
           onClick={onOpenMobileMenu}
           aria-label={t.nav.menuOpen}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#141518] shadow-xs transition-colors hover:bg-[#F7F8FA] lg:hidden"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#141518] shadow-xs transition-colors hover:bg-[#F7F8FA] sm:h-10 sm:w-10 lg:hidden"
         >
           <Menu className="h-4.5 w-4.5" aria-hidden="true" />
         </button>
@@ -57,13 +57,13 @@ export function Header({
           <p className="masar-section-label truncate">
             {t.header.breadcrumbs[activeTab]}
           </p>
-          <h1 className="truncate text-2xl font-bold tracking-tight text-[#141518] sm:text-3xl">
+          <h1 className="truncate text-xl font-bold tracking-tight text-[#141518] sm:text-3xl">
             {t.nav[activeTab]}
           </h1>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2.5">
+      <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end sm:gap-2.5">
         {filterConfig && filterConfig.options.length > 0 ? (
           <div
             role="group"

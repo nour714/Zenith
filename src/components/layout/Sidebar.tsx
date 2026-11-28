@@ -180,7 +180,7 @@ export function Sidebar({
             type="button"
             onClick={onClose}
             aria-label={t.nav.menuClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518]"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518] lg:h-8 lg:w-8"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

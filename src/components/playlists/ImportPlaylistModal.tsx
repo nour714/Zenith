@@ -179,7 +179,7 @@ export function ImportPlaylistModal({
             onClick={onClose}
             disabled={loading}
             aria-label={t.playlists.cancel}
-            className="rounded-full p-1.5 text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518] disabled:opacity-50"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518] disabled:opacity-50 sm:h-8 sm:w-8"
           >
             <X className="h-5 w-5" />
           </button>
@@ -237,7 +237,7 @@ export function ImportPlaylistModal({
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="masar-btn-secondary px-4 py-2"
+              className="masar-btn-secondary h-10 px-4 py-2"
             >
               {t.playlists.cancel}
             </button>
@@ -245,7 +245,7 @@ export function ImportPlaylistModal({
             <button
               type="submit"
               disabled={loading || !url.trim()}
-              className="masar-btn-primary px-5 py-2"
+              className="masar-btn-primary h-10 px-5 py-2"
             >
               {loading ? (
                 <>

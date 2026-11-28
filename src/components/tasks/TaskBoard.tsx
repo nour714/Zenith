@@ -174,7 +174,7 @@ export function TaskBoard({
               type="button"
               onClick={closeForm}
               aria-label={t.tasks.cancelEdit}
-              className="rounded-full p-1 text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518]"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518] sm:h-8 sm:w-8"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -210,7 +210,7 @@ export function TaskBoard({
                 aria-label={t.tasks.dueDateLabel}
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-xs tabular-nums text-[#141518] focus:border-black/15 focus:bg-white md:col-span-2"
+                className="min-h-[42px] rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-start text-xs tabular-nums text-[#141518] focus:border-black/15 focus:bg-white md:col-span-2"
               />
 
               <MasarSelect

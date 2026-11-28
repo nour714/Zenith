@@ -152,7 +152,7 @@ export function AiAssistantPanel({
 
       <form
         onSubmit={handleChatSubmit}
-        className="mt-3.5 flex flex-nowrap items-center gap-2"
+        className="mt-3.5 flex flex-col gap-2 sm:flex-row sm:items-center"
       >
         <input
           type="text"
@@ -166,7 +166,7 @@ export function AiAssistantPanel({
         <button
           type="submit"
           disabled={loading || !prompt.trim()}
-          className="masar-btn-primary shrink-0 px-5 py-2.5 text-sm"
+          className="masar-btn-primary min-h-11 w-full shrink-0 px-5 py-2.5 text-sm sm:min-h-0 sm:w-auto"
         >
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

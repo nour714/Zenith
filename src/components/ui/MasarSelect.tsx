@@ -126,7 +126,7 @@ export function MasarSelect({
         onClick={() => (open ? setOpen(false) : openMenu())}
         onKeyDown={handleTriggerKeyDown}
         className={cn(
-          'flex w-full items-center justify-between gap-2 text-start text-xs text-[#141518] transition-colors',
+          'flex min-h-10 w-full items-center justify-between gap-2 text-start text-xs text-[#141518] transition-colors sm:min-h-0',
           variant === 'pill'
             ? 'rounded-full border border-black/[0.08] bg-white py-2 ps-3.5 pe-3 font-medium shadow-xs hover:bg-[#F7F8FA]'
             : 'rounded-xl border border-black/[0.06] bg-[#F4F5F7] py-2.5 ps-3.5 pe-3 hover:bg-[#ECEEF1]',
@@ -152,7 +152,7 @@ export function MasarSelect({
           role="listbox"
           aria-label={ariaLabel}
           className={cn(
-            'absolute top-full z-50 mt-1.5 max-h-60 min-w-full overflow-y-auto overscroll-contain rounded-2xl border border-black/[0.08] bg-white p-1.5 shadow-[0_16px_40px_-12px_rgba(15,23,42,0.18)]',
+            'absolute top-full z-50 mt-1.5 max-h-60 min-w-full max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-black/[0.08] bg-white p-1.5 shadow-[0_16px_40px_-12px_rgba(15,23,42,0.18)]',
             align === 'end' ? 'end-0' : 'start-0',
           )}
         >
@@ -167,7 +167,7 @@ export function MasarSelect({
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={() => selectOption(option.value)}
                 className={cn(
-                  'flex cursor-pointer items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-start text-xs transition-colors',
+                  'flex cursor-pointer items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-start text-xs transition-colors sm:py-2',
                   isSelected
                     ? 'bg-[#141518] font-semibold text-white'
                     : isHighlighted

@@ -101,7 +101,7 @@ export function PlaylistCard({
               rel="noopener noreferrer"
               aria-label={t.playlists.openPlaylist}
               title={t.playlists.openPlaylist}
-              className="rounded-full p-2 text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518]"
+              className="rounded-full p-2.5 text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518] sm:p-2"
             >
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>
@@ -111,7 +111,7 @@ export function PlaylistCard({
               onClick={() => setConfirmOpen(true)}
               aria-label={t.playlists.deletePlaylist}
               title={t.playlists.deletePlaylist}
-              className="rounded-full p-2 text-[#666A73] transition-colors hover:bg-[#EF5A5A]/10 hover:text-[#EF5A5A]"
+              className="rounded-full p-2.5 text-[#666A73] transition-colors hover:bg-[#EF5A5A]/10 hover:text-[#EF5A5A] sm:p-2"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -123,7 +123,7 @@ export function PlaylistCard({
               aria-label={
                 expanded ? t.playlists.hideVideos : t.playlists.showVideos
               }
-              className="masar-btn-secondary px-3.5 py-2"
+              className="masar-btn-secondary min-h-10 px-3.5 py-2 sm:min-h-0"
             >
               <span>
                 {expanded ? t.playlists.hideVideos : t.playlists.showVideos}

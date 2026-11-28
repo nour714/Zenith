@@ -350,7 +350,7 @@ export function NotebookWorkspace({
                         ? t.notes.hideNotesList
                         : t.notes.showNotesList
                     }
-                    className="masar-btn-secondary px-3 py-1.5"
+                    className="masar-btn-secondary min-h-10 px-3 py-2 sm:min-h-0 sm:py-1.5"
                   >
                     {notesListOpen ? (
                       <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
@@ -398,7 +398,7 @@ export function NotebookWorkspace({
                   <button
                     type="button"
                     onClick={() => handleExportMarkdown(activeNote)}
-                    className="masar-btn-secondary px-3.5 py-1.5"
+                    className="masar-btn-secondary min-h-10 px-3.5 py-2 sm:min-h-0 sm:py-1.5"
                   >
                     <Download className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{t.notes.exportMd}</span>
@@ -407,7 +407,7 @@ export function NotebookWorkspace({
                   <button
                     type="button"
                     onClick={() => setNoteToDelete(activeNote)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#EF5A5A]/25 bg-[#EF5A5A]/10 px-3.5 py-1.5 text-xs font-medium text-[#B91C1C] transition-colors hover:bg-[#EF5A5A]/15"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#EF5A5A]/25 bg-[#EF5A5A]/10 px-3.5 py-2 text-xs font-medium text-[#B91C1C] transition-colors hover:bg-[#EF5A5A]/15 sm:min-h-0 sm:py-1.5"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{t.notes.deleteNote}</span>
@@ -525,7 +525,7 @@ export function NotebookWorkspace({
                         })
                       }
                       placeholder={t.notes.contentPlaceholder}
-                      className="h-full min-h-[420px] w-full flex-1 resize-y rounded-xl border border-black/[0.06] bg-[#F4F5F7] p-4 text-sm leading-relaxed text-[#141518] placeholder:text-[#62666F] focus:border-black/15 focus:bg-white"
+                      className="h-full min-h-[260px] w-full flex-1 resize-y rounded-xl border border-black/[0.06] bg-[#F4F5F7] p-4 text-sm leading-relaxed text-[#141518] placeholder:text-[#62666F] focus:border-black/15 focus:bg-white sm:min-h-[360px] lg:min-h-[420px]"
                     />
                   </div>
                 ) : null}
@@ -535,7 +535,7 @@ export function NotebookWorkspace({
                     <p className="masar-section-label px-1">
                       {t.notes.previewLabel}
                     </p>
-                    <div className="h-full min-h-[420px] flex-1 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl border border-black/[0.06] bg-white p-4">
+                    <div className="h-full min-h-[260px] flex-1 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl border border-black/[0.06] bg-white p-4 sm:min-h-[360px] lg:min-h-[420px]">
                       <MarkdownPreview
                         content={activeNote.content}
                         emptyPlaceholder={t.notes.previewEmptyPlaceholder}

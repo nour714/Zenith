@@ -263,7 +263,7 @@ export function SettingsModal({
                   showKey ? t.settings.aiHideKey : t.settings.aiShowKey
                 }
                 title={showKey ? t.settings.aiHideKey : t.settings.aiShowKey}
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-[#666A73] transition-colors hover:bg-white hover:text-[#141518]"
+                className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-[#666A73] transition-colors hover:bg-white hover:text-[#141518]"
               >
                 {showKey ? (
                   <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -363,7 +363,7 @@ export function SettingsModal({
               <button
                 type="button"
                 onClick={() => void handleExport()}
-                className="masar-btn-primary px-5 py-2.5 text-sm"
+                className="masar-btn-primary min-h-10 w-full px-5 py-2.5 text-sm sm:w-auto"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 <span>{t.settings.exportJson}</span>
@@ -382,11 +382,11 @@ export function SettingsModal({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
               <div
                 role="group"
                 aria-label={t.settings.importModeLabel}
-                className="masar-segmented-track"
+                className="masar-segmented-track self-start sm:self-auto"
               >
                 {(
                   [
@@ -412,7 +412,7 @@ export function SettingsModal({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="masar-btn-secondary px-4 py-2"
+                className="masar-btn-secondary min-h-10 flex-1 px-4 py-2 sm:flex-initial"
               >
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t.settings.importJson}</span>
@@ -443,7 +443,7 @@ export function SettingsModal({
             <button
               type="button"
               onClick={() => setConfirmClearOpen(true)}
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-full border border-[#EF5A5A]/30 bg-[#EF5A5A]/10 px-4 py-2 text-xs font-medium text-[#B91C1C] transition-colors hover:bg-[#EF5A5A]/15 sm:self-center"
+              className="inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#EF5A5A]/30 bg-[#EF5A5A]/10 px-4 py-2 text-xs font-medium text-[#B91C1C] transition-colors hover:bg-[#EF5A5A]/15 sm:w-auto sm:self-center"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t.settings.clearData}</span>

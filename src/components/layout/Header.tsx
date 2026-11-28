@@ -22,6 +22,7 @@ interface HeaderProps {
   activeTab: NavTab;
   onOpenMobileMenu: () => void;
   onQuickImport?: () => void;
+  showImportCta?: boolean;
   filterConfig?: HeaderFilterConfig;
 }
 
@@ -29,6 +30,7 @@ export function Header({
   activeTab,
   onOpenMobileMenu,
   onQuickImport,
+  showImportCta = true,
   filterConfig,
 }: HeaderProps) {
   const { t, lang } = useTranslation();
@@ -96,7 +98,7 @@ export function Header({
           </span>
         </button>
 
-        {onQuickImport ? (
+        {onQuickImport && showImportCta ? (
           <button
             type="button"
             onClick={onQuickImport}

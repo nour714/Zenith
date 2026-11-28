@@ -2,10 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   CheckCircle2,
   Download,
+  Eye,
+  EyeOff,
   KeyRound,
-  Settings,
+  Languages,
   Trash2,
   Upload,
   X,
@@ -18,6 +21,7 @@ import {
   serializeBackup,
 } from '@/lib/backup';
 import { useTranslation } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import {
   DEFAULT_GEMINI_MODEL,
   type Language,
@@ -29,6 +33,8 @@ interface SettingsModalProps {
   onClose: () => void;
   inline?: boolean;
 }
+
+const GEMINI_PRESETS = ['gemini-2.5-flash', 'gemini-2.5-pro'] as const;
 
 export function SettingsModal({
   open,
@@ -46,7 +52,9 @@ export function SettingsModal({
   const setGeminiApiKey = useSettingsStore((s) => s.setGeminiApiKey);
   const setGeminiModel = useSettingsStore((s) => s.setGeminiModel);
 
+  const [showKey, setShowKey] = useState(false);
   const [importMode, setImportMode] = useState<BackupImportMode>('merge');
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [notice, setNotice] = useState<{
     type: 'success' | 'error';
     text: string;
@@ -105,39 +113,32 @@ export function SettingsModal({
     }
   };
 
-  const handleClearData = async () => {
-    if (!window.confirm(t.settings.confirmClear)) return;
+  const handleConfirmClear = async () => {
     await clearAllLocalData();
+    setConfirmClearOpen(false);
     setNotice({ type: 'success', text: t.settings.clearSuccess });
   };
 
-  const content = (
-    <div className="masar-card space-y-6 p-6">
-      {/* Header */}
-      <div className="flex items-start justify-between gap-3 border-b border-black/[0.06] pb-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#141518] text-white shadow-xs">
-            <Settings className="h-5 w-5" aria-hidden="true" />
-          </div>
+  const cards = (
+    <div className="space-y-4">
+      {!inline ? (
+        <div className="flex items-center justify-between px-1">
           <div>
             <h2 className="text-lg font-bold text-[#141518]">
               {t.settings.title}
             </h2>
             <p className="text-xs text-[#666A73]">{t.settings.subtitle}</p>
           </div>
-        </div>
-
-        {!inline ? (
           <button
             type="button"
             onClick={onClose}
             aria-label={t.settings.close}
-            className="rounded-full p-1.5 text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518]"
+            className="masar-btn-secondary h-8 w-8 p-0"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
 
       {/* Status notice */}
       {notice ? (
@@ -145,47 +146,81 @@ export function SettingsModal({
           role={notice.type === 'error' ? 'alert' : 'status'}
           className={
             notice.type === 'success'
-              ? 'flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800'
-              : 'rounded-xl border border-[#EF5A5A]/25 bg-[#EF5A5A]/10 px-3.5 py-2.5 text-xs font-medium text-[#B91C1C]'
+              ? 'flex items-center gap-2 rounded-2xl border border-emerald-500/20 bg-white px-4 py-3 text-xs font-medium text-emerald-800 shadow-xs'
+              : 'rounded-2xl border border-[#EF5A5A]/25 bg-white px-4 py-3 text-xs font-medium text-[#B91C1C] shadow-xs'
           }
         >
           {notice.type === 'success' ? (
-            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <CheckCircle2
+              className="h-4 w-4 shrink-0 text-emerald-500"
+              aria-hidden="true"
+            />
           ) : null}
           <span>{notice.text}</span>
         </div>
       ) : null}
 
-      {/* Language */}
-      <section className="space-y-3">
-        <h3 className="masar-section-label">{t.settings.appearanceSection}</h3>
-        <div className="max-w-sm">
-          <label
-            htmlFor="settings-lang-select"
-            className="block text-xs font-medium text-[#666A73]"
+      {/* Card 1: Language */}
+      <section className="masar-card p-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F7] text-[#141518]">
+              <Languages className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-[#141518]">
+                {t.settings.appearanceSection}
+              </h3>
+              <p className="mt-0.5 text-xs text-[#666A73]">
+                {t.settings.languageDesc}
+              </p>
+            </div>
+          </div>
+
+          <div
+            role="group"
+            aria-label={t.settings.languageLabel}
+            className="masar-segmented-track shrink-0 self-start sm:self-center"
           >
-            {t.settings.languageLabel}
-          </label>
-          <select
-            id="settings-lang-select"
-            value={safeLang}
-            onChange={(e) => {
-              setLang(e.target.value as Language);
-              setNotice({ type: 'success', text: t.settings.savedNotice });
-            }}
-            className="mt-1.5 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3 py-2 text-sm text-[#141518] focus:border-[#141518]/30 focus:bg-white focus:outline-none"
-          >
-            <option value="ar">العربية (RTL)</option>
-            <option value="en">English (LTR)</option>
-          </select>
+            {(
+              [
+                ['ar', 'العربية (RTL)'],
+                ['en', 'English (LTR)'],
+              ] as const
+            ).map(([code, label]) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => {
+                  setLang(code);
+                  setNotice({ type: 'success', text: t.settings.savedNotice });
+                }}
+                aria-pressed={safeLang === code}
+                className={cn(
+                  safeLang === code
+                    ? 'masar-segmented-pill-active'
+                    : 'masar-segmented-pill',
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* AI BYOK */}
-      <section className="space-y-3 border-t border-black/[0.06] pt-5">
-        <div className="flex items-center gap-2">
-          <KeyRound className="h-4 w-4 text-[#141518]" aria-hidden="true" />
-          <h3 className="masar-section-label">{t.settings.aiSection}</h3>
+      {/* Card 2: Gemini AI (BYOK) */}
+      <section className="masar-card space-y-4 p-5">
+        <div className="flex items-start gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#141518] text-white">
+            <KeyRound className="h-4 w-4" aria-hidden="true" />
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold text-[#141518]">
+              {t.settings.aiSection}
+            </h3>
+            <p className="mt-0.5 text-xs text-[#666A73]">{t.settings.aiDesc}</p>
+          </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -196,113 +231,238 @@ export function SettingsModal({
             >
               {t.settings.aiKeyLabel}
             </label>
-            <input
-              id="settings-gemini-key"
-              type="password"
-              dir="ltr"
-              value={safeKey}
-              onChange={(e) => setGeminiApiKey(e.target.value)}
-              placeholder={t.settings.aiKeyPlaceholder}
-              className="mt-1.5 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3 py-2 text-sm text-[#141518] placeholder:text-[#9498A1] focus:border-[#141518]/30 focus:bg-white focus:outline-none"
-            />
-            <p className="mt-1.5 text-[11px] text-[#666A73]">
+            <div className="relative mt-1.5">
+              <input
+                id="settings-gemini-key"
+                type={showKey ? 'text' : 'password'}
+                dir="ltr"
+                value={safeKey}
+                onChange={(e) => setGeminiApiKey(e.target.value)}
+                placeholder={t.settings.aiKeyPlaceholder}
+                className="w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] py-2 ps-3 pe-10 text-sm text-[#141518] placeholder:text-[#9498A1] focus:border-[#141518]/30 focus:bg-white focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowKey((prev) => !prev)}
+                aria-label={
+                  showKey ? t.settings.aiHideKey : t.settings.aiShowKey
+                }
+                title={showKey ? t.settings.aiHideKey : t.settings.aiShowKey}
+                className="absolute top-1/2 end-2 -translate-y-1/2 rounded-full p-1.5 text-[#666A73] transition-colors hover:bg-white hover:text-[#141518]"
+              >
+                {showKey ? (
+                  <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-[#666A73]">
               {t.settings.aiKeyHint}
             </p>
           </div>
 
           <div>
-            <label
-              htmlFor="settings-gemini-model"
-              className="block text-xs font-medium text-[#666A73]"
-            >
+            <span className="block text-xs font-medium text-[#666A73]">
               {t.settings.aiModelLabel}
-            </label>
+            </span>
+            <div
+              role="group"
+              aria-label={t.settings.aiModelLabel}
+              className="masar-segmented-track mt-1.5 w-full"
+            >
+              {GEMINI_PRESETS.map((preset) => {
+                const isSelected = safeModel === preset;
+                return (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => {
+                      setGeminiModel(preset);
+                      setNotice({
+                        type: 'success',
+                        text: t.settings.savedNotice,
+                      });
+                    }}
+                    className={cn(
+                      'flex-1 font-mono text-[11px]',
+                      isSelected
+                        ? 'masar-segmented-pill-active'
+                        : 'masar-segmented-pill',
+                    )}
+                  >
+                    {preset}
+                  </button>
+                );
+              })}
+            </div>
             <input
               id="settings-gemini-model"
               type="text"
               dir="ltr"
+              aria-label={t.settings.aiModelLabel}
               value={safeModel}
               onChange={(e) => setGeminiModel(e.target.value)}
               placeholder={DEFAULT_GEMINI_MODEL}
-              className="mt-1.5 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3 py-2 text-sm text-[#141518] placeholder:text-[#9498A1] focus:border-[#141518]/30 focus:bg-white focus:outline-none"
+              className="mt-2 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3 py-1.5 font-mono text-xs text-[#141518] placeholder:text-[#9498A1] focus:border-[#141518]/30 focus:bg-white focus:outline-none"
             />
           </div>
         </div>
       </section>
 
-      {/* JSON Backup & Restore */}
-      <section className="space-y-4 border-t border-black/[0.06] pt-5">
-        <h3 className="masar-section-label">{t.settings.backupSection}</h3>
+      {/* Card 3: Backup & Restore */}
+      <section className="masar-card space-y-4 p-5">
+        <div>
+          <h3 className="text-sm font-semibold text-[#141518]">
+            {t.settings.backupSection}
+          </h3>
+          <p className="mt-0.5 text-xs text-[#666A73]">
+            {t.settings.backupDesc}
+          </p>
+        </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-          <div className="flex-1">
-            <label
-              htmlFor="settings-import-mode"
-              className="block text-xs font-medium text-[#666A73]"
-            >
-              {t.settings.importModeLabel}
-            </label>
-            <select
-              id="settings-import-mode"
-              value={importMode}
-              onChange={(e) =>
-                setImportMode(e.target.value as BackupImportMode)
-              }
-              className="mt-1.5 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3 py-2 text-xs font-medium text-[#141518] focus:border-[#141518]/30 focus:bg-white focus:outline-none"
-            >
-              <option value="merge">{t.settings.importMerge}</option>
-              <option value="replace">{t.settings.importReplace}</option>
-            </select>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="application/json,.json"
+          onChange={(e) => void handleImportFile(e)}
+          className="hidden"
+        />
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          {/* Export block */}
+          <div className="flex flex-col justify-between gap-3 rounded-xl border border-black/[0.06] bg-[#F7F8FA] p-3.5">
+            <div>
+              <p className="text-xs font-semibold text-[#141518]">
+                {t.settings.exportTitle}
+              </p>
+              <p className="mt-0.5 text-[11px] text-[#666A73]">
+                {t.settings.exportDesc}
+              </p>
+            </div>
+            <div>
+              <button
+                type="button"
+                onClick={() => void handleExport()}
+                className="masar-btn-primary px-4 py-2"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t.settings.exportJson}</span>
+              </button>
+            </div>
           </div>
 
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="application/json,.json"
-            onChange={(e) => void handleImportFile(e)}
-            className="hidden"
-          />
+          {/* Import block: Import Mode paired directly beside Import JSON */}
+          <div className="flex flex-col justify-between gap-3 rounded-xl border border-black/[0.06] bg-[#F7F8FA] p-3.5">
+            <div>
+              <p className="text-xs font-semibold text-[#141518]">
+                {t.settings.importTitle}
+              </p>
+              <p className="mt-0.5 text-[11px] text-[#666A73]">
+                {t.settings.importModeLabel}
+              </p>
+            </div>
 
-          <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <div
+                role="group"
+                aria-label={t.settings.importModeLabel}
+                className="masar-segmented-track"
+              >
+                {(
+                  [
+                    ['merge', t.settings.importMerge],
+                    ['replace', t.settings.importReplace],
+                  ] as const
+                ).map(([modeValue, label]) => (
+                  <button
+                    key={modeValue}
+                    type="button"
+                    onClick={() => setImportMode(modeValue)}
+                    className={cn(
+                      importMode === modeValue
+                        ? 'masar-segmented-pill-active'
+                        : 'masar-segmented-pill',
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="masar-btn-secondary px-4 py-2"
+              >
+                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t.settings.importJson}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Card 4: Danger Zone */}
+      <section className="rounded-2xl border border-[#EF5A5A]/25 bg-white p-5 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.06)]">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EF5A5A]/12 text-[#EF5A5A]">
+              <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-[#141518]">
+                {t.settings.dangerZoneTitle}
+              </h3>
+              <p className="mt-0.5 text-xs text-[#666A73]">
+                {t.settings.dangerZoneDesc}
+              </p>
+            </div>
+          </div>
+
+          {!confirmClearOpen ? (
             <button
               type="button"
-              onClick={() => void handleExport()}
-              className="masar-btn-primary px-4 py-2"
-            >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t.settings.exportJson}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="masar-btn-secondary px-4 py-2"
-            >
-              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t.settings.importJson}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => void handleClearData()}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#EF5A5A]/25 bg-[#EF5A5A]/10 px-4 py-2 text-xs font-medium text-[#B91C1C] transition-colors hover:bg-[#EF5A5A]/15"
+              onClick={() => setConfirmClearOpen(true)}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-full border border-[#EF5A5A]/30 bg-[#EF5A5A]/10 px-4 py-2 text-xs font-medium text-[#B91C1C] transition-colors hover:bg-[#EF5A5A]/15 sm:self-center"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t.settings.clearData}</span>
             </button>
-          </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
+              <span className="text-xs font-medium text-[#B91C1C]">
+                {t.settings.confirmClearPrompt}
+              </span>
+              <button
+                type="button"
+                onClick={() => setConfirmClearOpen(false)}
+                className="masar-btn-secondary px-3 py-1.5"
+              >
+                {t.settings.cancelClearAction}
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleConfirmClear()}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#EF5A5A] px-3.5 py-1.5 text-xs font-medium text-white shadow-xs transition-colors hover:bg-[#DC2626]"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t.settings.confirmClearAction}</span>
+              </button>
+            </div>
+          )}
         </div>
       </section>
     </div>
   );
 
   if (inline) {
-    return <div className="mx-auto max-w-4xl">{content}</div>;
+    return <div className="mx-auto max-w-4xl">{cards}</div>;
   }
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/30 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/20 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={t.settings.title}
@@ -310,7 +470,9 @@ export function SettingsModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-2xl">{content}</div>
+      <div className="w-full max-w-2xl rounded-2xl border border-black/[0.06] bg-[#F1F2F4] p-5 shadow-[0_24px_48px_-16px_rgba(15,23,42,0.16)]">
+        {cards}
+      </div>
     </div>
   );
 }

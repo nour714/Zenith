@@ -44,24 +44,20 @@ export function ProgressRing({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="currentColor"
+          stroke="#E9EBEE"
           strokeWidth={strokeWidth}
-          className="text-[#E9EBEE]"
         />
         <circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="currentColor"
+          stroke="#141518"
           strokeWidth={strokeWidth}
           strokeDasharray={circumference}
           strokeDashoffset={offset}
           strokeLinecap="round"
-          className={cn(
-            'transition-all duration-300',
-            clamped === 100 ? 'text-emerald-500' : 'text-[#141518]',
-          )}
+          className="transition-all duration-300"
         />
       </svg>
       <span className="absolute text-[11px] font-bold tabular-nums text-[#141518]">

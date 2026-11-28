@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { AppShell } from '@/components/layout/AppShell';
 import type { HeaderFilterConfig } from '@/components/layout/Header';
 import type { NavTab } from '@/components/layout/Sidebar';
@@ -15,7 +16,7 @@ import {
 } from '@/components/playlists/PlaylistsWorkspace';
 import { SettingsModal } from '@/components/settings/SettingsModal';
 import { TaskBoard } from '@/components/tasks/TaskBoard';
-import type { TaskStatus } from '@/lib/db';
+import { db, type TaskStatus } from '@/lib/db';
 import { useTranslation } from '@/lib/i18n';
 
 export function WorkspaceClient() {
@@ -36,8 +37,11 @@ export function WorkspaceClient() {
     'all',
   );
 
+  const playlistsCount = useLiveQuery(() => db.playlists.count(), []);
+
   const headerFilter: HeaderFilterConfig | undefined = useMemo(() => {
     if (activeTab === 'playlists') {
+      if ((playlistsCount ?? 0) === 0) return undefined;
       return {
         ariaLabel: t.playlists.title,
         value: playlistFilter,
@@ -78,13 +82,17 @@ export function WorkspaceClient() {
     }
 
     return undefined;
-  }, [activeTab, playlistFilter, noteMode, taskStatusFilter, t]);
+  }, [activeTab, playlistsCount, playlistFilter, noteMode, taskStatusFilter, t]);
 
   const handleSelectPlaylistFromSidebar = (playlistId: string) => {
     setSelectedPlaylistId(playlistId);
     setExpandedPlaylists((prev) => ({ ...prev, [playlistId]: true }));
     setActiveTab('playlists');
   };
+
+  const showHeaderImportCta = !(
+    activeTab === 'playlists' && (playlistsCount ?? 0) === 0
+  );
 
   const renderTab = (tab: NavTab) => {
     if (tab === 'playlists') {
@@ -127,7 +135,9 @@ export function WorkspaceClient() {
       <AppShell
         activeTab={activeTab}
         onSelectTab={setActiveTab}
-        onQuickImport={() => setImportModalOpen(true)}
+        onQuickImport={
+          showHeaderImportCta ? () => setImportModalOpen(true) : undefined
+        }
         selectedPlaylistId={selectedPlaylistId}
         onSelectPlaylist={handleSelectPlaylistFromSidebar}
         headerFilter={headerFilter}

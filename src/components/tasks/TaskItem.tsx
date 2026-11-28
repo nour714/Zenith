@@ -35,7 +35,7 @@ const PRIORITY_DOTS: Record<TaskPriority, string> = {
 
 const PRIORITY_STYLES: Record<TaskPriority, string> = {
   low: 'bg-[#F4F5F7] text-[#666A73]',
-  medium: 'bg-[#E9EBEE] text-[#141518]',
+  medium: 'bg-[#DDF867] text-[#141518]',
   high: 'bg-[#EF5A5A]/12 text-[#B91C1C]',
 };
 

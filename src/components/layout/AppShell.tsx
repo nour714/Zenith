@@ -21,6 +21,7 @@ interface AppShellProps {
   activeTab?: NavTab;
   onSelectTab?: (tab: NavTab) => void;
   onQuickImport?: () => void;
+  showHeaderImportCta?: boolean;
   selectedPlaylistId?: string | null;
   onSelectPlaylist?: (playlistId: string) => void;
   headerFilter?: HeaderFilterConfig;
@@ -41,6 +42,7 @@ export function AppShell({
   activeTab: controlledTab,
   onSelectTab,
   onQuickImport,
+  showHeaderImportCta = true,
   selectedPlaylistId,
   onSelectPlaylist,
   headerFilter,
@@ -154,6 +156,7 @@ export function AppShell({
           activeTab={activeTab}
           onOpenMobileMenu={() => setMobileOpen(true)}
           onQuickImport={onQuickImport}
+          showImportCta={showHeaderImportCta}
           filterConfig={headerFilter}
         />
 

@@ -20,6 +20,8 @@ interface PlaylistsWorkspaceProps {
   showHeaderFilter?: boolean;
 }
 
+const SEGMENT_COUNT = 24;
+
 export function PlaylistsWorkspace({
   filter: controlledFilter,
   onFilterChange,
@@ -67,6 +69,34 @@ export function PlaylistsWorkspace({
     return map;
   }, [videos]);
 
+  const kpis = useMemo(() => {
+    const list = playlists ?? [];
+    const allVideos = videos ?? [];
+    const totalVideos = allVideos.length;
+    const completedVideos = allVideos.filter((v) => v.completed).length;
+    const overallPct =
+      totalVideos > 0 ? Math.round((completedVideos / totalVideos) * 100) : 0;
+
+    let activePlaylists = 0;
+    for (const playlist of list) {
+      const pVideos = videosByPlaylist.get(playlist.id) ?? [];
+      const done = pVideos.filter((v) => v.completed).length;
+      if (pVideos.length === 0 || done < pVideos.length) {
+        activePlaylists += 1;
+      }
+    }
+
+    const filledSegments = Math.round((overallPct / 100) * SEGMENT_COUNT);
+    return {
+      totalVideos,
+      completedVideos,
+      activePlaylists,
+      totalPlaylists: list.length,
+      overallPct,
+      filledSegments,
+    };
+  }, [playlists, videos, videosByPlaylist]);
+
   const filteredPlaylists = useMemo(() => {
     const query = search.trim().toLowerCase();
     return (playlists ?? []).filter((playlist) => {
@@ -101,6 +131,82 @@ export function PlaylistsWorkspace({
 
   return (
     <div className="mx-auto max-w-5xl space-y-4">
+      {/* Top KPI Overview Card (shown when playlists exist) */}
+      {(playlists?.length ?? 0) > 0 ? (
+        <section className="masar-card p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
+            <span className="masar-section-label">{t.playlists.kpiTitle}</span>
+            <span className="rounded-full bg-[#DDF867] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-[#141518]">
+              {kpis.overallPct}%
+            </span>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <p className="text-xs text-[#666A73]">
+                {t.playlists.kpiVideosCompleted}
+              </p>
+              <div className="mt-1 flex items-baseline gap-1.5">
+                <span className="text-2xl font-bold tracking-tight tabular-nums text-[#141518] sm:text-3xl">
+                  {kpis.completedVideos}
+                </span>
+                <span className="text-xs font-medium tabular-nums text-[#9498A1]">
+                  {t.playlists.kpiOfTotal} {kpis.totalVideos}
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <p className="text-xs text-[#666A73]">
+                {t.playlists.kpiActivePlaylists}
+              </p>
+              <div className="mt-1 flex items-baseline gap-1.5">
+                <span className="text-2xl font-bold tracking-tight tabular-nums text-[#141518] sm:text-3xl">
+                  {kpis.activePlaylists}
+                </span>
+                <span className="text-xs font-medium tabular-nums text-[#9498A1]">
+                  / {kpis.totalPlaylists}
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <p className="text-xs text-[#666A73]">
+                {t.playlists.kpiOverallCompletion}
+              </p>
+              <div className="mt-1 flex items-baseline gap-1.5">
+                <span className="text-2xl font-bold tracking-tight tabular-nums text-[#141518] sm:text-3xl">
+                  {kpis.overallPct}%
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Minimalist segmented dot-matrix progress bar */}
+          <div
+            role="progressbar"
+            aria-label={t.playlists.kpiOverallCompletion}
+            aria-valuenow={kpis.overallPct}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="mt-4 grid grid-cols-12 gap-1.5 sm:grid-cols-24"
+          >
+            {Array.from({ length: SEGMENT_COUNT }, (_, idx) => {
+              const filled = idx < kpis.filledSegments;
+              return (
+                <span
+                  key={idx}
+                  className={cn(
+                    'h-2.5 rounded-full transition-colors duration-200',
+                    filled ? 'bg-[#141518]' : 'bg-[#E9EBEE]',
+                  )}
+                />
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
+
       {/* Search & optional filter controls */}
       {(playlists?.length ?? 0) > 0 ? (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -155,9 +261,9 @@ export function PlaylistsWorkspace({
           {t.common.loading}
         </div>
       ) : playlists.length === 0 ? (
-        <div className="masar-card flex flex-col items-center px-6 py-14 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#141518] text-white shadow-xs">
-            <ListVideo className="h-6 w-6" aria-hidden="true" />
+        <div className="masar-card flex flex-col items-center px-6 py-16 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F4F5F7] text-[#141518]">
+            <ListVideo className="h-5 w-5" aria-hidden="true" />
           </div>
           <h3 className="mt-4 text-base font-semibold text-[#141518]">
             {t.playlists.emptyTitle}

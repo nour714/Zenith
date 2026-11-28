@@ -143,13 +143,13 @@ export function PlaylistsWorkspace({
             <span className="masar-section-label">{t.playlists.kpiTitle}</span>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
             <div>
-              <p className="text-xs text-[#666A73]">
+              <p className="truncate text-xs text-[#666A73]">
                 {t.playlists.kpiVideosCompleted}
               </p>
-              <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="text-2xl font-bold tracking-tight tabular-nums text-[#141518] sm:text-3xl">
+              <div className="mt-1 flex flex-wrap items-baseline gap-1">
+                <span className="text-xl font-bold tracking-tight tabular-nums text-[#141518] sm:text-3xl">
                   {kpis.completedVideos}
                 </span>
                 <span className="text-xs font-medium tabular-nums text-[#62666F]">
@@ -159,11 +159,11 @@ export function PlaylistsWorkspace({
             </div>
 
             <div>
-              <p className="text-xs text-[#666A73]">
+              <p className="truncate text-xs text-[#666A73]">
                 {t.playlists.kpiActivePlaylists}
               </p>
-              <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="text-2xl font-bold tracking-tight tabular-nums text-[#141518] sm:text-3xl">
+              <div className="mt-1 flex flex-wrap items-baseline gap-1">
+                <span className="text-xl font-bold tracking-tight tabular-nums text-[#141518] sm:text-3xl">
                   {kpis.activePlaylists}
                 </span>
                 <span className="text-xs font-medium tabular-nums text-[#62666F]">
@@ -173,11 +173,11 @@ export function PlaylistsWorkspace({
             </div>
 
             <div>
-              <p className="text-xs text-[#666A73]">
+              <p className="truncate text-xs text-[#666A73]">
                 {t.playlists.kpiOverallCompletion}
               </p>
               <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="text-2xl font-bold tracking-tight tabular-nums text-[#141518] sm:text-3xl">
+                <span className="text-xl font-bold tracking-tight tabular-nums text-[#141518] sm:text-3xl">
                   {kpis.overallPct}%
                 </span>
               </div>
@@ -191,7 +191,7 @@ export function PlaylistsWorkspace({
             aria-valuenow={kpis.overallPct}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="mt-4 grid grid-cols-12 gap-1.5 sm:grid-cols-24"
+            className="mt-4 grid grid-cols-24 gap-1 sm:gap-1.5"
           >
             {Array.from({ length: SEGMENT_COUNT }, (_, idx) => {
               const filled = idx < kpis.filledSegments;
@@ -199,7 +199,7 @@ export function PlaylistsWorkspace({
                 <span
                   key={idx}
                   className={cn(
-                    'h-2.5 rounded-full transition-colors duration-200',
+                    'h-2 rounded-full transition-colors duration-200 sm:h-2.5',
                     filled ? 'bg-[#141518]' : 'bg-[#E9EBEE]',
                   )}
                 />

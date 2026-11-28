@@ -1,15 +1,20 @@
 import type { Metadata } from 'next';
-import { Cairo, Geist, Geist_Mono } from 'next/font/google';
+import {
+  Geist_Mono,
+  IBM_Plex_Sans_Arabic,
+  Plus_Jakarta_Sans,
+} from 'next/font/google';
 import { MasarProvider } from '@/components/layout/MasarProvider';
 import './globals.css';
 
-const cairo = Cairo({
-  variable: '--font-cairo',
-  subsets: ['arabic', 'latin'],
+const ibmPlexSansArabic = IBM_Plex_Sans_Arabic({
+  variable: '--font-ibm-plex-arabic',
+  subsets: ['arabic'],
+  weight: ['400', '500', '600', '700'],
 });
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+const plusJakartaSans = Plus_Jakarta_Sans({
+  variable: '--font-plus-jakarta',
   subsets: ['latin'],
 });
 
@@ -38,9 +43,9 @@ export default function RootLayout({
       lang="ar"
       dir="rtl"
       suppressHydrationWarning
-      className={`${cairo.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${ibmPlexSansArabic.variable} ${plusJakartaSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full bg-[#F1F2F4] text-[#141518] antialiased selection:bg-[#DDF867] selection:text-[#141518]">
         <MasarProvider>{children}</MasarProvider>
       </body>
     </html>

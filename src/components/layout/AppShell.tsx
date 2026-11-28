@@ -1,93 +1,166 @@
 'use client';
 
 import { useState } from 'react';
-import { BookOpen, CheckSquare, ListVideo, Settings } from 'lucide-react';
-import { Header } from '@/components/layout/Header';
+import {
+  BookOpen,
+  CheckSquare,
+  ListVideo,
+  Plus,
+  Settings,
+} from 'lucide-react';
+import {
+  Header,
+  type HeaderFilterConfig,
+} from '@/components/layout/Header';
 import { type NavTab, Sidebar } from '@/components/layout/Sidebar';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 interface AppShellProps {
   initialTab?: NavTab;
+  activeTab?: NavTab;
+  onSelectTab?: (tab: NavTab) => void;
+  onQuickImport?: () => void;
+  selectedPlaylistId?: string | null;
+  onSelectPlaylist?: (playlistId: string) => void;
+  headerFilter?: HeaderFilterConfig;
   renderTab?: (tab: NavTab) => React.ReactNode;
 }
 
-const MOBILE_TABS: Array<{ id: NavTab; icon: typeof ListVideo }> = [
+const RAIL_ITEMS: Array<{
+  id: Exclude<NavTab, 'settings'>;
+  icon: typeof ListVideo;
+}> = [
   { id: 'playlists', icon: ListVideo },
   { id: 'notes', icon: BookOpen },
   { id: 'tasks', icon: CheckSquare },
-  { id: 'settings', icon: Settings },
 ];
 
-export function AppShell({ initialTab = 'playlists', renderTab }: AppShellProps) {
-  const [activeTab, setActiveTab] = useState<NavTab>(initialTab);
+export function AppShell({
+  initialTab = 'playlists',
+  activeTab: controlledTab,
+  onSelectTab,
+  onQuickImport,
+  selectedPlaylistId,
+  onSelectPlaylist,
+  headerFilter,
+  renderTab,
+}: AppShellProps) {
+  const [internalTab, setInternalTab] = useState<NavTab>(initialTab);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { t } = useTranslation();
 
+  const activeTab = controlledTab ?? internalTab;
+  const setTab = (tab: NavTab) => {
+    if (onSelectTab) {
+      onSelectTab(tab);
+    } else {
+      setInternalTab(tab);
+    }
+  };
+
+  const toggleSettings = () => {
+    setTab(activeTab === 'settings' ? 'playlists' : 'settings');
+  };
+
   const defaultView = (
-    <section className="mx-auto max-w-4xl rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-      <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-50">
+    <section className="masar-card mx-auto max-w-4xl p-6">
+      <h2 className="text-xl font-semibold text-[#141518]">
         {t.nav[activeTab]}
       </h2>
-      <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+      <p className="mt-2 text-sm leading-relaxed text-[#666A73]">
         {activeTab === 'playlists' && t.playlists.subtitle}
         {activeTab === 'notes' && t.notes.subtitle}
         {activeTab === 'tasks' && t.tasks.subtitle}
         {activeTab === 'settings' && t.settings.subtitle}
       </p>
-      <div className="mt-4 inline-flex items-center rounded-lg bg-teal-50 px-3 py-1.5 text-xs font-medium text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
+      <div className="mt-4 inline-flex items-center rounded-full bg-[#DDF867] px-3 py-1 text-xs font-semibold text-[#141518]">
         {t.common.comingSoon}
       </div>
     </section>
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-screen bg-[#F1F2F4] p-3 text-[#141518] lg:flex lg:gap-3">
+      {/* Far-Start Floating Dark Icon Rail */}
+      <aside
+        aria-label={t.nav.primaryNav}
+        className="sticky top-3 hidden h-[calc(100vh-1.5rem)] w-12 shrink-0 flex-col items-center justify-between py-2 lg:flex"
+      >
+        <div className="flex flex-col items-center gap-1.5 rounded-full bg-[#141518] p-1.5 shadow-md">
+          {RAIL_ITEMS.map(({ id, icon: Icon }) => {
+            const isActive = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setTab(id)}
+                aria-label={t.nav[id]}
+                title={t.nav[id]}
+                aria-current={isActive ? 'page' : undefined}
+                className={cn(
+                  'flex h-9 w-9 items-center justify-center rounded-full transition-colors',
+                  isActive
+                    ? 'bg-white/15 text-white'
+                    : 'text-white/60 hover:bg-white/10 hover:text-white',
+                )}
+              >
+                <Icon className="h-4 w-4" aria-hidden="true" />
+              </button>
+            );
+          })}
+
+          {onQuickImport ? (
+            <button
+              type="button"
+              onClick={onQuickImport}
+              aria-label={t.nav.quickImport}
+              title={t.nav.quickImport}
+              className="flex h-9 w-9 items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/15 hover:text-[#DDF867]"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
+
+        <button
+          type="button"
+          onClick={toggleSettings}
+          aria-label={t.nav.settings}
+          title={t.nav.settings}
+          aria-pressed={activeTab === 'settings'}
+          className={cn(
+            'flex h-10 w-10 items-center justify-center rounded-full bg-[#141518] text-white shadow-md transition-colors hover:bg-[#23252A]',
+            activeTab === 'settings' && 'ring-2 ring-[#141518]/25 ring-offset-2 ring-offset-[#F1F2F4]',
+          )}
+        >
+          <Settings className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </aside>
+
+      {/* Floating White Secondary Sidebar + Mobile Drawer */}
       <Sidebar
         activeTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={setTab}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
+        selectedPlaylistId={selectedPlaylistId}
+        onSelectPlaylist={onSelectPlaylist}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col pb-16 lg:pb-0">
+      {/* Main Content Column */}
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
         <Header
           activeTab={activeTab}
           onOpenMobileMenu={() => setMobileOpen(true)}
-          onSelectSettings={() => setActiveTab('settings')}
+          onQuickImport={onQuickImport}
+          filterConfig={headerFilter}
         />
 
-        <main className="flex-1 p-4 sm:p-6">
+        <main className="min-w-0 flex-1">
           {renderTab ? renderTab(activeTab) : defaultView}
         </main>
       </div>
-
-      {/* Mobile bottom tab bar */}
-      <nav
-        aria-label={t.nav.primaryNav}
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-slate-200 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95 lg:hidden"
-      >
-        {MOBILE_TABS.map(({ id, icon: Icon }) => {
-          const isActive = activeTab === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setActiveTab(id)}
-              aria-current={isActive ? 'page' : undefined}
-              className={cn(
-                'flex flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium transition-colors',
-                isActive
-                  ? 'text-teal-600 dark:text-teal-400'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100',
-              )}
-            >
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              <span className="max-w-full truncate px-1">{t.nav[id]}</span>
-            </button>
-          );
-        })}
-      </nav>
     </div>
   );
 }

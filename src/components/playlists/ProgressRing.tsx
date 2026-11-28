@@ -46,7 +46,7 @@ export function ProgressRing({
           fill="none"
           stroke="currentColor"
           strokeWidth={strokeWidth}
-          className="text-slate-200 dark:text-slate-800"
+          className="text-[#E9EBEE]"
         />
         <circle
           cx={size / 2}
@@ -60,13 +60,11 @@ export function ProgressRing({
           strokeLinecap="round"
           className={cn(
             'transition-all duration-300',
-            clamped === 100
-              ? 'text-emerald-500 dark:text-emerald-400'
-              : 'text-teal-600 dark:text-teal-400',
+            clamped === 100 ? 'text-emerald-500' : 'text-[#141518]',
           )}
         />
       </svg>
-      <span className="absolute text-[11px] font-bold tabular-nums text-slate-800 dark:text-slate-100">
+      <span className="absolute text-[11px] font-bold tabular-nums text-[#141518]">
         {clamped}%
       </span>
     </div>

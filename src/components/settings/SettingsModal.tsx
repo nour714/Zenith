@@ -21,7 +21,6 @@ import { useTranslation } from '@/lib/i18n';
 import {
   DEFAULT_GEMINI_MODEL,
   type Language,
-  type ThemeMode,
   useSettingsStore,
 } from '@/store/settings';
 
@@ -39,12 +38,10 @@ export function SettingsModal({
   const { t, hydrated } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const theme = useSettingsStore((s) => s.theme);
   const lang = useSettingsStore((s) => s.lang);
   const geminiApiKey = useSettingsStore((s) => s.geminiApiKey);
   const geminiModel = useSettingsStore((s) => s.geminiModel);
 
-  const setTheme = useSettingsStore((s) => s.setTheme);
   const setLang = useSettingsStore((s) => s.setLang);
   const setGeminiApiKey = useSettingsStore((s) => s.setGeminiApiKey);
   const setGeminiModel = useSettingsStore((s) => s.setGeminiModel);
@@ -69,7 +66,6 @@ export function SettingsModal({
   if (!open && !inline) return null;
 
   const safeLang: Language = hydrated ? lang : 'ar';
-  const safeTheme: ThemeMode = hydrated ? theme : 'system';
   const safeKey = hydrated ? geminiApiKey : '';
   const safeModel = hydrated ? geminiModel : DEFAULT_GEMINI_MODEL;
 
@@ -116,20 +112,18 @@ export function SettingsModal({
   };
 
   const content = (
-    <div className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+    <div className="masar-card space-y-6 p-6">
       {/* Header */}
-      <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
+      <div className="flex items-start justify-between gap-3 border-b border-black/[0.06] pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-950/60 dark:text-teal-400">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#141518] text-white shadow-xs">
             <Settings className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-50">
+            <h2 className="text-lg font-bold text-[#141518]">
               {t.settings.title}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {t.settings.subtitle}
-            </p>
+            <p className="text-xs text-[#666A73]">{t.settings.subtitle}</p>
           </div>
         </div>
 
@@ -138,7 +132,7 @@ export function SettingsModal({
             type="button"
             onClick={onClose}
             aria-label={t.settings.close}
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+            className="rounded-full p-1.5 text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -151,8 +145,8 @@ export function SettingsModal({
           role={notice.type === 'error' ? 'alert' : 'status'}
           className={
             notice.type === 'success'
-              ? 'flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300'
-              : 'rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300'
+              ? 'flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800'
+              : 'rounded-xl border border-[#EF5A5A]/25 bg-[#EF5A5A]/10 px-3.5 py-2.5 text-xs font-medium text-[#B91C1C]'
           }
         >
           {notice.type === 'success' ? (
@@ -162,74 +156,43 @@ export function SettingsModal({
         </div>
       ) : null}
 
-      {/* Appearance & Language */}
+      {/* Language */}
       <section className="space-y-3">
-        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-          {t.settings.appearanceSection}
-        </h3>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label
-              htmlFor="settings-lang-select"
-              className="block text-xs font-medium text-slate-600 dark:text-slate-400"
-            >
-              {t.settings.languageLabel}
-            </label>
-            <select
-              id="settings-lang-select"
-              value={safeLang}
-              onChange={(e) => {
-                setLang(e.target.value as Language);
-                setNotice({ type: 'success', text: t.settings.savedNotice });
-              }}
-              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-            >
-              <option value="ar">العربية (RTL)</option>
-              <option value="en">English (LTR)</option>
-            </select>
-          </div>
-
-          <div>
-            <label
-              htmlFor="settings-theme-select"
-              className="block text-xs font-medium text-slate-600 dark:text-slate-400"
-            >
-              {t.settings.themeLabel}
-            </label>
-            <select
-              id="settings-theme-select"
-              value={safeTheme}
-              onChange={(e) => {
-                setTheme(e.target.value as ThemeMode);
-                setNotice({ type: 'success', text: t.settings.savedNotice });
-              }}
-              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-            >
-              <option value="light">{t.header.themeLabel.light}</option>
-              <option value="dark">{t.header.themeLabel.dark}</option>
-              <option value="system">{t.header.themeLabel.system}</option>
-            </select>
-          </div>
+        <h3 className="masar-section-label">{t.settings.appearanceSection}</h3>
+        <div className="max-w-sm">
+          <label
+            htmlFor="settings-lang-select"
+            className="block text-xs font-medium text-[#666A73]"
+          >
+            {t.settings.languageLabel}
+          </label>
+          <select
+            id="settings-lang-select"
+            value={safeLang}
+            onChange={(e) => {
+              setLang(e.target.value as Language);
+              setNotice({ type: 'success', text: t.settings.savedNotice });
+            }}
+            className="mt-1.5 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3 py-2 text-sm text-[#141518] focus:border-[#141518]/30 focus:bg-white focus:outline-none"
+          >
+            <option value="ar">العربية (RTL)</option>
+            <option value="en">English (LTR)</option>
+          </select>
         </div>
       </section>
 
       {/* AI BYOK */}
-      <section className="space-y-3 border-t border-slate-100 pt-5 dark:border-slate-800">
+      <section className="space-y-3 border-t border-black/[0.06] pt-5">
         <div className="flex items-center gap-2">
-          <KeyRound
-            className="h-4 w-4 text-teal-600 dark:text-teal-400"
-            aria-hidden="true"
-          />
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-            {t.settings.aiSection}
-          </h3>
+          <KeyRound className="h-4 w-4 text-[#141518]" aria-hidden="true" />
+          <h3 className="masar-section-label">{t.settings.aiSection}</h3>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label
               htmlFor="settings-gemini-key"
-              className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+              className="block text-xs font-medium text-[#666A73]"
             >
               {t.settings.aiKeyLabel}
             </label>
@@ -240,9 +203,9 @@ export function SettingsModal({
               value={safeKey}
               onChange={(e) => setGeminiApiKey(e.target.value)}
               placeholder={t.settings.aiKeyPlaceholder}
-              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="mt-1.5 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3 py-2 text-sm text-[#141518] placeholder:text-[#9498A1] focus:border-[#141518]/30 focus:bg-white focus:outline-none"
             />
-            <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="mt-1.5 text-[11px] text-[#666A73]">
               {t.settings.aiKeyHint}
             </p>
           </div>
@@ -250,7 +213,7 @@ export function SettingsModal({
           <div>
             <label
               htmlFor="settings-gemini-model"
-              className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+              className="block text-xs font-medium text-[#666A73]"
             >
               {t.settings.aiModelLabel}
             </label>
@@ -261,23 +224,21 @@ export function SettingsModal({
               value={safeModel}
               onChange={(e) => setGeminiModel(e.target.value)}
               placeholder={DEFAULT_GEMINI_MODEL}
-              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="mt-1.5 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3 py-2 text-sm text-[#141518] placeholder:text-[#9498A1] focus:border-[#141518]/30 focus:bg-white focus:outline-none"
             />
           </div>
         </div>
       </section>
 
       {/* JSON Backup & Restore */}
-      <section className="space-y-4 border-t border-slate-100 pt-5 dark:border-slate-800">
-        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-          {t.settings.backupSection}
-        </h3>
+      <section className="space-y-4 border-t border-black/[0.06] pt-5">
+        <h3 className="masar-section-label">{t.settings.backupSection}</h3>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex-1">
             <label
               htmlFor="settings-import-mode"
-              className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+              className="block text-xs font-medium text-[#666A73]"
             >
               {t.settings.importModeLabel}
             </label>
@@ -287,7 +248,7 @@ export function SettingsModal({
               onChange={(e) =>
                 setImportMode(e.target.value as BackupImportMode)
               }
-              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-900 focus:border-teal-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="mt-1.5 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3 py-2 text-xs font-medium text-[#141518] focus:border-[#141518]/30 focus:bg-white focus:outline-none"
             >
               <option value="merge">{t.settings.importMerge}</option>
               <option value="replace">{t.settings.importReplace}</option>
@@ -306,7 +267,7 @@ export function SettingsModal({
             <button
               type="button"
               onClick={() => void handleExport()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-medium text-white shadow-xs transition-colors hover:bg-teal-700"
+              className="masar-btn-primary px-4 py-2"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t.settings.exportJson}</span>
@@ -315,7 +276,7 @@ export function SettingsModal({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="masar-btn-secondary px-4 py-2"
             >
               <Upload className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t.settings.importJson}</span>
@@ -324,7 +285,7 @@ export function SettingsModal({
             <button
               type="button"
               onClick={() => void handleClearData()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-900/50"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#EF5A5A]/25 bg-[#EF5A5A]/10 px-4 py-2 text-xs font-medium text-[#B91C1C] transition-colors hover:bg-[#EF5A5A]/15"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t.settings.clearData}</span>
@@ -341,7 +302,7 @@ export function SettingsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/30 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-label={t.settings.title}

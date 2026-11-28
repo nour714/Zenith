@@ -38,11 +38,11 @@ export function PlaylistCard({
   };
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-shadow hover:shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <article className="masar-card overflow-hidden transition-shadow hover:shadow-[0_12px_28px_-12px_rgba(15,23,42,0.12)]">
       <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center">
           {playlist.thumbnailUrl ? (
-            <div className="relative h-16 w-28 shrink-0 overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">
+            <div className="relative h-16 w-28 shrink-0 overflow-hidden rounded-xl bg-[#F4F5F7]">
               <Image
                 src={playlist.thumbnailUrl}
                 alt={playlist.title}
@@ -52,31 +52,38 @@ export function PlaylistCard({
               />
             </div>
           ) : (
-            <div className="flex h-16 w-28 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+            <div className="flex h-16 w-28 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F7] text-[#9498A1]">
               <ListVideo className="h-6 w-6" aria-hidden="true" />
             </div>
           )}
 
           <div className="min-w-0 flex-1">
-            <h3 className="line-clamp-2 text-base font-semibold text-slate-900 dark:text-slate-50">
+            <h3 className="line-clamp-2 text-base font-semibold text-[#141518]">
               {playlist.title}
             </h3>
 
             {playlist.channelTitle ? (
-              <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-0.5 truncate text-xs text-[#666A73]">
                 {playlist.channelTitle}
               </p>
             ) : null}
 
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-              <span className="rounded-md bg-slate-100 px-2 py-0.5 font-medium tabular-nums dark:bg-slate-800">
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#666A73]">
+              <span
+                className={cn(
+                  'rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums',
+                  percentage === 100
+                    ? 'bg-emerald-500/10 text-emerald-700'
+                    : 'bg-[#DDF867] text-[#141518]',
+                )}
+              >
                 {completedCount} / {totalCount} {t.playlists.videosCount}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-3 sm:border-t-0 sm:pt-0 dark:border-slate-800">
+        <div className="flex items-center justify-between gap-3 border-t border-black/[0.06] pt-3 sm:border-t-0 sm:pt-0">
           <ProgressRing percentage={percentage} />
 
           <div className="flex items-center gap-1.5">
@@ -86,7 +93,7 @@ export function PlaylistCard({
               rel="noopener noreferrer"
               aria-label={t.playlists.openPlaylist}
               title={t.playlists.openPlaylist}
-              className="rounded-xl p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-teal-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-teal-400"
+              className="rounded-full p-2 text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518]"
             >
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>
@@ -96,7 +103,7 @@ export function PlaylistCard({
               onClick={() => void handleDelete()}
               aria-label={t.playlists.deletePlaylist}
               title={t.playlists.deletePlaylist}
-              className="rounded-xl p-2 text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
+              className="rounded-full p-2 text-[#666A73] transition-colors hover:bg-[#EF5A5A]/10 hover:text-[#EF5A5A]"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -108,7 +115,7 @@ export function PlaylistCard({
               aria-label={
                 expanded ? t.playlists.hideVideos : t.playlists.showVideos
               }
-              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="masar-btn-secondary px-3 py-1.5"
             >
               <span>
                 {expanded ? t.playlists.hideVideos : t.playlists.showVideos}
@@ -126,7 +133,7 @@ export function PlaylistCard({
       </div>
 
       {expanded ? (
-        <div className="border-t border-slate-100 bg-slate-50/40 px-4 py-2 dark:border-slate-800 dark:bg-slate-950/30 sm:px-5">
+        <div className="border-t border-black/[0.06] bg-[#F7F8FA]/70 px-4 py-2 sm:px-5">
           <PlaylistChecklist videos={videos} />
         </div>
       ) : null}

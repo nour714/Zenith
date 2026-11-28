@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       'Local-first learning & productivity workspace: YouTube playlists, Markdown notes with Gemini AI, and To-Do board.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#090d16',
-    theme_color: '#0d9488',
+    background_color: '#F1F2F4',
+    theme_color: '#141518',
     icons: [
       {
         src: '/icons/icon-192.png',

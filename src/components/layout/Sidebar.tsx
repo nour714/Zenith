@@ -1,13 +1,17 @@
 'use client';
 
+import { useMemo, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import {
   BookOpen,
   CheckSquare,
-  Database,
+  Download,
   ListVideo,
+  Search,
   Settings,
   X,
 } from 'lucide-react';
+import { db } from '@/lib/db';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
@@ -18,34 +22,35 @@ interface SidebarProps {
   onSelectTab: (tab: NavTab) => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  selectedPlaylistId?: string | null;
+  onSelectPlaylist?: (playlistId: string) => void;
 }
 
-const NAV_ITEMS: Array<{
-  id: NavTab;
+const WORKSPACE_ITEMS: Array<{
+  id: Exclude<NavTab, 'settings'>;
   icon: typeof ListVideo;
 }> = [
   { id: 'playlists', icon: ListVideo },
   { id: 'notes', icon: BookOpen },
   { id: 'tasks', icon: CheckSquare },
-  { id: 'settings', icon: Settings },
 ];
 
-function MasarLogoMark() {
+export function GeometricMLogo() {
   return (
-    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-sm shadow-teal-600/25">
+    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#141518] text-white shadow-xs">
       <svg
         viewBox="0 0 24 24"
         fill="none"
-        className="h-5 w-5"
+        className="h-4 w-4"
         aria-hidden="true"
       >
         <path
-          d="M4 17.5C7 17.5 8.5 6.5 12 6.5C15.5 6.5 17 17.5 20 17.5"
+          d="M5 17V7L12 13.5L19 7V17"
           stroke="currentColor"
           strokeWidth="2.2"
           strokeLinecap="round"
+          strokeLinejoin="round"
         />
-        <circle cx="12" cy="6.5" r="2" fill="currentColor" />
       </svg>
     </div>
   );
@@ -56,51 +61,84 @@ export function Sidebar({
   onSelectTab,
   mobileOpen,
   onCloseMobile,
+  selectedPlaylistId,
+  onSelectPlaylist,
 }: SidebarProps) {
   const { t, lang } = useTranslation();
+  const [search, setSearch] = useState('');
+
+  const tasks = useLiveQuery(() => db.tasks.toArray(), []);
+  const videos = useLiveQuery(() => db.videos.toArray(), []);
+  const playlists = useLiveQuery(
+    () => db.playlists.orderBy('updatedAt').reverse().toArray(),
+    [],
+  );
+
+  const activityCounts = useMemo(() => {
+    let inProgress = 0;
+    let pending = 0;
+    for (const task of tasks ?? []) {
+      if (task.status === 'in_progress') inProgress += 1;
+      else if (task.status === 'todo') pending += 1;
+    }
+    let completedVideos = 0;
+    for (const video of videos ?? []) {
+      if (video.completed) completedVideos += 1;
+    }
+    return { inProgress, pending, completedVideos };
+  }, [tasks, videos]);
+
+  const videoStatsByPlaylist = useMemo(() => {
+    const map = new Map<string, { done: number; total: number }>();
+    for (const video of videos ?? []) {
+      const current = map.get(video.playlistId) ?? { done: 0, total: 0 };
+      current.total += 1;
+      if (video.completed) current.done += 1;
+      map.set(video.playlistId, current);
+    }
+    return map;
+  }, [videos]);
+
+  const filteredPlaylists = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = playlists ?? [];
+    if (!q) return list;
+    return list.filter(
+      (p) =>
+        p.title.toLowerCase().includes(q) ||
+        (p.channelTitle?.toLowerCase().includes(q) ?? false),
+    );
+  }, [playlists, search]);
 
   const handleSelect = (tab: NavTab) => {
     onSelectTab(tab);
     onCloseMobile();
   };
 
-  return (
-    <>
-      {/* Mobile backdrop */}
-      {mobileOpen ? (
-        <div
-          className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-xs lg:hidden"
-          onClick={onCloseMobile}
-          aria-hidden="true"
-        />
-      ) : null}
+  const handlePlaylistClick = (playlistId: string) => {
+    onSelectTab('playlists');
+    onSelectPlaylist?.(playlistId);
+    onCloseMobile();
+  };
 
-      <aside
-        aria-label={t.nav.primaryNav}
-        className={cn(
-          'fixed inset-y-0 start-0 z-50 flex w-64 flex-col border-e border-slate-200 bg-white transition-transform duration-200 dark:border-slate-800 dark:bg-slate-900 lg:static lg:translate-x-0',
-          mobileOpen
-            ? 'translate-x-0'
-            : 'ltr:-translate-x-full rtl:translate-x-full',
-        )}
-      >
-        {/* Brand header */}
-        <div className="flex h-16 items-center justify-between border-b border-slate-200 px-4 dark:border-slate-800">
-          <div className="flex items-center gap-3">
-            <MasarLogoMark />
+  const sidebarBody = (
+    <>
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+        {/* Top Brand Row */}
+        <div className="flex items-center justify-between gap-2 px-0.5 pt-0.5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <GeometricMLogo />
             <div className="min-w-0">
               <div className="flex items-baseline gap-1.5">
-                <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-50">
-                  {t.brand.name}
+                <span className="truncate text-sm font-bold tracking-tight text-[#141518]">
+                  {lang === 'ar' ? 'مسار' : 'Masar'}
                 </span>
-                {lang === 'ar' ? (
-                  <span className="text-xs font-medium text-teal-600 dark:text-teal-400">
-                    {t.brand.latinName}
-                  </span>
-                ) : null}
+                <span className="text-[11px] font-medium text-[#9498A1]">
+                  {lang === 'ar' ? 'Masar' : 'مسار'}
+                </span>
               </div>
-              <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-                {t.brand.localFirstBadge}
+              <p className="truncate text-[11px] text-[#666A73]">
+                {t.brand.localWorkspace}
               </p>
             </div>
           </div>
@@ -109,56 +147,240 @@ export function Sidebar({
             type="button"
             onClick={onCloseMobile}
             aria-label={t.nav.menuClose}
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 lg:hidden"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518] lg:hidden"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Navigation links */}
-        <nav className="flex-1 space-y-1 p-3" aria-label={t.nav.primaryNav}>
-          {NAV_ITEMS.map(({ id, icon: Icon }) => {
-            const isActive = activeTab === id;
-            const label = t.nav[id];
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => handleSelect(id)}
-                aria-current={isActive ? 'page' : undefined}
-                className={cn(
-                  'flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-start text-sm font-medium transition-colors',
-                  isActive
-                    ? 'bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-slate-50',
-                )}
-              >
-                <Icon
-                  className={cn(
-                    'h-4 w-4 shrink-0',
-                    isActive
-                      ? 'text-teal-600 dark:text-teal-400'
-                      : 'text-slate-400 dark:text-slate-500',
-                  )}
-                  aria-hidden="true"
-                />
-                <span className="truncate">{label}</span>
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Local-First footer pill */}
-        <div className="border-t border-slate-200 p-3 dark:border-slate-800">
-          <div className="flex items-center gap-2.5 rounded-xl bg-slate-50 px-3 py-2.5 text-xs text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
-            <Database
-              className="h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400"
-              aria-hidden="true"
-            />
-            <span className="truncate">{t.header.offlineReady}</span>
-          </div>
+        {/* Compact Pill Search Input */}
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute top-1/2 start-3 h-3.5 w-3.5 -translate-y-1/2 text-[#9498A1]"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t.nav.searchSidebar}
+            aria-label={t.nav.searchSidebar}
+            className="w-full rounded-xl border border-transparent bg-[#F4F5F7] py-2 ps-8.5 pe-3 text-xs text-[#141518] placeholder:text-[#9498A1] transition-colors focus:border-black/10 focus:bg-white focus:outline-none"
+          />
         </div>
+
+        {/* Section 1: WORKSPACE */}
+        <div className="space-y-1">
+          <p className="masar-section-label px-2 pb-1">
+            {t.nav.workspaceSection}
+          </p>
+          <nav aria-label={t.nav.primaryNav} className="space-y-1">
+            {WORKSPACE_ITEMS.map(({ id, icon: Icon }) => {
+              const isActive = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => handleSelect(id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={cn(
+                    'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-start text-xs transition-all',
+                    isActive
+                      ? 'border border-black/[0.07] bg-white font-medium text-[#141518] shadow-xs'
+                      : 'border border-transparent font-normal text-[#666A73] hover:bg-[#F7F8FA] hover:text-[#141518]',
+                  )}
+                >
+                  <Icon
+                    className={cn(
+                      'h-4 w-4 shrink-0',
+                      isActive ? 'text-[#141518]' : 'text-[#9498A1]',
+                    )}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{t.nav[id]}</span>
+                </button>
+              );
+            })}
+
+            {/* Settings link inside mobile drawer for easy access */}
+            <button
+              type="button"
+              onClick={() => handleSelect('settings')}
+              aria-current={activeTab === 'settings' ? 'page' : undefined}
+              className={cn(
+                'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-start text-xs transition-all lg:hidden',
+                activeTab === 'settings'
+                  ? 'border border-black/[0.07] bg-white font-medium text-[#141518] shadow-xs'
+                  : 'border border-transparent font-normal text-[#666A73] hover:bg-[#F7F8FA] hover:text-[#141518]',
+              )}
+            >
+              <Settings
+                className={cn(
+                  'h-4 w-4 shrink-0',
+                  activeTab === 'settings' ? 'text-[#141518]' : 'text-[#9498A1]',
+                )}
+                aria-hidden="true"
+              />
+              <span className="truncate">{t.nav.settings}</span>
+            </button>
+          </nav>
+        </div>
+
+        {/* Section 2: ACTIVITY */}
+        <div className="space-y-1">
+          <p className="masar-section-label px-2 pb-1">
+            {t.nav.activitySection}
+          </p>
+
+          <button
+            type="button"
+            onClick={() => handleSelect('tasks')}
+            className="flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs text-[#666A73] transition-colors hover:bg-[#F7F8FA] hover:text-[#141518]"
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <span
+                className="h-2 w-2 shrink-0 rounded-full bg-[#141518]/35"
+                aria-hidden="true"
+              />
+              <span className="truncate">{t.nav.inProgress}</span>
+            </span>
+            <span className="shrink-0 font-medium tabular-nums text-[#666A73]">
+              {activityCounts.inProgress}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSelect('tasks')}
+            className="flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs text-[#666A73] transition-colors hover:bg-[#F7F8FA] hover:text-[#141518]"
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <span
+                className="h-2 w-2 shrink-0 rounded-full bg-[#EF5A5A]"
+                aria-hidden="true"
+              />
+              <span className="truncate">{t.nav.pendingTasks}</span>
+            </span>
+            <span className="shrink-0 rounded-full bg-[#DDF867] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[#141518]">
+              {activityCounts.pending}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSelect('playlists')}
+            className="flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs text-[#666A73] transition-colors hover:bg-[#F7F8FA] hover:text-[#141518]"
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <span
+                className="h-2 w-2 shrink-0 rounded-full bg-emerald-500"
+                aria-hidden="true"
+              />
+              <span className="truncate">{t.nav.completedVideos}</span>
+            </span>
+            <span className="shrink-0 font-medium tabular-nums text-[#666A73]">
+              {activityCounts.completedVideos}
+            </span>
+          </button>
+        </div>
+
+        {/* Section 3: PLAYLISTS */}
+        <div className="space-y-1">
+          <p className="masar-section-label px-2 pb-1">
+            {t.nav.playlistsSection}
+          </p>
+
+          {filteredPlaylists.length === 0 ? (
+            <p className="px-2.5 py-1.5 text-[11px] text-[#9498A1]">
+              {t.nav.noPlaylistsYet}
+            </p>
+          ) : (
+            <div className="max-h-44 space-y-0.5 overflow-y-auto">
+              {filteredPlaylists.map((playlist) => {
+                const stats = videoStatsByPlaylist.get(playlist.id) ?? {
+                  done: 0,
+                  total: 0,
+                };
+                const isSelected =
+                  activeTab === 'playlists' &&
+                  selectedPlaylistId === playlist.id;
+                return (
+                  <button
+                    key={playlist.id}
+                    type="button"
+                    onClick={() => handlePlaylistClick(playlist.id)}
+                    className={cn(
+                      'flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-start text-xs transition-colors',
+                      isSelected
+                        ? 'bg-[#F4F5F7] font-medium text-[#141518]'
+                        : 'text-[#666A73] hover:bg-[#F7F8FA] hover:text-[#141518]',
+                    )}
+                  >
+                    <span className="min-w-0 flex-1 truncate">
+                      {playlist.title}
+                    </span>
+                    <span className="shrink-0 text-[10px] font-medium tabular-nums text-[#9498A1]">
+                      {stats.done}/{stats.total}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Bottom Compact Status Row */}
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-black/[0.06] pt-3">
+        <div className="flex min-w-0 items-center gap-2 px-1">
+          <span
+            className="h-2 w-2 shrink-0 rounded-full bg-emerald-500"
+            aria-hidden="true"
+          />
+          <span className="truncate text-[11px] font-medium text-[#666A73]">
+            {t.nav.localOffline}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => handleSelect('settings')}
+          aria-label={t.nav.quickBackup}
+          title={t.nav.quickBackup}
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#666A73] shadow-2xs transition-colors hover:bg-[#F7F8FA] hover:text-[#141518]"
+        >
+          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </div>
+    </>
+  );
+
+  return (
+    <>
+      {/* Desktop Floating White Secondary Sidebar */}
+      <aside
+        aria-label={t.nav.primaryNav}
+        className="sticky top-3 hidden h-[calc(100vh-1.5rem)] w-60 shrink-0 flex-col justify-between rounded-2xl border border-black/[0.06] bg-white/95 p-3 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] lg:flex"
+      >
+        {sidebarBody}
       </aside>
+
+      {/* Mobile RTL/LTR-Safe Slide-Over Drawer */}
+      {mobileOpen ? (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div
+            className="fixed inset-0 bg-black/25 backdrop-blur-xs"
+            onClick={onCloseMobile}
+            aria-hidden="true"
+          />
+          <aside
+            aria-label={t.nav.primaryNav}
+            className="fixed inset-y-3 start-3 z-50 flex w-64 max-w-[calc(100vw-1.5rem)] flex-col justify-between rounded-2xl border border-black/[0.06] bg-white p-3 shadow-[0_16px_40px_-12px_rgba(15,23,42,0.2)]"
+          >
+            {sidebarBody}
+          </aside>
+        </div>
+      ) : null}
     </>
   );
 }

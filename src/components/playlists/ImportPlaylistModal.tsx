@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Loader2, Link2, X } from 'lucide-react';
+import { Link2, Loader2, X } from 'lucide-react';
 import type { ImportYouTubeResponse } from '@/app/api/youtube/import/route';
 import { db, type VideoItem } from '@/lib/db';
 import { useTranslation } from '@/lib/i18n';
@@ -119,7 +119,7 @@ export function ImportPlaylistModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="import-playlist-title"
@@ -127,15 +127,15 @@ export function ImportPlaylistModal({
         if (e.target === e.currentTarget && !loading) onClose();
       }}
     >
-      <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+      <div className="masar-card w-full max-w-lg p-6 shadow-xl">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-950/60 dark:text-teal-400">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#141518] text-white">
               <Link2 className="h-4 w-4" aria-hidden="true" />
             </div>
             <h2
               id="import-playlist-title"
-              className="text-lg font-semibold text-slate-900 dark:text-slate-50"
+              className="text-lg font-semibold text-[#141518]"
             >
               {t.playlists.importButton}
             </h2>
@@ -146,7 +146,7 @@ export function ImportPlaylistModal({
             onClick={onClose}
             disabled={loading}
             aria-label={t.playlists.cancel}
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+            className="rounded-full p-1.5 text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518] disabled:opacity-50"
           >
             <X className="h-5 w-5" />
           </button>
@@ -156,7 +156,7 @@ export function ImportPlaylistModal({
           <div>
             <label
               htmlFor="youtube-url-input"
-              className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+              className="block text-xs font-medium text-[#666A73]"
             >
               {t.playlists.urlLabel}
             </label>
@@ -170,14 +170,14 @@ export function ImportPlaylistModal({
               onChange={(e) => setUrl(e.target.value)}
               placeholder={t.playlists.urlPlaceholder}
               disabled={loading}
-              className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="mt-2 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3.5 py-2.5 text-sm text-[#141518] placeholder:text-[#9498A1] focus:border-[#141518]/30 focus:bg-white focus:outline-none disabled:opacity-60"
             />
           </div>
 
           {error ? (
             <p
               role="alert"
-              className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300"
+              className="rounded-xl border border-[#EF5A5A]/25 bg-[#EF5A5A]/10 px-3.5 py-2.5 text-xs font-medium text-[#B91C1C]"
             >
               {error}
             </p>
@@ -188,7 +188,7 @@ export function ImportPlaylistModal({
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="masar-btn-secondary px-4 py-2"
             >
               {t.playlists.cancel}
             </button>
@@ -196,7 +196,7 @@ export function ImportPlaylistModal({
             <button
               type="submit"
               disabled={loading || !url.trim()}
-              className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-4 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="masar-btn-primary px-5 py-2"
             >
               {loading ? (
                 <>

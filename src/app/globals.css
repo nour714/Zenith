@@ -22,9 +22,15 @@
 }
 
 @layer base {
-  :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  :where(a, button, [tabindex]):focus-visible {
     outline: 2px solid #141518;
     outline-offset: 2px;
+  }
+
+  :where(input, textarea, select):focus-visible {
+    outline: none;
+    border-color: #141518;
+    box-shadow: 0 0 0 2px rgba(20, 21, 24, 0.15);
   }
 
   select.appearance-none {

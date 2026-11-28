@@ -127,7 +127,7 @@ export function ImportPlaylistModal({
         if (e.target === e.currentTarget && !loading) onClose();
       }}
     >
-      <div className="w-full max-w-lg rounded-2xl border border-black/[0.06] bg-white p-6 shadow-[0_24px_48px_-16px_rgba(15,23,42,0.16)]">
+      <div className="w-full max-w-lg rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_24px_48px_-16px_rgba(15,23,42,0.16)] sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#141518] text-white">
@@ -172,7 +172,7 @@ export function ImportPlaylistModal({
               disabled={loading}
               className="mt-2 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3.5 py-2.5 text-sm text-[#141518] placeholder:text-[#9498A1] focus:border-[#141518]/30 focus:bg-white focus:outline-none disabled:bg-[#E9EBEE] disabled:text-[#8E939E]"
             />
-            <p className="mt-2 text-[11px] leading-relaxed text-[#666A73]">
+            <p className="mt-2 text-xs leading-relaxed text-[#666A73]">
               {t.playlists.urlHelper}
             </p>
           </div>

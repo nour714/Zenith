@@ -1,6 +1,6 @@
 'use client';
 
-import Markdown from 'react-markdown';
+import Markdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { cn } from '@/lib/utils';
 
@@ -9,6 +9,49 @@ interface MarkdownPreviewProps {
   emptyPlaceholder?: string;
   className?: string;
 }
+
+const MARKDOWN_COMPONENTS: Components = {
+  p: ({ children, ...props }) => (
+    <p dir="auto" {...props}>
+      {children}
+    </p>
+  ),
+  li: ({ children, ...props }) => (
+    <li dir="auto" {...props}>
+      {children}
+    </li>
+  ),
+  h1: ({ children, ...props }) => (
+    <h1 dir="auto" {...props}>
+      {children}
+    </h1>
+  ),
+  h2: ({ children, ...props }) => (
+    <h2 dir="auto" {...props}>
+      {children}
+    </h2>
+  ),
+  h3: ({ children, ...props }) => (
+    <h3 dir="auto" {...props}>
+      {children}
+    </h3>
+  ),
+  h4: ({ children, ...props }) => (
+    <h4 dir="auto" {...props}>
+      {children}
+    </h4>
+  ),
+  h5: ({ children, ...props }) => (
+    <h5 dir="auto" {...props}>
+      {children}
+    </h5>
+  ),
+  h6: ({ children, ...props }) => (
+    <h6 dir="auto" {...props}>
+      {children}
+    </h6>
+  ),
+};
 
 export function MarkdownPreview({
   content,
@@ -40,7 +83,9 @@ export function MarkdownPreview({
         className,
       )}
     >
-      <Markdown remarkPlugins={[remarkGfm]}>{content}</Markdown>
+      <Markdown remarkPlugins={[remarkGfm]} components={MARKDOWN_COMPONENTS}>
+        {content}
+      </Markdown>
     </div>
   );
 }

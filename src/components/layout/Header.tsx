@@ -43,22 +43,22 @@ export function Header({
           type="button"
           onClick={onOpenMobileMenu}
           aria-label={t.nav.menuOpen}
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#141518] shadow-xs transition-colors hover:bg-[#F7F8FA] lg:hidden"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#141518] shadow-xs transition-colors hover:bg-[#F7F8FA] lg:hidden"
         >
-          <Menu className="h-4 w-4" aria-hidden="true" />
+          <Menu className="h-4.5 w-4.5" aria-hidden="true" />
         </button>
 
         <div className="min-w-0">
           <p className="masar-section-label truncate">
             {t.header.breadcrumbs[activeTab]}
           </p>
-          <h1 className="truncate text-lg font-bold tracking-tight text-[#141518] sm:text-xl">
+          <h1 className="truncate text-2xl font-bold tracking-tight text-[#141518] sm:text-3xl">
             {t.nav[activeTab]}
           </h1>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2.5">
         {filterConfig && filterConfig.options.length > 0 ? (
           <div
             role="group"
@@ -90,10 +90,10 @@ export function Header({
           onClick={toggleLang}
           aria-label={t.header.languageAria}
           title={t.header.languageAria}
-          className="masar-btn-secondary h-9 px-3 tabular-nums"
+          className="masar-btn-secondary h-10 px-3.5 tabular-nums"
         >
-          <Languages className="h-3.5 w-3.5 text-[#666A73]" aria-hidden="true" />
-          <span className="text-[11px] font-semibold uppercase tracking-wide">
+          <Languages className="h-4 w-4 text-[#666A73]" aria-hidden="true" />
+          <span className="text-xs font-semibold uppercase tracking-wide">
             {lang === 'ar' ? 'AR / EN' : 'EN / AR'}
           </span>
         </button>
@@ -102,9 +102,9 @@ export function Header({
           <button
             type="button"
             onClick={onQuickImport}
-            className="masar-btn-primary h-9 px-4"
+            className="masar-btn-primary h-10 px-5 py-2.5 text-sm"
           >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            <Plus className="h-4 w-4" aria-hidden="true" />
             <span>{t.header.importCta}</span>
           </button>
         ) : null}

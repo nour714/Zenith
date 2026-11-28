@@ -34,6 +34,13 @@ interface SettingsModalProps {
   inline?: boolean;
 }
 
+type SettingsNoticeKey =
+  | 'savedNotice'
+  | 'exportSuccess'
+  | 'importSuccess'
+  | 'importError'
+  | 'clearSuccess';
+
 const GEMINI_PRESETS = ['gemini-2.5-flash', 'gemini-2.5-pro'] as const;
 
 export function SettingsModal({
@@ -57,7 +64,7 @@ export function SettingsModal({
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [notice, setNotice] = useState<{
     type: 'success' | 'error';
-    text: string;
+    key: SettingsNoticeKey;
   } | null>(null);
 
   useEffect(() => {
@@ -90,9 +97,9 @@ export function SettingsModal({
       link.download = `masar-backup-${dateStamp}.json`;
       link.click();
       URL.revokeObjectURL(url);
-      setNotice({ type: 'success', text: t.settings.exportSuccess });
+      setNotice({ type: 'success', key: 'exportSuccess' });
     } catch {
-      setNotice({ type: 'error', text: t.settings.importError });
+      setNotice({ type: 'error', key: 'importError' });
     }
   };
 
@@ -107,16 +114,16 @@ export function SettingsModal({
     try {
       const rawJson = await file.text();
       await importLocalBackup(rawJson, importMode);
-      setNotice({ type: 'success', text: t.settings.importSuccess });
+      setNotice({ type: 'success', key: 'importSuccess' });
     } catch {
-      setNotice({ type: 'error', text: t.settings.importError });
+      setNotice({ type: 'error', key: 'importError' });
     }
   };
 
   const handleConfirmClear = async () => {
     await clearAllLocalData();
     setConfirmClearOpen(false);
-    setNotice({ type: 'success', text: t.settings.clearSuccess });
+    setNotice({ type: 'success', key: 'clearSuccess' });
   };
 
   const cards = (
@@ -156,16 +163,16 @@ export function SettingsModal({
               aria-hidden="true"
             />
           ) : null}
-          <span>{notice.text}</span>
+          <span>{t.settings[notice.key]}</span>
         </div>
       ) : null}
 
       {/* Card 1: Language */}
-      <section className="masar-card p-5">
+      <section className="masar-card p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F7] text-[#141518]">
-              <Languages className="h-4 w-4" aria-hidden="true" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F7] text-[#141518]">
+              <Languages className="h-4.5 w-4.5" aria-hidden="true" />
             </div>
             <div>
               <h3 className="text-sm font-semibold text-[#141518]">
@@ -193,7 +200,7 @@ export function SettingsModal({
                 type="button"
                 onClick={() => {
                   setLang(code);
-                  setNotice({ type: 'success', text: t.settings.savedNotice });
+                  setNotice({ type: 'success', key: 'savedNotice' });
                 }}
                 aria-pressed={safeLang === code}
                 className={cn(
@@ -210,10 +217,10 @@ export function SettingsModal({
       </section>
 
       {/* Card 2: Gemini AI (BYOK) */}
-      <section className="masar-card space-y-4 p-5">
+      <section className="masar-card space-y-4 p-5 sm:p-6">
         <div className="flex items-start gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#141518] text-white">
-            <KeyRound className="h-4 w-4" aria-hidden="true" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#141518] text-white">
+            <KeyRound className="h-4.5 w-4.5" aria-hidden="true" />
           </div>
           <div>
             <h3 className="text-sm font-semibold text-[#141518]">
@@ -231,7 +238,7 @@ export function SettingsModal({
             >
               {t.settings.aiKeyLabel}
             </label>
-            <div className="relative mt-1.5">
+            <div dir="ltr" className="relative mt-1.5">
               <input
                 id="settings-gemini-key"
                 type={showKey ? 'text' : 'password'}
@@ -239,7 +246,7 @@ export function SettingsModal({
                 value={safeKey}
                 onChange={(e) => setGeminiApiKey(e.target.value)}
                 placeholder={t.settings.aiKeyPlaceholder}
-                className="w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] py-2 ps-3 pe-10 text-sm text-[#141518] placeholder:text-[#9498A1] focus:border-[#141518]/30 focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] py-2.5 pl-3.5 pr-11 text-sm text-[#141518] placeholder:text-[#9498A1] focus:border-[#141518]/30 focus:bg-white focus:outline-none"
               />
               <button
                 type="button"
@@ -248,16 +255,16 @@ export function SettingsModal({
                   showKey ? t.settings.aiHideKey : t.settings.aiShowKey
                 }
                 title={showKey ? t.settings.aiHideKey : t.settings.aiShowKey}
-                className="absolute top-1/2 end-2 -translate-y-1/2 rounded-full p-1.5 text-[#666A73] transition-colors hover:bg-white hover:text-[#141518]"
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-[#666A73] transition-colors hover:bg-white hover:text-[#141518]"
               >
                 {showKey ? (
-                  <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
                 ) : (
-                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Eye className="h-4 w-4" aria-hidden="true" />
                 )}
               </button>
             </div>
-            <p className="mt-1.5 text-[11px] leading-relaxed text-[#666A73]">
+            <p className="mt-1.5 text-xs leading-relaxed text-[#666A73]">
               {t.settings.aiKeyHint}
             </p>
           </div>
@@ -279,13 +286,10 @@ export function SettingsModal({
                     type="button"
                     onClick={() => {
                       setGeminiModel(preset);
-                      setNotice({
-                        type: 'success',
-                        text: t.settings.savedNotice,
-                      });
+                      setNotice({ type: 'success', key: 'savedNotice' });
                     }}
                     className={cn(
-                      'flex-1 text-[11px]',
+                      'flex-1 text-xs',
                       isSelected
                         ? 'masar-segmented-pill-active'
                         : 'masar-segmented-pill',
@@ -304,14 +308,14 @@ export function SettingsModal({
               value={safeModel}
               onChange={(e) => setGeminiModel(e.target.value)}
               placeholder={DEFAULT_GEMINI_MODEL}
-              className="mt-2 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3 py-1.5 text-xs text-[#141518] placeholder:text-[#9498A1] focus:border-[#141518]/30 focus:bg-white focus:outline-none"
+              className="mt-2 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3.5 py-2 text-xs text-[#141518] placeholder:text-[#9498A1] focus:border-[#141518]/30 focus:bg-white focus:outline-none"
             />
           </div>
         </div>
       </section>
 
       {/* Card 3: Backup & Restore */}
-      <section className="masar-card space-y-4 p-5">
+      <section className="masar-card space-y-4 p-5 sm:p-6">
         <div>
           <h3 className="text-sm font-semibold text-[#141518]">
             {t.settings.backupSection}
@@ -329,14 +333,14 @@ export function SettingsModal({
           className="hidden"
         />
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3.5 sm:grid-cols-2">
           {/* Export block */}
-          <div className="flex flex-col justify-between gap-3 rounded-xl border border-black/[0.06] bg-[#F7F8FA] p-3.5">
+          <div className="flex flex-col justify-between gap-3 rounded-xl border border-black/[0.06] bg-[#F7F8FA] p-4">
             <div>
               <p className="text-xs font-semibold text-[#141518]">
                 {t.settings.exportTitle}
               </p>
-              <p className="mt-0.5 text-[11px] text-[#666A73]">
+              <p className="mt-0.5 text-xs text-[#666A73]">
                 {t.settings.exportDesc}
               </p>
             </div>
@@ -344,21 +348,21 @@ export function SettingsModal({
               <button
                 type="button"
                 onClick={() => void handleExport()}
-                className="masar-btn-primary px-4 py-2"
+                className="masar-btn-primary px-5 py-2.5 text-sm"
               >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <Download className="h-4 w-4" aria-hidden="true" />
                 <span>{t.settings.exportJson}</span>
               </button>
             </div>
           </div>
 
           {/* Import block: Import Mode paired directly beside Import JSON */}
-          <div className="flex flex-col justify-between gap-3 rounded-xl border border-black/[0.06] bg-[#F7F8FA] p-3.5">
+          <div className="flex flex-col justify-between gap-3 rounded-xl border border-black/[0.06] bg-[#F7F8FA] p-4">
             <div>
               <p className="text-xs font-semibold text-[#141518]">
                 {t.settings.importTitle}
               </p>
-              <p className="mt-0.5 text-[11px] text-[#666A73]">
+              <p className="mt-0.5 text-xs text-[#666A73]">
                 {t.settings.importModeLabel}
               </p>
             </div>
@@ -404,11 +408,11 @@ export function SettingsModal({
       </section>
 
       {/* Card 4: Danger Zone */}
-      <section className="rounded-2xl border border-[#EF5A5A]/25 bg-white p-5 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.06)]">
+      <section className="rounded-2xl border border-[#EF5A5A]/25 bg-white p-5 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.06)] sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EF5A5A]/12 text-[#EF5A5A]">
-              <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EF5A5A]/12 text-[#EF5A5A]">
+              <AlertTriangle className="h-4.5 w-4.5" aria-hidden="true" />
             </div>
             <div>
               <h3 className="text-sm font-semibold text-[#141518]">
@@ -437,14 +441,14 @@ export function SettingsModal({
               <button
                 type="button"
                 onClick={() => setConfirmClearOpen(false)}
-                className="masar-btn-secondary px-3 py-1.5"
+                className="masar-btn-secondary px-3.5 py-1.5"
               >
                 {t.settings.cancelClearAction}
               </button>
               <button
                 type="button"
                 onClick={() => void handleConfirmClear()}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#EF5A5A] px-3.5 py-1.5 text-xs font-medium text-white shadow-xs transition-colors hover:bg-[#DC2626]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#EF5A5A] px-4 py-2 text-xs font-medium text-white shadow-xs transition-colors hover:bg-[#DC2626]"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t.settings.confirmClearAction}</span>
@@ -470,7 +474,7 @@ export function SettingsModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-2xl rounded-2xl border border-black/[0.06] bg-[#F1F2F4] p-5 shadow-[0_24px_48px_-16px_rgba(15,23,42,0.16)]">
+      <div className="w-full max-w-2xl rounded-2xl border border-black/[0.06] bg-[#F1F2F4] p-5 shadow-[0_24px_48px_-16px_rgba(15,23,42,0.16)] sm:p-6">
         {cards}
       </div>
     </div>

@@ -133,10 +133,10 @@ export function PlaylistsWorkspace({
     <div className="mx-auto max-w-5xl space-y-4">
       {/* Top KPI Overview Card (shown when playlists exist) */}
       {(playlists?.length ?? 0) > 0 ? (
-        <section className="masar-card p-5">
+        <section className="masar-card p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
             <span className="masar-section-label">{t.playlists.kpiTitle}</span>
-            <span className="rounded-full bg-[#DDF867] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-[#141518]">
+            <span className="rounded-full bg-[#DDF867] px-2.5 py-1 text-xs font-semibold tabular-nums text-[#141518]">
               {kpis.overallPct}%
             </span>
           </div>

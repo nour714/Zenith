@@ -42,7 +42,7 @@ export function PlaylistChecklist({ videos }: PlaylistChecklistProps) {
         return (
           <li
             key={video.id}
-            className="flex items-center justify-between gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-white/80"
+            className="flex items-center justify-between gap-3 rounded-xl px-2.5 py-3 transition-colors hover:bg-white/80"
           >
             <button
               type="button"
@@ -62,11 +62,15 @@ export function PlaylistChecklist({ videos }: PlaylistChecklistProps) {
                 />
               )}
 
-              <span className="w-6 shrink-0 text-xs font-medium tabular-nums text-[#9498A1]">
+              <span
+                dir="ltr"
+                className="inline-flex min-w-7 shrink-0 items-center justify-center rounded-full bg-[#E9EBEE]/80 px-2 py-0.5 text-xs font-semibold tabular-nums text-[#666A73]"
+              >
                 {video.position + 1}.
               </span>
 
               <span
+                dir="auto"
                 className={cn(
                   'min-w-0 flex-1 text-sm leading-snug',
                   video.completed
@@ -80,7 +84,10 @@ export function PlaylistChecklist({ videos }: PlaylistChecklistProps) {
 
             <div className="flex shrink-0 items-center gap-2">
               {formattedDuration ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#E9EBEE]/80 px-2 py-0.5 text-[11px] font-medium tabular-nums text-[#666A73]">
+                <span
+                  dir="ltr"
+                  className="inline-flex items-center gap-1 rounded-full bg-[#E9EBEE]/80 px-2.5 py-1 text-xs font-medium tabular-nums text-[#666A73]"
+                >
                   <Clock className="h-3 w-3" aria-hidden="true" />
                   {formattedDuration}
                 </span>
@@ -94,7 +101,7 @@ export function PlaylistChecklist({ videos }: PlaylistChecklistProps) {
                 title={t.playlists.watchVideo}
                 className="rounded-full p-1.5 text-[#9498A1] transition-colors hover:bg-[#E9EBEE] hover:text-[#141518]"
               >
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
           </li>

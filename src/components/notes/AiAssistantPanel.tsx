@@ -79,18 +79,18 @@ export function AiAssistantPanel({
   };
 
   return (
-    <section className="rounded-2xl border border-black/[0.06] bg-[#F7F8FA] p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#DDF867] text-[#141518]">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+    <section className="rounded-2xl border border-black/[0.06] bg-[#F7F8FA] p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DDF867] text-[#141518]">
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
           </div>
           <h3 className="text-sm font-semibold text-[#141518]">
             {t.notes.aiTitle}
           </h3>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           {(
             [
               ['summarize', t.notes.aiSummarize],
@@ -103,7 +103,7 @@ export function AiAssistantPanel({
               type="button"
               disabled={loading || !noteContent.trim()}
               onClick={() => void runAction(action)}
-              className="masar-btn-secondary px-3 py-1 text-[11px]"
+              className="masar-btn-secondary px-3.5 py-2 text-xs font-medium"
             >
               {label}
             </button>
@@ -111,24 +111,28 @@ export function AiAssistantPanel({
         </div>
       </div>
 
-      <form onSubmit={handleChatSubmit} className="mt-3 flex gap-2">
+      <form
+        onSubmit={handleChatSubmit}
+        className="mt-3.5 flex flex-nowrap items-center gap-2"
+      >
         <input
           type="text"
+          dir="auto"
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           placeholder={t.notes.aiAskPlaceholder}
           disabled={loading}
-          className="min-w-0 flex-1 rounded-full border border-black/[0.08] bg-white px-4 py-2 text-xs text-[#141518] placeholder:text-[#9498A1] focus:border-black/20 focus:outline-none disabled:opacity-60"
+          className="min-w-0 flex-1 rounded-full border border-black/[0.08] bg-white px-4 py-2.5 text-sm text-[#141518] placeholder:text-[#9498A1] focus:border-black/20 focus:outline-none disabled:opacity-60"
         />
         <button
           type="submit"
           disabled={loading || !prompt.trim()}
-          className="masar-btn-primary shrink-0 px-4 py-2"
+          className="masar-btn-primary shrink-0 px-5 py-2.5 text-sm"
         >
           {loading ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           ) : (
-            <Send className="h-3.5 w-3.5" aria-hidden="true" />
+            <Send className="h-4 w-4" aria-hidden="true" />
           )}
           <span>{loading ? t.notes.aiThinking : t.notes.aiSend}</span>
         </button>
@@ -137,20 +141,20 @@ export function AiAssistantPanel({
       {error ? (
         <p
           role="alert"
-          className="mt-3 rounded-xl border border-[#EF5A5A]/25 bg-[#EF5A5A]/10 px-3 py-2 text-xs font-medium text-[#B91C1C]"
+          className="mt-3 rounded-xl border border-[#EF5A5A]/25 bg-[#EF5A5A]/10 px-3.5 py-2.5 text-xs font-medium text-[#B91C1C]"
         >
           {error}
         </p>
       ) : null}
 
       {reply ? (
-        <div className="mt-3 rounded-xl border border-black/[0.06] bg-white p-3.5 shadow-2xs">
+        <div className="mt-3.5 rounded-xl border border-black/[0.06] bg-white p-4 shadow-2xs">
           <MarkdownPreview content={reply} />
-          <div className="mt-3 flex justify-end border-t border-black/[0.06] pt-2.5">
+          <div className="mt-3 flex justify-end border-t border-black/[0.06] pt-3">
             <button
               type="button"
               onClick={() => onInsertReply(reply)}
-              className="masar-btn-secondary px-3 py-1.5"
+              className="masar-btn-secondary px-3.5 py-2"
             >
               <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t.notes.aiInsert}</span>

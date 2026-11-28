@@ -39,10 +39,10 @@ export function PlaylistCard({
 
   return (
     <article className="masar-card overflow-hidden transition-shadow hover:shadow-[0_12px_28px_-12px_rgba(15,23,42,0.12)]">
-      <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-        <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center">
+      <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div className="flex min-w-0 flex-1 items-start gap-4 sm:items-center">
           {playlist.thumbnailUrl ? (
-            <div className="relative h-16 w-28 shrink-0 overflow-hidden rounded-xl bg-[#F4F5F7]">
+            <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-xl bg-[#F4F5F7] sm:h-16 sm:w-28">
               <Image
                 src={playlist.thumbnailUrl}
                 alt={playlist.title}
@@ -52,26 +52,32 @@ export function PlaylistCard({
               />
             </div>
           ) : (
-            <div className="flex h-16 w-28 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F7] text-[#9498A1]">
+            <div className="flex h-14 w-24 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F7] text-[#9498A1] sm:h-16 sm:w-28">
               <ListVideo className="h-6 w-6" aria-hidden="true" />
             </div>
           )}
 
           <div className="min-w-0 flex-1">
-            <h3 className="line-clamp-2 text-base font-semibold text-[#141518]">
+            <h3
+              dir="auto"
+              className="line-clamp-2 text-base font-semibold text-[#141518]"
+            >
               {playlist.title}
             </h3>
 
             {playlist.channelTitle ? (
-              <p className="mt-0.5 truncate text-xs text-[#666A73]">
+              <p
+                dir="auto"
+                className="mt-0.5 truncate text-xs text-[#666A73]"
+              >
                 {playlist.channelTitle}
               </p>
             ) : null}
 
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#666A73]">
+            <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-[#666A73]">
               <span
                 className={cn(
-                  'rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums',
+                  'rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums',
                   percentage === 100
                     ? 'bg-emerald-500/10 text-emerald-700'
                     : 'bg-[#DDF867] text-[#141518]',
@@ -83,8 +89,8 @@ export function PlaylistCard({
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-black/[0.06] pt-3 sm:border-t-0 sm:pt-0">
-          <ProgressRing percentage={percentage} />
+        <div className="flex items-center justify-between gap-3.5 border-t border-black/[0.06] pt-3 sm:border-t-0 sm:pt-0">
+          <ProgressRing percentage={percentage} size={64} />
 
           <div className="flex items-center gap-1.5">
             <a
@@ -115,7 +121,7 @@ export function PlaylistCard({
               aria-label={
                 expanded ? t.playlists.hideVideos : t.playlists.showVideos
               }
-              className="masar-btn-secondary px-3 py-1.5"
+              className="masar-btn-secondary px-3.5 py-2"
             >
               <span>
                 {expanded ? t.playlists.hideVideos : t.playlists.showVideos}
@@ -133,7 +139,7 @@ export function PlaylistCard({
       </div>
 
       {expanded ? (
-        <div className="border-t border-black/[0.06] bg-[#F7F8FA]/70 px-4 py-2 sm:px-5">
+        <div className="border-t border-black/[0.06] bg-[#F7F8FA]/70 px-5 py-3 sm:px-6">
           <PlaylistChecklist videos={videos} />
         </div>
       ) : null}

@@ -43,11 +43,11 @@ body {
   }
 
   .masar-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#141518] px-4 py-2 text-xs font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_8px_rgba(0,0,0,0.16)] transition-all hover:bg-[#23252A] disabled:cursor-not-allowed disabled:bg-[#D4D6DC] disabled:text-[#8E939E] disabled:shadow-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#141518] px-5 py-2.5 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_8px_rgba(0,0,0,0.16)] transition-all hover:bg-[#23252A] disabled:cursor-not-allowed disabled:bg-[#D4D6DC] disabled:text-[#8E939E] disabled:shadow-none;
   }
 
   .masar-btn-secondary {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-full border border-black/[0.08] bg-white px-3.5 py-2 text-xs font-medium text-[#141518] shadow-xs transition-colors hover:bg-[#F7F8FA] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full border border-black/[0.08] bg-white px-4 py-2 text-xs font-medium text-[#141518] shadow-xs transition-colors hover:bg-[#F7F8FA] disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .masar-segmented-track {
@@ -55,14 +55,14 @@ body {
   }
 
   .masar-segmented-pill {
-    @apply rounded-full px-3 py-1 text-xs font-medium text-[#666A73] transition-all hover:text-[#141518];
+    @apply rounded-full px-3.5 py-1.5 text-xs font-medium text-[#666A73] transition-all hover:text-[#141518];
   }
 
   .masar-segmented-pill-active {
-    @apply rounded-full bg-white px-3 py-1 text-xs font-medium text-[#141518] shadow-xs;
+    @apply rounded-full bg-white px-3.5 py-1.5 text-xs font-medium text-[#141518] shadow-xs;
   }
 
   .masar-section-label {
-    @apply text-[10px] font-semibold uppercase tracking-[0.08em] text-[#9498A1];
+    @apply text-xs font-semibold uppercase tracking-[0.06em] text-[#9498A1];
   }
 }

@@ -37,11 +37,11 @@ const WORKSPACE_ITEMS: Array<{
 
 export function GeometricMLogo() {
   return (
-    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#141518] text-white shadow-xs">
+    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#141518] text-white shadow-xs">
       <svg
         viewBox="0 0 24 24"
         fill="none"
-        className="h-4 w-4"
+        className="h-4.5 w-4.5"
         aria-hidden="true"
       >
         <path
@@ -123,21 +123,21 @@ export function Sidebar({
 
   const sidebarBody = (
     <>
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto">
         {/* Top Brand Row */}
         <div className="flex items-center justify-between gap-2 px-0.5 pt-0.5">
-          <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-3">
             <GeometricMLogo />
             <div className="min-w-0">
               <div className="flex items-baseline gap-1.5">
-                <span className="truncate text-sm font-bold tracking-tight text-[#141518]">
+                <span className="truncate text-base font-bold tracking-tight text-[#141518]">
                   {lang === 'ar' ? 'مسار' : 'Masar'}
                 </span>
-                <span className="text-[11px] font-medium text-[#9498A1]">
+                <span className="text-xs font-medium text-[#9498A1]">
                   {lang === 'ar' ? 'Masar' : 'مسار'}
                 </span>
               </div>
-              <p className="truncate text-[11px] text-[#666A73]">
+              <p className="truncate text-xs text-[#666A73]">
                 {t.brand.localWorkspace}
               </p>
             </div>
@@ -147,7 +147,7 @@ export function Sidebar({
             type="button"
             onClick={onCloseMobile}
             aria-label={t.nav.menuClose}
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518] lg:hidden"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518] lg:hidden"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -156,7 +156,7 @@ export function Sidebar({
         {/* Compact Pill Search Input */}
         <div className="relative">
           <Search
-            className="pointer-events-none absolute top-1/2 start-3 h-3.5 w-3.5 -translate-y-1/2 text-[#9498A1]"
+            className="pointer-events-none absolute top-1/2 start-3.5 h-4 w-4 -translate-y-1/2 text-[#9498A1]"
             aria-hidden="true"
           />
           <input
@@ -165,13 +165,13 @@ export function Sidebar({
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t.nav.searchSidebar}
             aria-label={t.nav.searchSidebar}
-            className="w-full rounded-xl border border-transparent bg-[#F4F5F7] py-2 ps-8.5 pe-3 text-xs text-[#141518] placeholder:text-[#9498A1] transition-colors focus:border-black/10 focus:bg-white focus:outline-none"
+            className="w-full rounded-xl border border-transparent bg-[#F4F5F7] py-2.5 ps-9.5 pe-3.5 text-sm text-[#141518] placeholder:text-[#9498A1] transition-colors focus:border-black/10 focus:bg-white focus:outline-none"
           />
         </div>
 
         {/* Section 1: WORKSPACE */}
-        <div className="space-y-1">
-          <p className="masar-section-label px-2 pb-1">
+        <div className="space-y-1.5">
+          <p className="px-2.5 pb-0.5 text-xs font-semibold uppercase tracking-[0.06em] text-[#9498A1]">
             {t.nav.workspaceSection}
           </p>
           <nav aria-label={t.nav.primaryNav} className="space-y-1">
@@ -184,15 +184,15 @@ export function Sidebar({
                   onClick={() => handleSelect(id)}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-start text-xs transition-all',
+                    'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-[15px] transition-all',
                     isActive
-                      ? 'border border-black/[0.07] bg-white font-medium text-[#141518] shadow-xs'
-                      : 'border border-transparent font-normal text-[#666A73] hover:bg-[#F7F8FA] hover:text-[#141518]',
+                      ? 'border border-black/[0.07] bg-white font-semibold text-[#141518] shadow-xs'
+                      : 'border border-transparent font-medium text-[#666A73] hover:bg-[#F7F8FA] hover:text-[#141518]',
                   )}
                 >
                   <Icon
                     className={cn(
-                      'h-4 w-4 shrink-0',
+                      'h-4.5 w-4.5 shrink-0',
                       isActive ? 'text-[#141518]' : 'text-[#9498A1]',
                     )}
                     aria-hidden="true"
@@ -208,15 +208,15 @@ export function Sidebar({
               onClick={() => handleSelect('settings')}
               aria-current={activeTab === 'settings' ? 'page' : undefined}
               className={cn(
-                'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-start text-xs transition-all lg:hidden',
+                'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-[15px] transition-all lg:hidden',
                 activeTab === 'settings'
-                  ? 'border border-black/[0.07] bg-white font-medium text-[#141518] shadow-xs'
-                  : 'border border-transparent font-normal text-[#666A73] hover:bg-[#F7F8FA] hover:text-[#141518]',
+                  ? 'border border-black/[0.07] bg-white font-semibold text-[#141518] shadow-xs'
+                  : 'border border-transparent font-medium text-[#666A73] hover:bg-[#F7F8FA] hover:text-[#141518]',
               )}
             >
               <Settings
                 className={cn(
-                  'h-4 w-4 shrink-0',
+                  'h-4.5 w-4.5 shrink-0',
                   activeTab === 'settings' ? 'text-[#141518]' : 'text-[#9498A1]',
                 )}
                 aria-hidden="true"
@@ -228,23 +228,23 @@ export function Sidebar({
 
         {/* Section 2: ACTIVITY */}
         <div className="space-y-1">
-          <p className="masar-section-label px-2 pb-1">
+          <p className="px-2.5 pb-1 text-xs font-semibold uppercase tracking-[0.06em] text-[#9498A1]">
             {t.nav.activitySection}
           </p>
 
           <button
             type="button"
             onClick={() => handleSelect('tasks')}
-            className="flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs text-[#666A73] transition-colors hover:bg-[#F7F8FA] hover:text-[#141518]"
+            className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm text-[#666A73] transition-colors hover:bg-[#F7F8FA] hover:text-[#141518]"
           >
-            <span className="flex min-w-0 items-center gap-2">
+            <span className="flex min-w-0 items-center gap-2.5">
               <span
                 className="h-2 w-2 shrink-0 rounded-full bg-[#141518]/35"
                 aria-hidden="true"
               />
               <span className="truncate">{t.nav.inProgress}</span>
             </span>
-            <span className="shrink-0 font-medium tabular-nums text-[#666A73]">
+            <span className="shrink-0 font-semibold tabular-nums text-[#666A73]">
               {activityCounts.inProgress}
             </span>
           </button>
@@ -252,16 +252,16 @@ export function Sidebar({
           <button
             type="button"
             onClick={() => handleSelect('tasks')}
-            className="flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs text-[#666A73] transition-colors hover:bg-[#F7F8FA] hover:text-[#141518]"
+            className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm text-[#666A73] transition-colors hover:bg-[#F7F8FA] hover:text-[#141518]"
           >
-            <span className="flex min-w-0 items-center gap-2">
+            <span className="flex min-w-0 items-center gap-2.5">
               <span
                 className="h-2 w-2 shrink-0 rounded-full bg-[#EF5A5A]"
                 aria-hidden="true"
               />
               <span className="truncate">{t.nav.pendingTasks}</span>
             </span>
-            <span className="shrink-0 rounded-full bg-[#DDF867] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[#141518]">
+            <span className="shrink-0 rounded-full bg-[#DDF867] px-2.5 py-0.5 text-xs font-semibold tabular-nums text-[#141518]">
               {activityCounts.pending}
             </span>
           </button>
@@ -269,16 +269,16 @@ export function Sidebar({
           <button
             type="button"
             onClick={() => handleSelect('playlists')}
-            className="flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs text-[#666A73] transition-colors hover:bg-[#F7F8FA] hover:text-[#141518]"
+            className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm text-[#666A73] transition-colors hover:bg-[#F7F8FA] hover:text-[#141518]"
           >
-            <span className="flex min-w-0 items-center gap-2">
+            <span className="flex min-w-0 items-center gap-2.5">
               <span
                 className="h-2 w-2 shrink-0 rounded-full bg-emerald-500"
                 aria-hidden="true"
               />
               <span className="truncate">{t.nav.completedVideos}</span>
             </span>
-            <span className="shrink-0 font-medium tabular-nums text-[#666A73]">
+            <span className="shrink-0 font-semibold tabular-nums text-[#666A73]">
               {activityCounts.completedVideos}
             </span>
           </button>
@@ -286,16 +286,16 @@ export function Sidebar({
 
         {/* Section 3: PLAYLISTS */}
         <div className="space-y-1">
-          <p className="masar-section-label px-2 pb-1">
+          <p className="px-2.5 pb-1 text-xs font-semibold uppercase tracking-[0.06em] text-[#9498A1]">
             {t.nav.playlistsSection}
           </p>
 
           {filteredPlaylists.length === 0 ? (
-            <p className="px-2.5 py-1.5 text-[11px] text-[#9498A1]">
+            <p className="px-3 py-1.5 text-xs text-[#9498A1]">
               {t.nav.noPlaylistsYet}
             </p>
           ) : (
-            <div className="max-h-44 space-y-0.5 overflow-y-auto">
+            <div className="max-h-48 space-y-0.5 overflow-y-auto">
               {filteredPlaylists.map((playlist) => {
                 const stats = videoStatsByPlaylist.get(playlist.id) ?? {
                   done: 0,
@@ -310,16 +310,19 @@ export function Sidebar({
                     type="button"
                     onClick={() => handlePlaylistClick(playlist.id)}
                     className={cn(
-                      'flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-start text-xs transition-colors',
+                      'flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-start text-sm transition-colors',
                       isSelected
                         ? 'bg-[#F4F5F7] font-medium text-[#141518]'
                         : 'text-[#666A73] hover:bg-[#F7F8FA] hover:text-[#141518]',
                     )}
                   >
-                    <span className="min-w-0 flex-1 truncate">
+                    <span dir="auto" className="min-w-0 flex-1 truncate">
                       {playlist.title}
                     </span>
-                    <span className="shrink-0 text-[10px] font-medium tabular-nums text-[#9498A1]">
+                    <span
+                      dir="ltr"
+                      className="shrink-0 text-xs font-medium tabular-nums text-[#9498A1]"
+                    >
                       {stats.done}/{stats.total}
                     </span>
                   </button>
@@ -331,13 +334,13 @@ export function Sidebar({
       </div>
 
       {/* Bottom Compact Status Row */}
-      <div className="mt-3 flex items-center justify-between gap-2 border-t border-black/[0.06] pt-3">
+      <div className="mt-4 flex items-center justify-between gap-2 border-t border-black/[0.06] pt-3">
         <div className="flex min-w-0 items-center gap-2 px-1">
           <span
             className="h-2 w-2 shrink-0 rounded-full bg-emerald-500"
             aria-hidden="true"
           />
-          <span className="truncate text-[11px] font-medium text-[#666A73]">
+          <span className="truncate text-xs font-medium text-[#666A73]">
             {t.nav.localOffline}
           </span>
         </div>
@@ -347,9 +350,9 @@ export function Sidebar({
           onClick={() => handleSelect('settings')}
           aria-label={t.nav.quickBackup}
           title={t.nav.quickBackup}
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#666A73] shadow-2xs transition-colors hover:bg-[#F7F8FA] hover:text-[#141518]"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#666A73] shadow-2xs transition-colors hover:bg-[#F7F8FA] hover:text-[#141518]"
         >
-          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+          <Download className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
     </>
@@ -360,7 +363,7 @@ export function Sidebar({
       {/* Desktop Floating White Secondary Sidebar */}
       <aside
         aria-label={t.nav.primaryNav}
-        className="sticky top-3 hidden h-[calc(100vh-1.5rem)] w-60 shrink-0 flex-col justify-between rounded-2xl border border-black/[0.06] bg-white/95 p-3 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] lg:flex"
+        className="sticky top-4 hidden h-[calc(100vh-2rem)] w-68 shrink-0 flex-col justify-between rounded-2xl border border-black/[0.06] bg-white/95 p-4 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] lg:flex"
       >
         {sidebarBody}
       </aside>
@@ -375,7 +378,7 @@ export function Sidebar({
           />
           <aside
             aria-label={t.nav.primaryNav}
-            className="fixed inset-y-3 start-3 z-50 flex w-64 max-w-[calc(100vw-1.5rem)] flex-col justify-between rounded-2xl border border-black/[0.06] bg-white p-3 shadow-[0_16px_40px_-12px_rgba(15,23,42,0.2)]"
+            className="fixed inset-y-3 start-3 z-50 flex w-72 max-w-[calc(100vw-1.5rem)] flex-col justify-between rounded-2xl border border-black/[0.06] bg-white p-4 shadow-[0_16px_40px_-12px_rgba(15,23,42,0.2)]"
           >
             {sidebarBody}
           </aside>

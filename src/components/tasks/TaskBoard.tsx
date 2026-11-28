@@ -148,17 +148,18 @@ export function TaskBoard({
 
   const columnsToRender: TaskStatus[] =
     statusFilter === 'all' ? ['todo', 'in_progress', 'done'] : [statusFilter];
+  const hasTitle = title.trim().length > 0;
 
   return (
     <div className="mx-auto max-w-6xl space-y-4">
       {/* Quick Add Form */}
-      <section className="masar-card p-5">
-        <div className="flex items-center justify-between gap-2">
+      <section className="masar-card p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="masar-section-label">{t.tasks.newTask}</p>
           <p className="text-xs text-[#666A73]">{t.tasks.subtitle}</p>
         </div>
 
-        <form onSubmit={handleAddTask} className="mt-3 space-y-3">
+        <form onSubmit={handleAddTask} className="mt-3.5 space-y-3">
           <div className="grid gap-2.5 md:grid-cols-12">
             <input
               type="text"
@@ -205,19 +206,24 @@ export function TaskBoard({
             </select>
           </div>
 
-          <div className="flex flex-col gap-2.5 sm:flex-row">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
             <input
               type="text"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder={t.tasks.descriptionPlaceholder}
-              className="min-w-0 flex-1 rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2 text-xs text-[#141518] placeholder:text-[#9498A1] focus:border-black/15 focus:bg-white focus:outline-none"
+              className="min-w-0 flex-1 rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-xs text-[#141518] placeholder:text-[#9498A1] focus:border-black/15 focus:bg-white focus:outline-none"
             />
 
             <button
               type="submit"
-              disabled={!title.trim()}
-              className="masar-btn-primary shrink-0 px-5 py-2"
+              disabled={!hasTitle}
+              className={cn(
+                'inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-all',
+                hasTitle
+                  ? 'bg-[#141518] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_8px_rgba(0,0,0,0.16)] hover:bg-[#23252A]'
+                  : 'cursor-not-allowed bg-[#D4D6DC] text-[#8E939E] shadow-none',
+              )}
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>{t.tasks.addTask}</span>
@@ -239,7 +245,7 @@ export function TaskBoard({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t.tasks.searchPlaceholder}
-              className="w-full rounded-2xl border border-black/[0.06] bg-white py-2 ps-10 pe-4 text-sm text-[#141518] shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] placeholder:text-[#9498A1] focus:border-black/15 focus:outline-none"
+              className="w-full rounded-2xl border border-black/[0.06] bg-white py-2.5 ps-10 pe-4 text-sm text-[#141518] shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] placeholder:text-[#9498A1] focus:border-black/15 focus:outline-none"
             />
           </div>
 
@@ -276,7 +282,7 @@ export function TaskBoard({
               onChange={(e) =>
                 setPriorityFilter(e.target.value as TaskPriority | 'all')
               }
-              className="rounded-full border border-black/[0.08] bg-white px-3.5 py-2 text-xs font-medium text-[#141518] shadow-xs focus:outline-none"
+              className="rounded-full border border-black/[0.08] bg-white px-4 py-2 text-xs font-medium text-[#141518] shadow-xs focus:outline-none"
             >
               <option value="all">{t.tasks.allPriorities}</option>
               <option value="high">{t.tasks.priority.high}</option>
@@ -288,7 +294,7 @@ export function TaskBoard({
               aria-label={t.tasks.sortBy}
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="rounded-full border border-black/[0.08] bg-white px-3.5 py-2 text-xs font-medium text-[#141518] shadow-xs focus:outline-none"
+              className="rounded-full border border-black/[0.08] bg-white px-4 py-2 text-xs font-medium text-[#141518] shadow-xs focus:outline-none"
             >
               <option value="recent">{t.tasks.sortRecent}</option>
               <option value="priority">{t.tasks.sortPriority}</option>
@@ -327,7 +333,7 @@ export function TaskBoard({
             return (
               <section
                 key={colStatus}
-                className="flex flex-col gap-3 rounded-2xl border border-black/[0.06] bg-white/75 p-3.5 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.06)]"
+                className="flex flex-col gap-3 rounded-2xl border border-black/[0.06] bg-white/75 p-4 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.06)]"
               >
                 <header className="flex items-center justify-between px-1">
                   <div className="flex items-center gap-2">
@@ -344,7 +350,7 @@ export function TaskBoard({
                   </div>
                   <span
                     className={cn(
-                      'rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums',
+                      'rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums',
                       colStatus === 'todo' && colTasks.length > 0
                         ? 'bg-[#DDF867] text-[#141518]'
                         : 'bg-[#E9EBEE] text-[#666A73]',
@@ -354,7 +360,7 @@ export function TaskBoard({
                   </span>
                 </header>
 
-                <div className="space-y-2.5">
+                <div className="space-y-3">
                   {colTasks.map((task) => (
                     <TaskItem
                       key={task.id}

@@ -66,7 +66,7 @@ export function AppShell({
   };
 
   const defaultView = (
-    <section className="masar-card mx-auto max-w-4xl p-6">
+    <section className="masar-card mx-auto max-w-4xl p-5 sm:p-6">
       <h2 className="text-xl font-semibold text-[#141518]">
         {t.nav[activeTab]}
       </h2>
@@ -83,13 +83,13 @@ export function AppShell({
   );
 
   return (
-    <div className="min-h-screen bg-[#F1F2F4] p-3 text-[#141518] lg:flex lg:gap-3">
+    <div className="min-h-screen bg-[#F1F2F4] p-3 text-[#141518] sm:p-4 lg:flex lg:gap-4">
       {/* Far-Start Floating Dark Icon Rail */}
       <aside
         aria-label={t.nav.primaryNav}
-        className="sticky top-3 hidden h-[calc(100vh-1.5rem)] w-12 shrink-0 flex-col items-center justify-between py-2 lg:flex"
+        className="sticky top-4 hidden h-[calc(100vh-2rem)] w-14 shrink-0 flex-col items-center justify-between py-2 lg:flex"
       >
-        <div className="flex flex-col items-center gap-1.5 rounded-full bg-[#141518] p-1.5 shadow-md">
+        <div className="flex flex-col items-center gap-2 rounded-full bg-[#141518] p-2 shadow-md">
           {RAIL_ITEMS.map(({ id, icon: Icon }) => {
             const isActive = activeTab === id;
             return (
@@ -101,13 +101,13 @@ export function AppShell({
                 title={t.nav[id]}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'flex h-9 w-9 items-center justify-center rounded-full transition-colors',
+                  'flex h-10 w-10 items-center justify-center rounded-full transition-colors',
                   isActive
                     ? 'bg-white/15 text-white'
                     : 'text-white/60 hover:bg-white/10 hover:text-white',
                 )}
               >
-                <Icon className="h-4 w-4" aria-hidden="true" />
+                <Icon size={20} aria-hidden="true" />
               </button>
             );
           })}
@@ -118,9 +118,9 @@ export function AppShell({
               onClick={onQuickImport}
               aria-label={t.nav.quickImport}
               title={t.nav.quickImport}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/15 hover:text-[#DDF867]"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/15 hover:text-[#DDF867]"
             >
-              <Plus className="h-4 w-4" aria-hidden="true" />
+              <Plus size={20} aria-hidden="true" />
             </button>
           ) : null}
         </div>
@@ -133,10 +133,11 @@ export function AppShell({
           aria-pressed={activeTab === 'settings'}
           className={cn(
             'flex h-10 w-10 items-center justify-center rounded-full bg-[#141518] text-white shadow-md transition-colors hover:bg-[#23252A]',
-            activeTab === 'settings' && 'ring-2 ring-[#141518]/25 ring-offset-2 ring-offset-[#F1F2F4]',
+            activeTab === 'settings' &&
+              'ring-2 ring-[#141518]/25 ring-offset-2 ring-offset-[#F1F2F4]',
           )}
         >
-          <Settings className="h-4 w-4" aria-hidden="true" />
+          <Settings size={20} aria-hidden="true" />
         </button>
       </aside>
 
@@ -151,7 +152,7 @@ export function AppShell({
       />
 
       {/* Main Content Column */}
-      <div className="flex min-w-0 flex-1 flex-col gap-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-4">
         <Header
           activeTab={activeTab}
           onOpenMobileMenu={() => setMobileOpen(true)}

@@ -11,8 +11,8 @@ interface ProgressRingProps {
 
 export function ProgressRing({
   percentage,
-  size = 52,
-  strokeWidth = 5,
+  size = 64,
+  strokeWidth = 5.5,
   className,
 }: ProgressRingProps) {
   const clamped = Math.max(0, Math.min(100, Math.round(percentage)));
@@ -60,7 +60,10 @@ export function ProgressRing({
           className="transition-all duration-300"
         />
       </svg>
-      <span className="absolute text-[11px] font-bold tabular-nums text-[#141518]">
+      <span
+        dir="ltr"
+        className="absolute text-xs font-extrabold tabular-nums text-[#141518]"
+      >
         {clamped}%
       </span>
     </div>

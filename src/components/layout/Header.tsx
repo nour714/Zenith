@@ -96,7 +96,7 @@ export function Header({
             onClick={toggleLang}
             aria-label={t.header.languageAria}
             title={t.header.languageAria}
-            className="masar-btn-secondary h-10 px-3.5 tabular-nums"
+            className="masar-btn-secondary hidden h-10 px-3.5 tabular-nums md:inline-flex"
           >
             <Languages className="h-4 w-4 text-[#666A73]" aria-hidden="true" />
             <span className="text-xs font-semibold uppercase tracking-wide">

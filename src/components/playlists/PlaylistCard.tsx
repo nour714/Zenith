@@ -92,7 +92,7 @@ export function PlaylistCard({
         </div>
 
         <div className="flex items-center justify-between gap-3.5 border-t border-black/[0.06] pt-3 sm:border-t-0 sm:pt-0">
-          <ProgressRing percentage={percentage} size={64} />
+          <ProgressRing percentage={percentage} size={46} strokeWidth={4} />
 
           <div className="flex items-center gap-1.5">
             <a

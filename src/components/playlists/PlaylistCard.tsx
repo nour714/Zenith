@@ -40,7 +40,7 @@ export function PlaylistCard({
   };
 
   return (
-    <article className="masar-card overflow-hidden transition-shadow hover:shadow-[0_12px_28px_-12px_rgba(15,23,42,0.12)]">
+    <article className="masar-card overflow-hidden transition-shadow hover:shadow-masar-card-hover">
       <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div className="flex min-w-0 flex-1 items-start gap-4 sm:items-center">
           {playlist.thumbnailUrl ? (

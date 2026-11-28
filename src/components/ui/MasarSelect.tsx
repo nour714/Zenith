@@ -152,7 +152,7 @@ export function MasarSelect({
           role="listbox"
           aria-label={ariaLabel}
           className={cn(
-            'absolute top-full z-50 mt-1.5 max-h-60 min-w-full max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-black/[0.08] bg-white p-1.5 shadow-[0_16px_40px_-12px_rgba(15,23,42,0.18)]',
+            'absolute top-full z-50 mt-1.5 max-h-60 min-w-full max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-black/[0.08] bg-white p-1.5 shadow-masar-modal',
             align === 'end' ? 'end-0' : 'start-0',
           )}
         >

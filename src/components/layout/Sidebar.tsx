@@ -394,7 +394,7 @@ export function Sidebar({
         <aside
           aria-label={t.nav.primaryNav}
           className={cn(
-            'flex h-full w-68 flex-col justify-between overflow-hidden rounded-2xl border border-black/[0.06] bg-white/95 p-4 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] motion-safe:transition-[transform,visibility] duration-200 ease-out',
+            'flex h-full w-68 flex-col justify-between overflow-hidden rounded-2xl border border-black/[0.06] bg-white/95 p-4 shadow-masar-float motion-safe:transition-[transform,visibility] duration-200 ease-out',
             isOpen
               ? 'visible translate-x-0'
               : 'pointer-events-none invisible',
@@ -422,7 +422,7 @@ export function Sidebar({
         <aside
           aria-label={t.nav.primaryNav}
           className={cn(
-            'fixed inset-y-3 start-3 z-50 flex w-72 max-w-[calc(100vw-1.5rem)] flex-col justify-between rounded-2xl border border-black/[0.06] bg-white p-4 shadow-[0_16px_40px_-12px_rgba(15,23,42,0.2)] motion-safe:transition-[transform,visibility] duration-200 ease-out',
+            'fixed inset-y-3 start-3 z-50 flex w-72 max-w-[calc(100vw-1.5rem)] flex-col justify-between rounded-2xl border border-black/[0.06] bg-white p-4 shadow-masar-modal motion-safe:transition-[transform,visibility] duration-200 ease-out',
             isOpen
               ? 'visible translate-x-0'
               : 'invisible ltr:-translate-x-full rtl:translate-x-full',

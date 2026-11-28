@@ -246,7 +246,7 @@ export function TaskBoard({
                 className={cn(
                   'inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors',
                   hasTitle
-                    ? 'bg-[#141518] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_8px_rgba(0,0,0,0.16)] hover:bg-[#23252A]'
+                    ? 'bg-[#141518] text-white shadow-masar-pill hover:bg-[#23252A]'
                     : 'cursor-not-allowed bg-[#E4E6EA] text-[#666A73] shadow-none',
                 )}
               >
@@ -271,7 +271,7 @@ export function TaskBoard({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t.tasks.searchPlaceholder}
-              className="w-full rounded-2xl border border-black/[0.06] bg-white py-2.5 ps-10 pe-4 text-base text-[#141518] shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] placeholder:text-[#62666F] focus:border-black/15 sm:text-sm"
+              className="w-full rounded-2xl border border-black/[0.06] bg-white py-2.5 ps-10 pe-4 text-base text-[#141518] shadow-masar-card placeholder:text-[#62666F] focus:border-black/15 sm:text-sm"
             />
           </div>
 
@@ -372,7 +372,7 @@ export function TaskBoard({
             return (
               <section
                 key={colStatus}
-                className="flex flex-col gap-3 rounded-2xl border border-black/[0.06] bg-white/75 p-4 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.06)]"
+                className="flex flex-col gap-3 rounded-2xl border border-black/[0.06] bg-white/75 p-4 shadow-masar-card"
               >
                 <header className="flex items-center justify-between px-1">
                   <div className="flex items-center gap-2">

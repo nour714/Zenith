@@ -162,7 +162,7 @@ export function TaskItem({ task, playlists }: TaskItemProps) {
   }
 
   return (
-    <article className="rounded-2xl border border-black/[0.06] bg-white p-4 shadow-[0_6px_18px_-12px_rgba(15,23,42,0.1)] transition-shadow hover:shadow-[0_10px_24px_-12px_rgba(15,23,42,0.14)]">
+    <article className="rounded-2xl border border-black/[0.06] bg-white p-4 shadow-masar-card transition-shadow hover:shadow-masar-card-hover">
       <div className="flex items-start gap-2.5">
         <button
           type="button"

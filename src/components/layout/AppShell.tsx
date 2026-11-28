@@ -98,7 +98,7 @@ export function AppShell({
         aria-label={t.nav.primaryNav}
         className="sticky top-4 hidden h-[calc(100vh-2rem)] w-14 shrink-0 flex-col items-center justify-between pt-2 pb-12 lg:flex"
       >
-        <div className="flex flex-col items-center gap-2 rounded-full bg-[#141518] p-2 shadow-md">
+        <div className="flex flex-col items-center gap-2 rounded-full bg-[#141518] p-2 shadow-masar-float">
           {/* Masar Logo Toggle Button */}
           <button
             type="button"
@@ -160,7 +160,7 @@ export function AppShell({
           title={t.nav.settings}
           aria-pressed={activeTab === 'settings'}
           className={cn(
-            'flex h-10 w-10 items-center justify-center rounded-full bg-[#141518] text-white shadow-md transition-colors hover:bg-[#23252A] focus-visible:outline-[#141518]',
+            'flex h-10 w-10 items-center justify-center rounded-full bg-[#141518] text-white shadow-masar-float transition-colors hover:bg-[#23252A] focus-visible:outline-[#141518]',
             activeTab === 'settings' &&
               'ring-2 ring-[#141518]/25 ring-offset-2 ring-offset-[#F1F2F4]',
           )}
@@ -198,7 +198,7 @@ export function AppShell({
       {/* Mobile Floating Bottom Navigation Bar */}
       <nav
         aria-label={t.nav.primaryNav}
-        className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center justify-between gap-1 rounded-full bg-[#141518]/95 p-1.5 text-white shadow-[0_12px_32px_-8px_rgba(0,0,0,0.35)] backdrop-blur-md lg:hidden"
+        className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center justify-between gap-1 rounded-full bg-[#141518]/95 p-1.5 text-white shadow-masar-float backdrop-blur-md lg:hidden"
       >
         {(
           [

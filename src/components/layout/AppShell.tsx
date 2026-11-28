@@ -96,7 +96,7 @@ export function AppShell({
       {/* Far-Start Floating Dark Icon Rail */}
       <aside
         aria-label={t.nav.primaryNav}
-        className="sticky top-4 hidden h-[calc(100vh-2rem)] w-14 shrink-0 flex-col items-center justify-between py-2 lg:flex"
+        className="sticky top-4 hidden h-[calc(100vh-2rem)] w-14 shrink-0 flex-col items-center justify-between pt-2 pb-12 lg:flex"
       >
         <div className="flex flex-col items-center gap-2 rounded-full bg-[#141518] p-2 shadow-md">
           {/* Masar Logo Toggle Button */}
@@ -107,10 +107,10 @@ export function AppShell({
             title={t.nav.toggleSidebar}
             aria-expanded={isPanelOpen}
             className={cn(
-              'flex h-10 w-10 items-center justify-center rounded-full transition-all duration-200',
+              'flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-200 focus-visible:outline-[#DDF867]',
               isPanelOpen
                 ? 'bg-white text-[#141518] ring-2 ring-[#DDF867] shadow-[0_2px_10px_rgba(221,248,103,0.28)]'
-                : 'bg-[#DDF867] text-[#141518] shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_2px_10px_rgba(221,248,103,0.22)] hover:scale-105 hover:brightness-105',
+                : 'bg-[#DDF867] text-[#141518] shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_2px_10px_rgba(221,248,103,0.22)] motion-safe:transition-transform motion-safe:hover:scale-105 hover:brightness-105',
             )}
           >
             <MasarLogoIcon className="h-5 w-5" />
@@ -129,7 +129,7 @@ export function AppShell({
                 title={t.nav[id]}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'flex h-10 w-10 items-center justify-center rounded-full transition-colors',
+                  'flex h-10 w-10 items-center justify-center rounded-full transition-colors focus-visible:outline-[#DDF867]',
                   isActive
                     ? 'bg-white/15 text-white'
                     : 'text-white/60 hover:bg-white/10 hover:text-white',
@@ -146,7 +146,7 @@ export function AppShell({
               onClick={onQuickImport}
               aria-label={t.nav.quickImport}
               title={t.nav.quickImport}
-              className="flex h-10 w-10 items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/15 hover:text-[#DDF867]"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/15 hover:text-[#DDF867] focus-visible:outline-[#DDF867]"
             >
               <Plus size={20} aria-hidden="true" />
             </button>
@@ -160,7 +160,7 @@ export function AppShell({
           title={t.nav.settings}
           aria-pressed={activeTab === 'settings'}
           className={cn(
-            'flex h-10 w-10 items-center justify-center rounded-full bg-[#141518] text-white shadow-md transition-colors hover:bg-[#23252A]',
+            'flex h-10 w-10 items-center justify-center rounded-full bg-[#141518] text-white shadow-md transition-colors hover:bg-[#23252A] focus-visible:outline-[#141518]',
             activeTab === 'settings' &&
               'ring-2 ring-[#141518]/25 ring-offset-2 ring-offset-[#F1F2F4]',
           )}
@@ -182,7 +182,7 @@ export function AppShell({
       />
 
       {/* Main Content Column */}
-      <div className="mx-auto flex w-full max-w-6xl min-w-0 flex-1 flex-col gap-4">
+      <div className="mx-auto flex w-full max-w-7xl min-w-0 flex-1 flex-col gap-4">
         <Header
           activeTab={activeTab}
           onOpenMobileMenu={() => setIsPanelOpen(true)}

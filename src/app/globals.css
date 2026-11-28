@@ -7,7 +7,7 @@
   --surface-muted: #f4f5f7;
   --ink-primary: #141518;
   --ink-secondary: #666a73;
-  --ink-muted: #9498a1;
+  --ink-muted: #62666f;
   --accent-lime: #ddf867;
   --accent-coral: #ef5a5a;
 }
@@ -16,7 +16,23 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-cairo), sans-serif;
-  --font-mono: var(--font-cairo), sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+}
+
+@layer base {
+  :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid #141518;
+    outline-offset: 2px;
+  }
+
+  select.appearance-none {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: none;
+  }
 }
 
 html,
@@ -43,7 +59,7 @@ body {
   }
 
   .masar-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#141518] px-5 py-2.5 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_8px_rgba(0,0,0,0.16)] transition-all hover:bg-[#23252A] disabled:cursor-not-allowed disabled:bg-[#E4E6EA] disabled:text-[#666A73] disabled:shadow-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#141518] px-5 py-2.5 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_8px_rgba(0,0,0,0.16)] transition-colors hover:bg-[#23252A] disabled:cursor-not-allowed disabled:bg-[#E4E6EA] disabled:text-[#666A73] disabled:shadow-none;
   }
 
   .masar-btn-secondary {
@@ -55,7 +71,7 @@ body {
   }
 
   .masar-segmented-pill {
-    @apply rounded-full px-3.5 py-1.5 text-xs font-medium text-[#666A73] transition-all hover:text-[#141518];
+    @apply rounded-full px-3.5 py-1.5 text-xs font-medium text-[#666A73] transition-colors hover:text-[#141518];
   }
 
   .masar-segmented-pill-active {
@@ -63,6 +79,6 @@ body {
   }
 
   .masar-section-label {
-    @apply text-xs font-semibold uppercase tracking-[0.06em] text-[#9498A1];
+    @apply text-xs font-semibold uppercase tracking-[0.06em] text-[#62666F];
   }
 }

@@ -221,7 +221,7 @@ export function NotebookWorkspace({
 
             <div className="relative">
               <Search
-                className="pointer-events-none absolute top-1/2 start-3.5 h-4 w-4 -translate-y-1/2 text-[#9498A1]"
+                className="pointer-events-none absolute top-1/2 start-3.5 h-4 w-4 -translate-y-1/2 text-[#62666F]"
                 aria-hidden="true"
               />
               <input
@@ -229,11 +229,11 @@ export function NotebookWorkspace({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t.notes.searchPlaceholder}
-                className="w-full rounded-2xl border border-black/[0.06] bg-white py-2.5 ps-10 pe-4 text-sm text-[#141518] shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] placeholder:text-[#9498A1] focus:border-black/15 focus:outline-none"
+                className="w-full rounded-2xl border border-black/[0.06] bg-white py-2.5 ps-10 pe-4 text-sm text-[#141518] shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] placeholder:text-[#62666F] focus:border-black/15"
               />
             </div>
 
-            <div className="masar-card flex-1 space-y-1.5 overflow-y-auto p-2.5 lg:max-h-[calc(100vh-19rem)]">
+            <div className="masar-card flex-1 space-y-1.5 overflow-y-auto overscroll-contain p-2.5">
               {notes === undefined ? (
                 <p className="p-4 text-center text-xs text-[#666A73]">
                   {t.common.loading}
@@ -241,7 +241,7 @@ export function NotebookWorkspace({
               ) : filteredNotes.length === 0 ? (
                 <div className="p-6 text-center">
                   <BookOpen
-                    className="mx-auto h-7 w-7 text-[#9498A1]"
+                    className="mx-auto h-7 w-7 text-[#62666F]"
                     aria-hidden="true"
                   />
                   <p className="mt-2 text-xs text-[#666A73]">
@@ -257,7 +257,7 @@ export function NotebookWorkspace({
                       type="button"
                       onClick={() => setSelectedId(note.id)}
                       className={cn(
-                        'w-full rounded-xl p-3 text-start transition-all',
+                        'w-full rounded-xl p-3 text-start transition-colors',
                         isSelected
                           ? 'border border-black/[0.08] bg-[#F7F8FA] shadow-2xs'
                           : 'border border-transparent hover:bg-[#F7F8FA]/70',
@@ -280,7 +280,7 @@ export function NotebookWorkspace({
                           {note.tags.slice(0, 3).map((tag) => (
                             <span
                               key={tag}
-                              className="rounded-full bg-[#E9EBEE]/90 px-2 py-0.5 text-[11px] font-medium text-[#666A73]"
+                              className="rounded-full bg-[#E9EBEE]/90 px-2 py-0.5 text-xs font-medium text-[#666A73]"
                             >
                               #{tag}
                             </span>
@@ -422,13 +422,13 @@ export function NotebookWorkspace({
                     void patchNoteInDb(activeNote.id, { title: e.target.value })
                   }
                   placeholder={t.notes.titlePlaceholder}
-                  className="w-full border-0 bg-transparent text-xl font-bold text-[#141518] placeholder:text-[#9498A1] focus:outline-none"
+                  className="w-full rounded-lg border-0 bg-transparent px-1 text-xl font-bold text-[#141518] placeholder:text-[#62666F]"
                 />
 
                 {/* Full-width tags row */}
                 <div className="relative">
                   <Tag
-                    className="pointer-events-none absolute top-1/2 start-3.5 h-3.5 w-3.5 -translate-y-1/2 text-[#9498A1]"
+                    className="pointer-events-none absolute top-1/2 start-3.5 h-3.5 w-3.5 -translate-y-1/2 text-[#62666F]"
                     aria-hidden="true"
                   />
                   <input
@@ -441,7 +441,7 @@ export function NotebookWorkspace({
                       })
                     }
                     placeholder={t.notes.tagsPlaceholder}
-                    className="w-full rounded-xl border border-black/[0.06] bg-[#F4F5F7] py-2 ps-9 pe-3.5 text-xs text-[#141518] placeholder:text-[#9498A1] focus:border-black/15 focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-black/[0.06] bg-[#F4F5F7] py-2 ps-9 pe-3.5 text-xs text-[#141518] placeholder:text-[#62666F] focus:border-black/15 focus:bg-white"
                   />
                 </div>
 
@@ -462,7 +462,7 @@ export function NotebookWorkspace({
                           videoId: undefined,
                         })
                       }
-                      className="w-full appearance-none rounded-xl border border-black/[0.06] bg-[#F4F5F7] py-2 ps-3.5 pe-9 text-start text-xs text-[#141518] focus:border-black/15 focus:bg-white focus:outline-none"
+                      className="w-full appearance-none rounded-xl border border-black/[0.06] bg-[#F4F5F7] py-2 ps-3.5 pe-9 text-start text-xs text-[#141518] focus:border-black/15 focus:bg-white"
                     >
                       <option value="">
                         {t.notes.linkedPlaylist}: {t.notes.noPlaylist}
@@ -489,7 +489,7 @@ export function NotebookWorkspace({
                             videoId: e.target.value || undefined,
                           })
                         }
-                        className="w-full appearance-none rounded-xl border border-black/[0.06] bg-[#F4F5F7] py-2 ps-3.5 pe-9 text-start text-xs text-[#141518] focus:border-black/15 focus:bg-white focus:outline-none"
+                        className="w-full appearance-none rounded-xl border border-black/[0.06] bg-[#F4F5F7] py-2 ps-3.5 pe-9 text-start text-xs text-[#141518] focus:border-black/15 focus:bg-white"
                       >
                         <option value="">
                           {t.notes.linkedVideo}: {t.notes.noVideo}
@@ -532,7 +532,7 @@ export function NotebookWorkspace({
                         })
                       }
                       placeholder={t.notes.contentPlaceholder}
-                      className="h-full min-h-[420px] w-full flex-1 resize-y rounded-xl border border-black/[0.06] bg-[#F4F5F7] p-4 text-sm leading-relaxed text-[#141518] placeholder:text-[#9498A1] focus:border-black/15 focus:bg-white focus:outline-none"
+                      className="h-full min-h-[420px] w-full flex-1 resize-y rounded-xl border border-black/[0.06] bg-[#F4F5F7] p-4 text-sm leading-relaxed text-[#141518] placeholder:text-[#62666F] focus:border-black/15 focus:bg-white"
                     />
                   </div>
                 ) : null}
@@ -542,7 +542,7 @@ export function NotebookWorkspace({
                     <p className="masar-section-label px-1">
                       {t.notes.previewLabel}
                     </p>
-                    <div className="h-full min-h-[420px] flex-1 overflow-x-hidden overflow-y-auto rounded-xl border border-black/[0.06] bg-white p-4">
+                    <div className="h-full min-h-[420px] flex-1 overflow-x-hidden overflow-y-auto overscroll-contain rounded-xl border border-black/[0.06] bg-white p-4">
                       <MarkdownPreview
                         content={activeNote.content}
                         emptyPlaceholder={t.notes.previewEmptyPlaceholder}

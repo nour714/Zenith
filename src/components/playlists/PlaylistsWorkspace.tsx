@@ -152,7 +152,7 @@ export function PlaylistsWorkspace({
                 <span className="text-2xl font-bold tracking-tight tabular-nums text-[#141518] sm:text-3xl">
                   {kpis.completedVideos}
                 </span>
-                <span className="text-xs font-medium tabular-nums text-[#9498A1]">
+                <span className="text-xs font-medium tabular-nums text-[#62666F]">
                   {t.playlists.kpiOfTotal} {kpis.totalVideos}
                 </span>
               </div>
@@ -166,7 +166,7 @@ export function PlaylistsWorkspace({
                 <span className="text-2xl font-bold tracking-tight tabular-nums text-[#141518] sm:text-3xl">
                   {kpis.activePlaylists}
                 </span>
-                <span className="text-xs font-medium tabular-nums text-[#9498A1]">
+                <span className="text-xs font-medium tabular-nums text-[#62666F]">
                   / {kpis.totalPlaylists}
                 </span>
               </div>
@@ -215,7 +215,7 @@ export function PlaylistsWorkspace({
           {showSearch ? (
             <div className="relative flex-1">
               <Search
-                className="pointer-events-none absolute top-1/2 start-3.5 h-4 w-4 -translate-y-1/2 text-[#9498A1]"
+                className="pointer-events-none absolute top-1/2 start-3.5 h-4 w-4 -translate-y-1/2 text-[#62666F]"
                 aria-hidden="true"
               />
               <input
@@ -223,7 +223,7 @@ export function PlaylistsWorkspace({
                 value={internalSearch}
                 onChange={(e) => setInternalSearch(e.target.value)}
                 placeholder={t.playlists.searchPlaceholder}
-                className="w-full rounded-2xl border border-black/[0.06] bg-white py-2.5 ps-10 pe-4 text-sm text-[#141518] shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] placeholder:text-[#9498A1] focus:border-black/15 focus:outline-none"
+                className="w-full rounded-2xl border border-black/[0.06] bg-white py-2.5 ps-10 pe-4 text-sm text-[#141518] shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] placeholder:text-[#62666F] focus:border-black/15"
               />
             </div>
           ) : null}

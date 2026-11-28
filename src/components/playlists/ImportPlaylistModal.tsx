@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link2, Loader2, X } from 'lucide-react';
 import type { ImportYouTubeResponse } from '@/app/api/youtube/import/route';
 import { db, type VideoItem } from '@/lib/db';
 import { useTranslation } from '@/lib/i18n';
+import { useDialogFocus } from '@/lib/useDialogFocus';
 import { parseYouTubeUrl } from '@/lib/youtube';
 
 interface ImportPlaylistModalProps {
@@ -19,10 +20,13 @@ export function ImportPlaylistModal({
   onImported,
 }: ImportPlaylistModalProps) {
   const { t } = useTranslation();
+  const dialogRef = useRef<HTMLDivElement>(null);
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  useDialogFocus(open, dialogRef);
 
   useEffect(() => {
     if (!open) return;
@@ -145,7 +149,7 @@ export function ImportPlaylistModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-black/20 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="import-playlist-title"
@@ -153,7 +157,10 @@ export function ImportPlaylistModal({
         if (e.target === e.currentTarget && !loading) onClose();
       }}
     >
-      <div className="w-full max-w-lg rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_24px_48px_-16px_rgba(15,23,42,0.16)] sm:p-6">
+      <div
+        ref={dialogRef}
+        className="w-full max-w-lg rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_24px_48px_-16px_rgba(15,23,42,0.16)] sm:p-6"
+      >
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#141518] text-white">
@@ -200,7 +207,7 @@ export function ImportPlaylistModal({
               }}
               placeholder={t.playlists.urlPlaceholder}
               disabled={loading}
-              className="mt-2 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3.5 py-2.5 text-sm text-[#141518] placeholder:text-[#9498A1] focus:border-[#141518]/30 focus:bg-white focus:outline-none disabled:bg-[#E9EBEE] disabled:text-[#666A73]"
+              className="mt-2 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3.5 py-2.5 text-sm text-[#141518] placeholder:text-[#62666F] focus:border-[#141518]/30 focus:bg-white disabled:bg-[#E9EBEE] disabled:text-[#666A73]"
             />
             <p className="mt-2 text-xs leading-relaxed text-[#666A73]">
               {t.playlists.urlHelper}

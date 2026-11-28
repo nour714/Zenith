@@ -20,7 +20,7 @@ All user data—YouTube playlists, video progress, Markdown notes, and tasks—l
   - Organize study tasks across `To Do`, `In Progress`, and `Done` columns with priorities, due dates, playlist links, search, and sorting.
 - **Data Portability & PWA Support**
   - Zod-validated JSON backup export (`masar-backup-YYYY-MM-DD.json`) and restore (`Merge` or `Replace All`).
-  - Installable PWA (`src/app/manifest.ts` + `public/sw.js`) with Light/Dark/System themes and instant AR (`RTL`) / EN (`LTR`) switching.
+  - Installable PWA (`src/app/manifest.ts` + `public/sw.js`) with instant AR (`RTL`) / EN (`LTR`) switching.
 
 ---
 

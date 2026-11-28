@@ -122,7 +122,7 @@ export function AiAssistantPanel({
           </h3>
           <ChevronDown
             className={cn(
-              'h-4 w-4 text-[#666A73] transition-transform',
+              'h-4 w-4 text-[#666A73] motion-safe:transition-transform',
               expanded && 'rotate-180',
             )}
             aria-hidden="true"
@@ -161,7 +161,7 @@ export function AiAssistantPanel({
           onChange={(e) => setPrompt(e.target.value)}
           placeholder={t.notes.aiAskPlaceholder}
           disabled={loading}
-          className="min-w-0 flex-1 rounded-full border border-black/[0.08] bg-white px-4 py-2.5 text-sm text-[#141518] placeholder:text-[#9498A1] focus:border-black/20 focus:outline-none disabled:opacity-60"
+          className="min-w-0 flex-1 rounded-full border border-black/[0.08] bg-white px-4 py-2.5 text-sm text-[#141518] placeholder:text-[#62666F] focus:border-black/20 disabled:opacity-60"
         />
         <button
           type="submit"

@@ -188,7 +188,7 @@ export function TaskBoard({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder={t.tasks.titlePlaceholder}
-                className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-sm text-[#141518] placeholder:text-[#9498A1] focus:border-black/15 focus:bg-white focus:outline-none md:col-span-5"
+                className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-sm text-[#141518] placeholder:text-[#62666F] focus:border-black/15 focus:bg-white md:col-span-5"
               />
 
               <div className="relative md:col-span-2">
@@ -196,7 +196,7 @@ export function TaskBoard({
                   aria-label={t.tasks.priorityLabel}
                   value={priority}
                   onChange={(e) => setPriority(e.target.value as TaskPriority)}
-                  className="w-full appearance-none rounded-xl border border-black/[0.06] bg-[#F4F5F7] py-2.5 ps-3.5 pe-9 text-start text-xs font-medium text-[#141518] focus:border-black/15 focus:bg-white focus:outline-none"
+                  className="w-full appearance-none rounded-xl border border-black/[0.06] bg-[#F4F5F7] py-2.5 ps-3.5 pe-9 text-start text-xs font-medium text-[#141518] focus:border-black/15 focus:bg-white"
                 >
                   <option value="low">{t.tasks.priority.low}</option>
                   <option value="medium">{t.tasks.priority.medium}</option>
@@ -213,7 +213,7 @@ export function TaskBoard({
                 aria-label={t.tasks.dueDateLabel}
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-xs tabular-nums text-[#141518] focus:border-black/15 focus:bg-white focus:outline-none md:col-span-2"
+                className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-xs tabular-nums text-[#141518] focus:border-black/15 focus:bg-white md:col-span-2"
               />
 
               <div className="relative md:col-span-3">
@@ -221,7 +221,7 @@ export function TaskBoard({
                   aria-label={t.tasks.linkedPlaylist}
                   value={playlistId}
                   onChange={(e) => setPlaylistId(e.target.value)}
-                  className="w-full appearance-none rounded-xl border border-black/[0.06] bg-[#F4F5F7] py-2.5 ps-3.5 pe-9 text-start text-xs text-[#141518] focus:border-black/15 focus:bg-white focus:outline-none"
+                  className="w-full appearance-none rounded-xl border border-black/[0.06] bg-[#F4F5F7] py-2.5 ps-3.5 pe-9 text-start text-xs text-[#141518] focus:border-black/15 focus:bg-white"
                 >
                   <option value="">
                     {t.tasks.linkedPlaylist}: {t.tasks.noPlaylist}
@@ -245,14 +245,14 @@ export function TaskBoard({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder={t.tasks.descriptionPlaceholder}
-                className="min-w-0 flex-1 rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-xs text-[#141518] placeholder:text-[#9498A1] focus:border-black/15 focus:bg-white focus:outline-none"
+                className="min-w-0 flex-1 rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-xs text-[#141518] placeholder:text-[#62666F] focus:border-black/15 focus:bg-white"
               />
 
               <button
                 type="submit"
                 disabled={!hasTitle}
                 className={cn(
-                  'inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-all',
+                  'inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors',
                   hasTitle
                     ? 'bg-[#141518] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_8px_rgba(0,0,0,0.16)] hover:bg-[#23252A]'
                     : 'cursor-not-allowed bg-[#E4E6EA] text-[#666A73] shadow-none',
@@ -271,7 +271,7 @@ export function TaskBoard({
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative flex-1">
             <Search
-              className="pointer-events-none absolute top-1/2 start-3.5 h-4 w-4 -translate-y-1/2 text-[#9498A1]"
+              className="pointer-events-none absolute top-1/2 start-3.5 h-4 w-4 -translate-y-1/2 text-[#62666F]"
               aria-hidden="true"
             />
             <input
@@ -279,7 +279,7 @@ export function TaskBoard({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t.tasks.searchPlaceholder}
-              className="w-full rounded-2xl border border-black/[0.06] bg-white py-2.5 ps-10 pe-4 text-sm text-[#141518] shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] placeholder:text-[#9498A1] focus:border-black/15 focus:outline-none"
+              className="w-full rounded-2xl border border-black/[0.06] bg-white py-2.5 ps-10 pe-4 text-sm text-[#141518] shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] placeholder:text-[#62666F] focus:border-black/15"
             />
           </div>
 
@@ -317,7 +317,7 @@ export function TaskBoard({
                 onChange={(e) =>
                   setPriorityFilter(e.target.value as TaskPriority | 'all')
                 }
-                className="appearance-none rounded-full border border-black/[0.08] bg-white py-2 ps-3.5 pe-9 text-start text-xs font-medium text-[#141518] shadow-xs focus:outline-none"
+                className="appearance-none rounded-full border border-black/[0.08] bg-white py-2 ps-3.5 pe-9 text-start text-xs font-medium text-[#141518] shadow-xs"
               >
                 <option value="all">{t.tasks.allPriorities}</option>
                 <option value="high">{t.tasks.priority.high}</option>
@@ -335,7 +335,7 @@ export function TaskBoard({
                 aria-label={t.tasks.sortBy}
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
-                className="appearance-none rounded-full border border-black/[0.08] bg-white py-2 ps-3.5 pe-9 text-start text-xs font-medium text-[#141518] shadow-xs focus:outline-none"
+                className="appearance-none rounded-full border border-black/[0.08] bg-white py-2 ps-3.5 pe-9 text-start text-xs font-medium text-[#141518] shadow-xs"
               >
                 <option value="recent">{t.tasks.sortRecent}</option>
                 <option value="priority">{t.tasks.sortPriority}</option>
@@ -417,7 +417,7 @@ export function TaskBoard({
                 </header>
 
                 {colTasks.length === 0 ? (
-                  <p className="py-8 text-center text-xs text-[#9498A1]">
+                  <p className="py-8 text-center text-xs text-[#62666F]">
                     {t.tasks.emptyColumn}
                   </p>
                 ) : (

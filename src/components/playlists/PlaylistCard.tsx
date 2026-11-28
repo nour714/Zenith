@@ -52,7 +52,7 @@ export function PlaylistCard({
               />
             </div>
           ) : (
-            <div className="flex h-14 w-24 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F7] text-[#9498A1] sm:h-16 sm:w-28">
+            <div className="flex h-14 w-24 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F7] text-[#62666F] sm:h-16 sm:w-28">
               <ListVideo className="h-6 w-6" aria-hidden="true" />
             </div>
           )}
@@ -128,7 +128,7 @@ export function PlaylistCard({
               </span>
               <ChevronDown
                 className={cn(
-                  'h-4 w-4 transition-transform duration-200',
+                  'h-4 w-4 motion-safe:transition-transform duration-200',
                   expanded && 'rotate-180',
                 )}
                 aria-hidden="true"

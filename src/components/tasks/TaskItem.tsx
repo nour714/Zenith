@@ -29,7 +29,7 @@ interface TaskItemProps {
 }
 
 const PRIORITY_DOTS: Record<TaskPriority, string> = {
-  low: 'bg-[#9498A1]',
+  low: 'bg-[#62666F]',
   medium: 'bg-[#141518]',
   high: 'bg-[#EF5A5A]',
 };
@@ -60,6 +60,7 @@ async function deleteTaskInDb(id: string) {
 export function TaskItem({ task, playlists }: TaskItemProps) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [title, setTitle] = useState(task.title);
   const [description, setDescription] = useState(task.description ?? '');
   const [priority, setPriority] = useState<TaskPriority>(task.priority);
@@ -95,7 +96,7 @@ export function TaskItem({ task, playlists }: TaskItemProps) {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder={t.tasks.titlePlaceholder}
-          className="w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3 py-2 text-sm text-[#141518] focus:border-black/20 focus:bg-white focus:outline-none"
+          className="w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3 py-2 text-sm text-[#141518] focus:border-black/20 focus:bg-white"
         />
 
         <textarea
@@ -103,7 +104,7 @@ export function TaskItem({ task, playlists }: TaskItemProps) {
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder={t.tasks.descriptionPlaceholder}
-          className="w-full resize-none rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3 py-2 text-xs text-[#141518] focus:border-black/20 focus:bg-white focus:outline-none"
+          className="w-full resize-none rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3 py-2 text-xs text-[#141518] focus:border-black/20 focus:bg-white"
         />
 
         <div className="grid gap-2 sm:grid-cols-3">
@@ -184,7 +185,7 @@ export function TaskItem({ task, playlists }: TaskItemProps) {
           }
           aria-label={t.tasks.status[STATUS_NEXT[task.status]]}
           title={t.tasks.status[STATUS_NEXT[task.status]]}
-          className="mt-0.5 shrink-0 text-[#9498A1] transition-colors hover:text-[#141518]"
+          className="mt-0.5 shrink-0 text-[#62666F] transition-colors hover:text-[#141518]"
         >
           {task.status === 'done' ? (
             <CheckCircle2
@@ -204,7 +205,7 @@ export function TaskItem({ task, playlists }: TaskItemProps) {
             className={cn(
               'text-sm font-semibold leading-snug',
               task.status === 'done'
-                ? 'text-[#9498A1] line-through'
+                ? 'text-[#62666F] line-through'
                 : 'text-[#141518]',
             )}
           >
@@ -264,24 +265,48 @@ export function TaskItem({ task, playlists }: TaskItemProps) {
               setPriority(task.priority);
               setDueDate(task.dueDate ?? '');
               setPlaylistId(task.playlistId ?? '');
+              setConfirmDelete(false);
               setEditing(true);
             }}
             aria-label={t.tasks.editTask}
             title={t.tasks.editTask}
-            className="rounded-full p-1.5 text-[#9498A1] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518]"
+            className="rounded-full p-1.5 text-[#62666F] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518]"
           >
             <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
 
-          <button
-            type="button"
-            onClick={() => void deleteTaskInDb(task.id)}
-            aria-label={t.tasks.deleteTask}
-            title={t.tasks.deleteTask}
-            className="rounded-full p-1.5 text-[#9498A1] transition-colors hover:bg-[#EF5A5A]/10 hover:text-[#EF5A5A]"
-          >
-            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
+          {confirmDelete ? (
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(false)}
+                aria-label={t.tasks.cancelEdit}
+                title={t.tasks.cancelEdit}
+                className="rounded-full bg-[#F4F5F7] p-1.5 text-[#666A73] transition-colors hover:text-[#141518]"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => void deleteTaskInDb(task.id)}
+                aria-label={t.tasks.deleteTask}
+                title={t.tasks.deleteTask}
+                className="rounded-full bg-[#DC2626] p-1.5 text-white transition-colors hover:bg-[#B91C1C]"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmDelete(true)}
+              aria-label={t.tasks.deleteTask}
+              title={t.tasks.deleteTask}
+              className="rounded-full p-1.5 text-[#62666F] transition-colors hover:bg-[#EF5A5A]/10 hover:text-[#B91C1C]"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -293,7 +318,7 @@ export function TaskItem({ task, playlists }: TaskItemProps) {
             type="button"
             onClick={() => void updateTaskInDb(task.id, { status: statusOption })}
             className={cn(
-              'flex-1 whitespace-nowrap rounded-full px-2 py-1.5 text-[11px] font-medium transition-all',
+              'flex-1 whitespace-nowrap rounded-full px-2 py-1.5 text-xs font-medium transition-colors',
               task.status === statusOption
                 ? 'bg-white text-[#141518] shadow-2xs'
                 : 'text-[#666A73] hover:text-[#141518]',

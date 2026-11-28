@@ -57,7 +57,7 @@ export function PlaylistChecklist({ videos }: PlaylistChecklistProps) {
                 />
               ) : (
                 <Circle
-                  className="h-5 w-5 shrink-0 text-[#9498A1]"
+                  className="h-5 w-5 shrink-0 text-[#62666F]"
                   aria-hidden="true"
                 />
               )}
@@ -74,7 +74,7 @@ export function PlaylistChecklist({ videos }: PlaylistChecklistProps) {
                 className={cn(
                   'min-w-0 flex-1 text-sm leading-snug',
                   video.completed
-                    ? 'text-[#9498A1] line-through'
+                    ? 'text-[#62666F] line-through'
                     : 'text-[#141518]',
                 )}
               >
@@ -99,7 +99,7 @@ export function PlaylistChecklist({ videos }: PlaylistChecklistProps) {
                 rel="noopener noreferrer"
                 aria-label={`${t.playlists.watchVideo}: ${video.title}`}
                 title={t.playlists.watchVideo}
-                className="rounded-full p-1.5 text-[#9498A1] transition-colors hover:bg-[#E9EBEE] hover:text-[#141518]"
+                className="rounded-full p-1.5 text-[#62666F] transition-colors hover:bg-[#E9EBEE] hover:text-[#141518]"
               >
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>

@@ -21,6 +21,7 @@ import {
   serializeBackup,
 } from '@/lib/backup';
 import { useTranslation } from '@/lib/i18n';
+import { useDialogFocus } from '@/lib/useDialogFocus';
 import { cn } from '@/lib/utils';
 import {
   DEFAULT_GEMINI_MODEL,
@@ -53,6 +54,9 @@ export function SettingsModal({
 }: SettingsModalProps) {
   const { t, hydrated } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useDialogFocus(open && !inline, dialogRef);
 
   const lang = useSettingsStore((s) => s.lang);
   const geminiApiKey = useSettingsStore((s) => s.geminiApiKey);
@@ -250,7 +254,7 @@ export function SettingsModal({
                 value={safeKey}
                 onChange={(e) => setGeminiApiKey(e.target.value)}
                 placeholder={t.settings.aiKeyPlaceholder}
-                className="w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] py-2.5 pl-3.5 pr-11 text-sm text-[#141518] placeholder:text-[#9498A1] focus:border-[#141518]/30 focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] py-2.5 pl-3.5 pr-11 text-sm text-[#141518] placeholder:text-[#62666F] focus:border-[#141518]/30 focus:bg-white"
               />
               <button
                 type="button"
@@ -280,7 +284,7 @@ export function SettingsModal({
             <div
               role="group"
               aria-label={t.settings.aiModelLabel}
-              className="masar-segmented-track mt-1.5 w-full"
+              className="masar-segmented-track mt-1.5"
             >
               {AI_PRESETS.map((preset) => {
                 const isSelected = safeModel === preset.model;
@@ -318,7 +322,7 @@ export function SettingsModal({
                 value={safeModel}
                 onChange={(e) => setGeminiModel(e.target.value)}
                 placeholder={DEFAULT_GEMINI_MODEL}
-                className="mt-2 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3.5 py-2 text-xs text-[#141518] placeholder:text-[#9498A1] focus:border-[#141518]/30 focus:bg-white focus:outline-none"
+                className="mt-2 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3.5 py-2 text-xs text-[#141518] placeholder:text-[#62666F] focus:border-[#141518]/30 focus:bg-white"
               />
             ) : null}
           </div>
@@ -459,7 +463,7 @@ export function SettingsModal({
               <button
                 type="button"
                 onClick={() => void handleConfirmClear()}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#EF5A5A] px-4 py-2 text-xs font-medium text-white shadow-xs transition-colors hover:bg-[#DC2626]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#DC2626] px-4 py-2 text-xs font-medium text-white shadow-xs transition-colors hover:bg-[#B91C1C]"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t.settings.confirmClearAction}</span>
@@ -477,7 +481,7 @@ export function SettingsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/20 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain bg-black/20 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={t.settings.title}
@@ -485,7 +489,10 @@ export function SettingsModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-2xl rounded-2xl border border-black/[0.06] bg-[#F1F2F4] p-5 shadow-[0_24px_48px_-16px_rgba(15,23,42,0.16)] sm:p-6">
+      <div
+        ref={dialogRef}
+        className="w-full max-w-2xl rounded-2xl border border-black/[0.06] bg-[#F1F2F4] p-5 shadow-[0_24px_48px_-16px_rgba(15,23,42,0.16)] sm:p-6"
+      >
         {cards}
       </div>
     </div>

@@ -75,7 +75,7 @@ export function MarkdownPreview({
 }: MarkdownPreviewProps) {
   if (!content.trim()) {
     return (
-      <p dir="auto" className="text-sm italic text-[#9498A1]">
+      <p dir="auto" className="text-sm italic text-[#62666F]">
         {emptyPlaceholder ?? ''}
       </p>
     );
@@ -92,7 +92,7 @@ export function MarkdownPreview({
         '[&_blockquote]:border-s-4 [&_blockquote]:border-[#141518] [&_blockquote]:ps-3 [&_blockquote]:italic [&_blockquote]:text-[#666A73]',
         '[&_code]:rounded [&_code]:bg-[#F4F5F7] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-xs [&_code]:text-[#141518]',
         '[&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-[#141518] [&_pre]:p-3.5 [&_pre]:text-white [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-white',
-        '[&_a]:text-[#141518] [&_a]:underline [&_a]:decoration-[#9498A1]',
+        '[&_a]:text-[#141518] [&_a]:underline [&_a]:decoration-[#62666F]',
         '[&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-black/[0.08] [&_th]:bg-[#F4F5F7] [&_th]:px-2.5 [&_th]:py-1.5 [&_th]:text-start',
         '[&_td]:border [&_td]:border-black/[0.08] [&_td]:px-2.5 [&_td]:py-1.5',
         className,

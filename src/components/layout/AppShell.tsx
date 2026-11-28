@@ -107,13 +107,13 @@ export function AppShell({
             title={t.nav.toggleSidebar}
             aria-expanded={isPanelOpen}
             className={cn(
-              'flex h-10 w-10 items-center justify-center rounded-full text-white transition-all',
+              'flex h-10 w-10 items-center justify-center rounded-full transition-all duration-200',
               isPanelOpen
-                ? 'bg-white/15 ring-1 ring-white/20'
-                : 'hover:bg-white/10',
+                ? 'bg-white text-[#141518] ring-2 ring-[#DDF867] shadow-[0_2px_10px_rgba(221,248,103,0.28)]'
+                : 'bg-[#DDF867] text-[#141518] shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_2px_10px_rgba(221,248,103,0.22)] hover:scale-105 hover:brightness-105',
             )}
           >
-            <MasarLogoIcon />
+            <MasarLogoIcon className="h-5 w-5" />
           </button>
 
           <div className="h-px w-6 bg-white/15" aria-hidden="true" />

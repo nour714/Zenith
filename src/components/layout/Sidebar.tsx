@@ -45,19 +45,20 @@ export function MasarLogoIcon({ className }: { className?: string }) {
       aria-hidden="true"
     >
       <path
-        d="M5 17V7L12 13.5L19 7V17"
+        d="M4.5 16.5V8.5C4.5 7.4 5.8 6.8 6.6 7.6L12 13L17.4 7.6C18.2 6.8 19.5 7.4 19.5 8.5V16.5"
         stroke="currentColor"
-        strokeWidth="2.2"
+        strokeWidth="2.4"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+      <circle cx="12" cy="6.2" r="1.6" fill="currentColor" />
     </svg>
   );
 }
 
 export function GeometricMLogo() {
   return (
-    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#141518] text-white shadow-xs">
+    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#141518] text-[#DDF867] shadow-xs">
       <MasarLogoIcon className="h-4.5 w-4.5" />
     </div>
   );

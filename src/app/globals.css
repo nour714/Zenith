@@ -16,12 +16,15 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-cairo), sans-serif;
-  --font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
-    "Courier New", monospace;
+  --font-mono: var(--font-cairo), sans-serif;
 }
 
 @layer base {
+  code,
+  pre {
+    font-family: var(--font-cairo), sans-serif;
+  }
+
   a,
   button,
   input,

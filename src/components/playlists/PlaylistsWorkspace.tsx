@@ -223,7 +223,7 @@ export function PlaylistsWorkspace({
                 value={internalSearch}
                 onChange={(e) => setInternalSearch(e.target.value)}
                 placeholder={t.playlists.searchPlaceholder}
-                className="w-full rounded-2xl border border-black/[0.06] bg-white py-2.5 ps-10 pe-4 text-sm text-[#141518] shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] placeholder:text-[#62666F] focus:border-black/15"
+                className="w-full rounded-2xl border border-black/[0.06] bg-white py-2.5 ps-10 pe-4 text-base text-[#141518] shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] placeholder:text-[#62666F] focus:border-black/15 sm:text-sm"
               />
             </div>
           ) : null}

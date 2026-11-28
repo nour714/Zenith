@@ -148,7 +148,7 @@ export function SettingsModal({
             type="button"
             onClick={onClose}
             aria-label={t.settings.close}
-            className="masar-btn-secondary h-8 w-8 p-0"
+            className="masar-btn-secondary min-h-[44px] min-w-[44px] p-0 sm:h-8 sm:w-8 sm:min-h-8 sm:min-w-8"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -254,7 +254,7 @@ export function SettingsModal({
                 value={safeKey}
                 onChange={(e) => setGeminiApiKey(e.target.value)}
                 placeholder={t.settings.aiKeyPlaceholder}
-                className="w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] py-2.5 pl-3.5 pr-11 text-sm text-[#141518] placeholder:text-[#62666F] focus:border-[#141518]/30 focus:bg-white"
+                className="w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] py-2.5 pl-3.5 pr-11 text-base text-[#141518] placeholder:text-[#62666F] focus:border-[#141518]/30 focus:bg-white sm:text-sm"
               />
               <button
                 type="button"
@@ -322,7 +322,7 @@ export function SettingsModal({
                 value={safeModel}
                 onChange={(e) => setGeminiModel(e.target.value)}
                 placeholder={DEFAULT_GEMINI_MODEL}
-                className="mt-2 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3.5 py-2 text-xs text-[#141518] placeholder:text-[#62666F] focus:border-[#141518]/30 focus:bg-white"
+                className="mt-2 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3.5 py-2 text-base text-[#141518] placeholder:text-[#62666F] focus:border-[#141518]/30 focus:bg-white sm:text-sm"
               />
             ) : null}
           </div>

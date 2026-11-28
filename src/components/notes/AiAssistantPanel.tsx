@@ -161,7 +161,7 @@ export function AiAssistantPanel({
           onChange={(e) => setPrompt(e.target.value)}
           placeholder={t.notes.aiAskPlaceholder}
           disabled={loading}
-          className="min-w-0 flex-1 rounded-full border border-black/[0.08] bg-white px-4 py-2.5 text-sm text-[#141518] placeholder:text-[#62666F] focus:border-black/20 disabled:opacity-60"
+          className="min-w-0 flex-1 rounded-full border border-black/[0.08] bg-white px-4 py-2.5 text-base text-[#141518] placeholder:text-[#62666F] focus:border-black/20 disabled:opacity-60 sm:text-sm"
         />
         <button
           type="submit"

@@ -88,7 +88,7 @@ export function ConfirmDialog({
             onClick={onClose}
             disabled={loading}
             aria-label={cancelLabel}
-            className="rounded-full p-1.5 text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518] disabled:opacity-50"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full p-1.5 text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518] disabled:opacity-50 sm:h-8 sm:w-8 sm:min-h-8 sm:min-w-8"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

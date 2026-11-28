@@ -179,7 +179,7 @@ export function ImportPlaylistModal({
             onClick={onClose}
             disabled={loading}
             aria-label={t.playlists.cancel}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518] disabled:opacity-50 sm:h-8 sm:w-8"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518] disabled:opacity-50 sm:h-8 sm:w-8 sm:min-h-8 sm:min-w-8"
           >
             <X className="h-5 w-5" />
           </button>
@@ -207,7 +207,7 @@ export function ImportPlaylistModal({
               }}
               placeholder={t.playlists.urlPlaceholder}
               disabled={loading}
-              className="mt-2 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3.5 py-2.5 text-sm text-[#141518] placeholder:text-[#62666F] focus:border-[#141518]/30 focus:bg-white disabled:bg-[#E9EBEE] disabled:text-[#666A73]"
+              className="mt-2 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3.5 py-2.5 text-base text-[#141518] placeholder:text-[#62666F] focus:border-[#141518]/30 focus:bg-white disabled:bg-[#E9EBEE] disabled:text-[#666A73] sm:text-sm"
             />
             <p className="mt-2 text-xs leading-relaxed text-[#666A73]">
               {t.playlists.urlHelper}

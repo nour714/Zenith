@@ -174,7 +174,7 @@ export function TaskBoard({
               type="button"
               onClick={closeForm}
               aria-label={t.tasks.cancelEdit}
-              className="flex h-10 w-10 items-center justify-center rounded-full text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518] sm:h-8 sm:w-8"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518] sm:h-8 sm:w-8 sm:min-h-8 sm:min-w-8"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -189,7 +189,7 @@ export function TaskBoard({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder={t.tasks.titlePlaceholder}
-                className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-sm text-[#141518] placeholder:text-[#62666F] focus:border-black/15 focus:bg-white md:col-span-5"
+                className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-base text-[#141518] placeholder:text-[#62666F] focus:border-black/15 focus:bg-white sm:text-sm md:col-span-5"
               />
 
               <MasarSelect
@@ -210,7 +210,7 @@ export function TaskBoard({
                 aria-label={t.tasks.dueDateLabel}
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="min-h-[42px] rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-start text-xs tabular-nums text-[#141518] focus:border-black/15 focus:bg-white md:col-span-2"
+                className="min-h-[42px] rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-start text-base tabular-nums text-[#141518] focus:border-black/15 focus:bg-white sm:text-sm md:col-span-2"
               />
 
               <MasarSelect
@@ -237,7 +237,7 @@ export function TaskBoard({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder={t.tasks.descriptionPlaceholder}
-                className="min-w-0 flex-1 rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-xs text-[#141518] placeholder:text-[#62666F] focus:border-black/15 focus:bg-white"
+                className="min-w-0 flex-1 rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-base text-[#141518] placeholder:text-[#62666F] focus:border-black/15 focus:bg-white sm:text-sm"
               />
 
               <button
@@ -271,7 +271,7 @@ export function TaskBoard({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t.tasks.searchPlaceholder}
-              className="w-full rounded-2xl border border-black/[0.06] bg-white py-2.5 ps-10 pe-4 text-sm text-[#141518] shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] placeholder:text-[#62666F] focus:border-black/15"
+              className="w-full rounded-2xl border border-black/[0.06] bg-white py-2.5 ps-10 pe-4 text-base text-[#141518] shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] placeholder:text-[#62666F] focus:border-black/15 sm:text-sm"
             />
           </div>
 
@@ -363,8 +363,8 @@ export function TaskBoard({
       ) : (
         <div
           className={cn(
-            'grid gap-4',
-            columnsToRender.length === 3 ? 'lg:grid-cols-3' : 'grid-cols-1',
+            'grid grid-cols-1 gap-4',
+            columnsToRender.length === 3 && 'lg:grid-cols-3',
           )}
         >
           {columnsToRender.map((colStatus) => {

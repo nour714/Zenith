@@ -92,7 +92,7 @@ export function AppShell({
   );
 
   return (
-    <div className="min-h-dvh bg-[#F1F2F4] p-3 pb-24 text-[#141518] sm:p-4 sm:pb-24 lg:flex lg:gap-4 lg:pb-4">
+    <div className="min-h-dvh overflow-x-hidden bg-[#F1F2F4] p-3 pb-24 text-[#141518] sm:p-4 sm:pb-24 lg:flex lg:gap-4 lg:pb-4">
       {/* Far-Start Floating Dark Icon Rail */}
       <aside
         aria-label={t.nav.primaryNav}

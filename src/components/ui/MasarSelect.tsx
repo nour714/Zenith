@@ -126,7 +126,7 @@ export function MasarSelect({
         onClick={() => (open ? setOpen(false) : openMenu())}
         onKeyDown={handleTriggerKeyDown}
         className={cn(
-          'flex min-h-10 w-full items-center justify-between gap-2 text-start text-xs text-[#141518] transition-colors sm:min-h-0',
+          'flex min-h-[44px] w-full items-center justify-between gap-2 text-start text-base text-[#141518] transition-colors sm:min-h-0 sm:text-sm',
           variant === 'pill'
             ? 'rounded-full border border-black/[0.08] bg-white py-2 ps-3.5 pe-3 font-medium shadow-xs hover:bg-[#F7F8FA]'
             : 'rounded-xl border border-black/[0.06] bg-[#F4F5F7] py-2.5 ps-3.5 pe-3 hover:bg-[#ECEEF1]',

@@ -180,7 +180,7 @@ export function Sidebar({
             type="button"
             onClick={onClose}
             aria-label={t.nav.menuClose}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518] lg:h-8 lg:w-8"
+            className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518] lg:h-8 lg:w-8 lg:min-h-8 lg:min-w-8"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -198,7 +198,7 @@ export function Sidebar({
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t.nav.searchSidebar}
             aria-label={t.nav.searchSidebar}
-            className="w-full rounded-xl border border-transparent bg-[#F4F5F7] py-2.5 ps-9.5 pe-3.5 text-sm text-[#141518] placeholder:text-[#62666F] transition-colors focus:border-black/15 focus:bg-white"
+            className="w-full rounded-xl border border-transparent bg-[#F4F5F7] py-2.5 ps-9.5 pe-3.5 text-base text-[#141518] placeholder:text-[#62666F] transition-colors focus:border-black/15 focus:bg-white sm:text-sm"
           />
         </div>
 
@@ -387,17 +387,17 @@ export function Sidebar({
         className={cn(
           'sticky top-4 hidden h-[calc(100vh-2rem)] shrink-0 motion-safe:transition-[width,opacity,margin] duration-200 ease-out lg:block',
           isOpen
-            ? 'w-68 opacity-100'
-            : 'pointer-events-none -me-4 w-0 overflow-hidden opacity-0',
+            ? 'visible w-68 opacity-100'
+            : 'pointer-events-none invisible -me-4 w-0 overflow-hidden opacity-0',
         )}
       >
         <aside
           aria-label={t.nav.primaryNav}
           className={cn(
-            'flex h-full w-68 flex-col justify-between rounded-2xl border border-black/[0.06] bg-white/95 p-4 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] motion-safe:transition-[transform,visibility] duration-200 ease-out',
+            'flex h-full w-68 flex-col justify-between overflow-hidden rounded-2xl border border-black/[0.06] bg-white/95 p-4 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] motion-safe:transition-[transform,visibility] duration-200 ease-out',
             isOpen
               ? 'visible translate-x-0'
-              : 'invisible ltr:-translate-x-4 rtl:translate-x-4',
+              : 'pointer-events-none invisible',
           )}
         >
           {sidebarBody}

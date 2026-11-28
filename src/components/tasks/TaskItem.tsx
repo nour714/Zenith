@@ -96,7 +96,7 @@ export function TaskItem({ task, playlists }: TaskItemProps) {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder={t.tasks.titlePlaceholder}
-          className="w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3 py-2 text-sm text-[#141518] focus:border-black/20 focus:bg-white"
+          className="w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3 py-2 text-base text-[#141518] focus:border-black/20 focus:bg-white sm:text-sm"
         />
 
         <textarea
@@ -104,7 +104,7 @@ export function TaskItem({ task, playlists }: TaskItemProps) {
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder={t.tasks.descriptionPlaceholder}
-          className="w-full resize-none rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3 py-2 text-xs text-[#141518] focus:border-black/20 focus:bg-white"
+          className="w-full resize-none rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3 py-2 text-base text-[#141518] focus:border-black/20 focus:bg-white sm:text-sm"
         />
 
         <div className="grid gap-2 sm:grid-cols-3">
@@ -125,7 +125,7 @@ export function TaskItem({ task, playlists }: TaskItemProps) {
             aria-label={t.tasks.dueDateLabel}
             value={dueDate}
             onChange={(e) => setDueDate(e.target.value)}
-            className="rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-2.5 py-1.5 text-xs tabular-nums text-[#141518]"
+            className="rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-2.5 py-1.5 text-base tabular-nums text-[#141518] sm:text-sm"
           />
 
           <MasarSelect

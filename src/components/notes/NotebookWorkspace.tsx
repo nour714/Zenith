@@ -232,7 +232,7 @@ export function NotebookWorkspace({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t.notes.searchPlaceholder}
-                className="w-full rounded-2xl border border-black/[0.06] bg-white py-2.5 ps-10 pe-4 text-sm text-[#141518] shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] placeholder:text-[#62666F] focus:border-black/15"
+                className="w-full rounded-2xl border border-black/[0.06] bg-white py-2.5 ps-10 pe-4 text-base text-[#141518] shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] placeholder:text-[#62666F] focus:border-black/15 sm:text-sm"
               />
             </div>
 
@@ -382,6 +382,7 @@ export function NotebookWorkspace({
                           type="button"
                           onClick={() => setMode(value)}
                           className={cn(
+                            value === 'split' && 'hidden md:inline-flex',
                             mode === value
                               ? 'masar-segmented-pill-active'
                               : 'masar-segmented-pill',
@@ -444,7 +445,7 @@ export function NotebookWorkspace({
                       })
                     }
                     placeholder={t.notes.tagsPlaceholder}
-                    className="w-full rounded-xl border border-black/[0.06] bg-[#F4F5F7] py-2 ps-9 pe-3.5 text-xs text-[#141518] placeholder:text-[#62666F] focus:border-black/15 focus:bg-white"
+                    className="w-full rounded-xl border border-black/[0.06] bg-[#F4F5F7] py-2 ps-9 pe-3.5 text-base text-[#141518] placeholder:text-[#62666F] focus:border-black/15 focus:bg-white sm:text-sm"
                   />
                 </div>
 
@@ -525,7 +526,7 @@ export function NotebookWorkspace({
                         })
                       }
                       placeholder={t.notes.contentPlaceholder}
-                      className="h-full min-h-[260px] w-full flex-1 resize-y rounded-xl border border-black/[0.06] bg-[#F4F5F7] p-4 text-sm leading-relaxed text-[#141518] placeholder:text-[#62666F] focus:border-black/15 focus:bg-white sm:min-h-[360px] lg:min-h-[420px]"
+                      className="h-full min-h-[260px] w-full flex-1 resize-y rounded-xl border border-black/[0.06] bg-[#F4F5F7] p-4 text-base leading-relaxed text-[#141518] placeholder:text-[#62666F] focus:border-black/15 focus:bg-white sm:min-h-[360px] sm:text-sm lg:min-h-[420px]"
                     />
                   </div>
                 ) : null}

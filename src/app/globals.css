@@ -15,14 +15,26 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-plus-jakarta), var(--font-ibm-plex-arabic), system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: var(--font-cairo), sans-serif;
+  --font-mono: var(--font-cairo), sans-serif;
+}
+
+html,
+body,
+input,
+textarea,
+select,
+button {
+  font-family: var(--font-cairo), sans-serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 @layer components {

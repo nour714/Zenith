@@ -439,7 +439,7 @@ export function NotebookWorkspace({
                     }
                     placeholder={t.notes.contentPlaceholder}
                     rows={12}
-                    className="min-h-[280px] w-full resize-y rounded-xl border border-black/[0.06] bg-[#F4F5F7] p-3.5 font-mono text-xs leading-relaxed text-[#141518] placeholder:text-[#9498A1] focus:border-black/15 focus:bg-white focus:outline-none"
+                    className="min-h-[280px] w-full resize-y rounded-xl border border-black/[0.06] bg-[#F4F5F7] p-3.5 text-xs leading-relaxed text-[#141518] placeholder:text-[#9498A1] focus:border-black/15 focus:bg-white focus:outline-none"
                   />
                 ) : null}
 

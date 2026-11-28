@@ -285,7 +285,7 @@ export function SettingsModal({
                       });
                     }}
                     className={cn(
-                      'flex-1 font-mono text-[11px]',
+                      'flex-1 text-[11px]',
                       isSelected
                         ? 'masar-segmented-pill-active'
                         : 'masar-segmented-pill',
@@ -304,7 +304,7 @@ export function SettingsModal({
               value={safeModel}
               onChange={(e) => setGeminiModel(e.target.value)}
               placeholder={DEFAULT_GEMINI_MODEL}
-              className="mt-2 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3 py-1.5 font-mono text-xs text-[#141518] placeholder:text-[#9498A1] focus:border-[#141518]/30 focus:bg-white focus:outline-none"
+              className="mt-2 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3 py-1.5 text-xs text-[#141518] placeholder:text-[#9498A1] focus:border-[#141518]/30 focus:bg-white focus:outline-none"
             />
           </div>
         </div>

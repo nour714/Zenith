@@ -135,7 +135,7 @@ export function PlaylistsWorkspace({
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4">
+    <div className="w-full space-y-4">
       {/* Top KPI Overview Card (shown when playlists exist) */}
       {(playlists?.length ?? 0) > 0 ? (
         <section className="masar-card p-5 sm:p-6">
@@ -285,8 +285,25 @@ export function PlaylistsWorkspace({
           </button>
         </div>
       ) : filteredPlaylists.length === 0 ? (
-        <div className="masar-card p-8 text-center text-sm text-[#666A73]">
-          {t.playlists.noResults}
+        <div className="masar-card flex flex-col items-center px-6 py-12 text-center">
+          <p className="text-sm font-medium text-[#666A73]">
+            {search.trim()
+              ? t.playlists.noResults
+              : filter === 'completed'
+                ? t.playlists.emptyCompletedFilter
+                : filter === 'active'
+                  ? t.playlists.emptyActiveFilter
+                  : t.playlists.noResults}
+          </p>
+          {!search.trim() && filter !== 'all' ? (
+            <button
+              type="button"
+              onClick={() => setFilter('all')}
+              className="masar-btn-secondary mt-4 px-4 py-2 text-xs font-medium"
+            >
+              {t.playlists.showAllFilter}
+            </button>
+          ) : null}
         </div>
       ) : (
         <div className="space-y-3.5">

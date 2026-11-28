@@ -16,10 +16,25 @@ const MARKDOWN_COMPONENTS: Components = {
       {children}
     </p>
   ),
+  ul: ({ children, ...props }) => (
+    <ul dir="auto" {...props}>
+      {children}
+    </ul>
+  ),
+  ol: ({ children, ...props }) => (
+    <ol dir="auto" {...props}>
+      {children}
+    </ol>
+  ),
   li: ({ children, ...props }) => (
     <li dir="auto" {...props}>
       {children}
     </li>
+  ),
+  blockquote: ({ children, ...props }) => (
+    <blockquote dir="auto" {...props}>
+      {children}
+    </blockquote>
   ),
   h1: ({ children, ...props }) => (
     <h1 dir="auto" {...props}>
@@ -60,7 +75,7 @@ export function MarkdownPreview({
 }: MarkdownPreviewProps) {
   if (!content.trim()) {
     return (
-      <p className="text-sm italic text-[#9498A1]">
+      <p dir="auto" className="text-sm italic text-[#9498A1]">
         {emptyPlaceholder ?? ''}
       </p>
     );
@@ -69,7 +84,7 @@ export function MarkdownPreview({
   return (
     <div
       className={cn(
-        'max-w-none space-y-3 text-sm leading-relaxed text-[#141518]',
+        'max-w-none space-y-3 overflow-x-hidden break-words text-sm leading-relaxed text-[#141518]',
         '[&_h1]:mt-4 [&_h1]:text-xl [&_h1]:font-bold [&_h1]:text-[#141518]',
         '[&_h2]:mt-3.5 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-[#141518]',
         '[&_h3]:mt-3 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-[#141518]',

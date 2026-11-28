@@ -1,6 +1,6 @@
 'use client';
 
-import { Languages, Menu, Plus } from 'lucide-react';
+import { Languages, Menu, Plus, X } from 'lucide-react';
 import type { NavTab } from '@/components/layout/Sidebar';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -21,6 +21,8 @@ export interface HeaderFilterConfig {
 export interface HeaderPrimaryAction {
   label: string;
   onClick: () => void;
+  variant?: 'primary' | 'secondary';
+  icon?: 'plus' | 'close';
 }
 
 interface HeaderProps {
@@ -40,7 +42,7 @@ export function Header({
   const toggleLang = useSettingsStore((s) => s.toggleLang);
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3 px-1 py-1">
+    <header className="flex flex-wrap items-center justify-between gap-3 py-1">
       <div className="flex min-w-0 items-center gap-3">
         <button
           type="button"
@@ -88,26 +90,36 @@ export function Header({
           </div>
         ) : null}
 
-        <button
-          type="button"
-          onClick={toggleLang}
-          aria-label={t.header.languageAria}
-          title={t.header.languageAria}
-          className="masar-btn-secondary h-10 px-3.5 tabular-nums"
-        >
-          <Languages className="h-4 w-4 text-[#666A73]" aria-hidden="true" />
-          <span className="text-xs font-semibold uppercase tracking-wide">
-            {lang === 'ar' ? 'AR / EN' : 'EN / AR'}
-          </span>
-        </button>
+        {activeTab !== 'settings' ? (
+          <button
+            type="button"
+            onClick={toggleLang}
+            aria-label={t.header.languageAria}
+            title={t.header.languageAria}
+            className="masar-btn-secondary h-10 px-3.5 tabular-nums"
+          >
+            <Languages className="h-4 w-4 text-[#666A73]" aria-hidden="true" />
+            <span className="text-xs font-semibold uppercase tracking-wide">
+              {lang === 'ar' ? 'AR / EN' : 'EN / AR'}
+            </span>
+          </button>
+        ) : null}
 
         {primaryAction ? (
           <button
             type="button"
             onClick={primaryAction.onClick}
-            className="masar-btn-primary h-10 px-5 py-2.5 text-sm"
+            className={
+              primaryAction.variant === 'secondary'
+                ? 'masar-btn-secondary h-10 px-5 py-2.5 text-sm'
+                : 'masar-btn-primary h-10 px-5 py-2.5 text-sm'
+            }
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            {primaryAction.icon === 'close' ? (
+              <X className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Plus className="h-4 w-4" aria-hidden="true" />
+            )}
             <span>{primaryAction.label}</span>
           </button>
         ) : null}

@@ -472,7 +472,7 @@ export function SettingsModal({
   );
 
   if (inline) {
-    return <div className="mx-auto max-w-4xl">{cards}</div>;
+    return <div className="w-full">{cards}</div>;
   }
 
   return (

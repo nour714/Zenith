@@ -182,7 +182,7 @@ export function AppShell({
       />
 
       {/* Main Content Column */}
-      <div className="flex min-w-0 flex-1 flex-col gap-4">
+      <div className="mx-auto flex w-full max-w-6xl min-w-0 flex-1 flex-col gap-4">
         <Header
           activeTab={activeTab}
           onOpenMobileMenu={() => setIsPanelOpen(true)}
@@ -190,7 +190,7 @@ export function AppShell({
           filterConfig={headerFilter}
         />
 
-        <main className="min-w-0 flex-1">
+        <main className="flex min-w-0 flex-1 flex-col">
           {renderTab ? renderTab(activeTab) : defaultView}
         </main>
       </div>

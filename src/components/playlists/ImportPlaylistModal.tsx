@@ -5,6 +5,7 @@ import { Link2, Loader2, X } from 'lucide-react';
 import type { ImportYouTubeResponse } from '@/app/api/youtube/import/route';
 import { db, type VideoItem } from '@/lib/db';
 import { useTranslation } from '@/lib/i18n';
+import { parseYouTubeUrl } from '@/lib/youtube';
 
 interface ImportPlaylistModalProps {
   open: boolean;
@@ -21,6 +22,7 @@ export function ImportPlaylistModal({
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -40,8 +42,28 @@ export function ImportPlaylistModal({
     const trimmed = url.trim();
     if (!trimmed || loading) return;
 
-    setLoading(true);
     setError(null);
+    setNotice(null);
+
+    const parsed = parseYouTubeUrl(trimmed);
+    if (parsed?.playlistId?.startsWith('RD')) {
+      setError(t.playlists.mixNotSupported);
+      return;
+    }
+
+    if (parsed) {
+      const candidateId =
+        parsed.playlistId ?? (parsed.videoId ? `video:${parsed.videoId}` : null);
+      if (candidateId) {
+        const existing = await db.playlists.get(candidateId);
+        if (existing) {
+          setNotice(t.playlists.alreadyImported);
+          return;
+        }
+      }
+    }
+
+    setLoading(true);
 
     try {
       const response = await fetch('/api/youtube/import', {
@@ -52,9 +74,13 @@ export function ImportPlaylistModal({
 
       const payload = (await response.json()) as
         | ImportYouTubeResponse
-        | { error?: string };
+        | { error?: string; errorCode?: string };
 
       if (!response.ok || !('playlist' in payload)) {
+        if ('errorCode' in payload && payload.errorCode === 'MIX_NOT_SUPPORTED') {
+          setError(t.playlists.mixNotSupported);
+          return;
+        }
         const message =
           'error' in payload && payload.error
             ? payload.error
@@ -167,15 +193,28 @@ export function ImportPlaylistModal({
               dir="ltr"
               autoFocus
               value={url}
-              onChange={(e) => setUrl(e.target.value)}
+              onChange={(e) => {
+                setUrl(e.target.value);
+                if (error) setError(null);
+                if (notice) setNotice(null);
+              }}
               placeholder={t.playlists.urlPlaceholder}
               disabled={loading}
-              className="mt-2 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3.5 py-2.5 text-sm text-[#141518] placeholder:text-[#9498A1] focus:border-[#141518]/30 focus:bg-white focus:outline-none disabled:bg-[#E9EBEE] disabled:text-[#8E939E]"
+              className="mt-2 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3.5 py-2.5 text-sm text-[#141518] placeholder:text-[#9498A1] focus:border-[#141518]/30 focus:bg-white focus:outline-none disabled:bg-[#E9EBEE] disabled:text-[#666A73]"
             />
             <p className="mt-2 text-xs leading-relaxed text-[#666A73]">
               {t.playlists.urlHelper}
             </p>
           </div>
+
+          {notice ? (
+            <p
+              role="status"
+              className="rounded-xl border border-black/[0.08] bg-[#DDF867]/45 px-3.5 py-2.5 text-xs font-medium text-[#141518]"
+            >
+              {notice}
+            </p>
+          ) : null}
 
           {error ? (
             <p

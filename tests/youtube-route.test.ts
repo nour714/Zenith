@@ -103,6 +103,18 @@ describe('POST /api/youtube/import', () => {
     });
     const nonYoutubeRes = await POST(nonYoutubeReq);
     expect(nonYoutubeRes.status).toBe(400);
+
+    const mixReq = new Request('http://localhost/api/youtube/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ',
+      }),
+    });
+    const mixRes = await POST(mixReq);
+    expect(mixRes.status).toBe(400);
+    const mixData = (await mixRes.json()) as { errorCode?: string };
+    expect(mixData.errorCode).toBe('MIX_NOT_SUPPORTED');
   });
 
   it('imports a paginated playlist via YouTube Data API v3', async () => {

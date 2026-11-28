@@ -95,14 +95,24 @@ export function WorkspaceClient() {
     }
 
     if (activeTab === 'tasks') {
+      if (taskFormOpen) {
+        return {
+          label: t.header.closeTaskForm,
+          onClick: () => setTaskFormOpen(false),
+          variant: 'secondary',
+          icon: 'close',
+        };
+      }
       return {
         label: t.header.newTaskCta,
-        onClick: () => setTaskFormOpen((prev) => !prev),
+        onClick: () => setTaskFormOpen(true),
+        variant: 'primary',
+        icon: 'plus',
       };
     }
 
     return undefined;
-  }, [activeTab, playlistsCount, t]);
+  }, [activeTab, playlistsCount, taskFormOpen, t]);
 
   const handleSelectPlaylistFromSidebar = (playlistId: string) => {
     setSelectedPlaylistId(playlistId);

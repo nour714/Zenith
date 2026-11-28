@@ -329,6 +329,17 @@ export async function POST(request: Request) {
 
   const apiKey = process.env.YOUTUBE_API_KEY?.trim();
 
+  if (parsed.playlistId?.startsWith('RD')) {
+    return NextResponse.json(
+      {
+        errorCode: 'MIX_NOT_SUPPORTED',
+        error:
+          'YouTube Mix playlists (RD...) are auto-generated and are not fixed playlists. Please use a regular playlist link (PL...) or a single video URL.',
+      },
+      { status: 400 },
+    );
+  }
+
   if (parsed.playlistId) {
     if (apiKey) {
       try {

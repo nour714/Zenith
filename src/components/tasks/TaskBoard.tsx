@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { CheckSquare, Plus, Search, X } from 'lucide-react';
+import { CheckSquare, ChevronDown, Plus, Search, X } from 'lucide-react';
 import { TaskItem } from '@/components/tasks/TaskItem';
 import {
   db,
@@ -163,7 +163,7 @@ export function TaskBoard({
   const hasTitle = title.trim().length > 0;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4">
+    <div className="w-full space-y-4">
       {/* Collapsible Quick Add Form */}
       {isFormOpen ? (
         <section className="masar-card p-5 sm:p-6">
@@ -191,40 +191,52 @@ export function TaskBoard({
                 className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-sm text-[#141518] placeholder:text-[#9498A1] focus:border-black/15 focus:bg-white focus:outline-none md:col-span-5"
               />
 
-              <select
-                aria-label={t.tasks.priorityLabel}
-                value={priority}
-                onChange={(e) => setPriority(e.target.value as TaskPriority)}
-                className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3 py-2.5 text-xs font-medium text-[#141518] focus:border-black/15 focus:bg-white focus:outline-none md:col-span-2"
-              >
-                <option value="low">{t.tasks.priority.low}</option>
-                <option value="medium">{t.tasks.priority.medium}</option>
-                <option value="high">{t.tasks.priority.high}</option>
-              </select>
+              <div className="relative md:col-span-2">
+                <select
+                  aria-label={t.tasks.priorityLabel}
+                  value={priority}
+                  onChange={(e) => setPriority(e.target.value as TaskPriority)}
+                  className="w-full appearance-none rounded-xl border border-black/[0.06] bg-[#F4F5F7] py-2.5 ps-3.5 pe-9 text-start text-xs font-medium text-[#141518] focus:border-black/15 focus:bg-white focus:outline-none"
+                >
+                  <option value="low">{t.tasks.priority.low}</option>
+                  <option value="medium">{t.tasks.priority.medium}</option>
+                  <option value="high">{t.tasks.priority.high}</option>
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute top-1/2 end-3 h-4 w-4 -translate-y-1/2 text-[#666A73]"
+                  aria-hidden="true"
+                />
+              </div>
 
               <input
                 type="date"
                 aria-label={t.tasks.dueDateLabel}
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3 py-2.5 text-xs tabular-nums text-[#141518] focus:border-black/15 focus:bg-white focus:outline-none md:col-span-2"
+                className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-xs tabular-nums text-[#141518] focus:border-black/15 focus:bg-white focus:outline-none md:col-span-2"
               />
 
-              <select
-                aria-label={t.tasks.linkedPlaylist}
-                value={playlistId}
-                onChange={(e) => setPlaylistId(e.target.value)}
-                className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3 py-2.5 text-xs text-[#141518] focus:border-black/15 focus:bg-white focus:outline-none md:col-span-3"
-              >
-                <option value="">
-                  {t.tasks.linkedPlaylist}: {t.tasks.noPlaylist}
-                </option>
-                {(playlists ?? []).map((playlist) => (
-                  <option key={playlist.id} value={playlist.id}>
-                    {playlist.title}
+              <div className="relative md:col-span-3">
+                <select
+                  aria-label={t.tasks.linkedPlaylist}
+                  value={playlistId}
+                  onChange={(e) => setPlaylistId(e.target.value)}
+                  className="w-full appearance-none rounded-xl border border-black/[0.06] bg-[#F4F5F7] py-2.5 ps-3.5 pe-9 text-start text-xs text-[#141518] focus:border-black/15 focus:bg-white focus:outline-none"
+                >
+                  <option value="">
+                    {t.tasks.linkedPlaylist}: {t.tasks.noPlaylist}
                   </option>
-                ))}
-              </select>
+                  {(playlists ?? []).map((playlist) => (
+                    <option key={playlist.id} value={playlist.id}>
+                      {playlist.title}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute top-1/2 end-3 h-4 w-4 -translate-y-1/2 text-[#666A73]"
+                  aria-hidden="true"
+                />
+              </div>
             </div>
 
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
@@ -243,7 +255,7 @@ export function TaskBoard({
                   'inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-all',
                   hasTitle
                     ? 'bg-[#141518] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_8px_rgba(0,0,0,0.16)] hover:bg-[#23252A]'
-                    : 'cursor-not-allowed bg-[#D4D6DC] text-[#8E939E] shadow-none',
+                    : 'cursor-not-allowed bg-[#E4E6EA] text-[#666A73] shadow-none',
                 )}
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
@@ -298,30 +310,42 @@ export function TaskBoard({
               </div>
             ) : null}
 
-            <select
-              aria-label={t.tasks.priorityLabel}
-              value={priorityFilter}
-              onChange={(e) =>
-                setPriorityFilter(e.target.value as TaskPriority | 'all')
-              }
-              className="rounded-full border border-black/[0.08] bg-white px-4 py-2 text-xs font-medium text-[#141518] shadow-xs focus:outline-none"
-            >
-              <option value="all">{t.tasks.allPriorities}</option>
-              <option value="high">{t.tasks.priority.high}</option>
-              <option value="medium">{t.tasks.priority.medium}</option>
-              <option value="low">{t.tasks.priority.low}</option>
-            </select>
+            <div className="relative">
+              <select
+                aria-label={t.tasks.priorityLabel}
+                value={priorityFilter}
+                onChange={(e) =>
+                  setPriorityFilter(e.target.value as TaskPriority | 'all')
+                }
+                className="appearance-none rounded-full border border-black/[0.08] bg-white py-2 ps-3.5 pe-9 text-start text-xs font-medium text-[#141518] shadow-xs focus:outline-none"
+              >
+                <option value="all">{t.tasks.allPriorities}</option>
+                <option value="high">{t.tasks.priority.high}</option>
+                <option value="medium">{t.tasks.priority.medium}</option>
+                <option value="low">{t.tasks.priority.low}</option>
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute top-1/2 end-3 h-3.5 w-3.5 -translate-y-1/2 text-[#666A73]"
+                aria-hidden="true"
+              />
+            </div>
 
-            <select
-              aria-label={t.tasks.sortBy}
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="rounded-full border border-black/[0.08] bg-white px-4 py-2 text-xs font-medium text-[#141518] shadow-xs focus:outline-none"
-            >
-              <option value="recent">{t.tasks.sortRecent}</option>
-              <option value="priority">{t.tasks.sortPriority}</option>
-              <option value="dueDate">{t.tasks.sortDueDate}</option>
-            </select>
+            <div className="relative">
+              <select
+                aria-label={t.tasks.sortBy}
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as SortOption)}
+                className="appearance-none rounded-full border border-black/[0.08] bg-white py-2 ps-3.5 pe-9 text-start text-xs font-medium text-[#141518] shadow-xs focus:outline-none"
+              >
+                <option value="recent">{t.tasks.sortRecent}</option>
+                <option value="priority">{t.tasks.sortPriority}</option>
+                <option value="dueDate">{t.tasks.sortDueDate}</option>
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute top-1/2 end-3 h-3.5 w-3.5 -translate-y-1/2 text-[#666A73]"
+                aria-hidden="true"
+              />
+            </div>
           </div>
         </div>
       ) : null}

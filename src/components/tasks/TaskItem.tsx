@@ -5,6 +5,7 @@ import {
   Calendar,
   Check,
   CheckCircle2,
+  ChevronDown,
   Circle,
   Clock,
   ListVideo,
@@ -106,16 +107,22 @@ export function TaskItem({ task, playlists }: TaskItemProps) {
         />
 
         <div className="grid gap-2 sm:grid-cols-3">
-          <select
-            aria-label={t.tasks.priorityLabel}
-            value={priority}
-            onChange={(e) => setPriority(e.target.value as TaskPriority)}
-            className="rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-2.5 py-1.5 text-xs text-[#141518]"
-          >
-            <option value="low">{t.tasks.priority.low}</option>
-            <option value="medium">{t.tasks.priority.medium}</option>
-            <option value="high">{t.tasks.priority.high}</option>
-          </select>
+          <div className="relative">
+            <select
+              aria-label={t.tasks.priorityLabel}
+              value={priority}
+              onChange={(e) => setPriority(e.target.value as TaskPriority)}
+              className="w-full appearance-none rounded-xl border border-black/[0.08] bg-[#F4F5F7] py-1.5 ps-3 pe-8 text-start text-xs text-[#141518]"
+            >
+              <option value="low">{t.tasks.priority.low}</option>
+              <option value="medium">{t.tasks.priority.medium}</option>
+              <option value="high">{t.tasks.priority.high}</option>
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute top-1/2 end-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#666A73]"
+              aria-hidden="true"
+            />
+          </div>
 
           <input
             type="date"
@@ -125,19 +132,25 @@ export function TaskItem({ task, playlists }: TaskItemProps) {
             className="rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-2.5 py-1.5 text-xs tabular-nums text-[#141518]"
           />
 
-          <select
-            aria-label={t.tasks.linkedPlaylist}
-            value={playlistId}
-            onChange={(e) => setPlaylistId(e.target.value)}
-            className="rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-2.5 py-1.5 text-xs text-[#141518]"
-          >
-            <option value="">{t.tasks.noPlaylist}</option>
-            {playlists.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.title}
-              </option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              aria-label={t.tasks.linkedPlaylist}
+              value={playlistId}
+              onChange={(e) => setPlaylistId(e.target.value)}
+              className="w-full appearance-none rounded-xl border border-black/[0.08] bg-[#F4F5F7] py-1.5 ps-3 pe-8 text-start text-xs text-[#141518]"
+            >
+              <option value="">{t.tasks.noPlaylist}</option>
+              {playlists.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.title}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute top-1/2 end-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#666A73]"
+              aria-hidden="true"
+            />
+          </div>
         </div>
 
         <div className="flex justify-end gap-1.5">
@@ -280,7 +293,7 @@ export function TaskItem({ task, playlists }: TaskItemProps) {
             type="button"
             onClick={() => void updateTaskInDb(task.id, { status: statusOption })}
             className={cn(
-              'flex-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition-all',
+              'flex-1 whitespace-nowrap rounded-full px-2 py-1.5 text-[11px] font-medium transition-all',
               task.status === statusOption
                 ? 'bg-white text-[#141518] shadow-2xs'
                 : 'text-[#666A73] hover:text-[#141518]',

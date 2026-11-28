@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Image from 'next/image';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   BookOpen,
@@ -58,9 +59,14 @@ export function MasarLogoIcon({ className }: { className?: string }) {
 
 export function GeometricMLogo() {
   return (
-    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#141518] text-[#DDF867] shadow-xs">
-      <MasarLogoIcon className="h-4.5 w-4.5" />
-    </div>
+    <Image
+      src="/icons/icon-192.png"
+      alt=""
+      width={36}
+      height={36}
+      aria-hidden="true"
+      className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-xs"
+    />
   );
 }
 

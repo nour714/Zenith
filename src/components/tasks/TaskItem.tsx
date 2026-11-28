@@ -5,7 +5,6 @@ import {
   Calendar,
   Check,
   CheckCircle2,
-  ChevronDown,
   Circle,
   Clock,
   ListVideo,
@@ -13,6 +12,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { MasarSelect } from '@/components/ui/MasarSelect';
 import {
   db,
   type Playlist,
@@ -108,22 +108,17 @@ export function TaskItem({ task, playlists }: TaskItemProps) {
         />
 
         <div className="grid gap-2 sm:grid-cols-3">
-          <div className="relative">
-            <select
-              aria-label={t.tasks.priorityLabel}
-              value={priority}
-              onChange={(e) => setPriority(e.target.value as TaskPriority)}
-              className="w-full appearance-none rounded-xl border border-black/[0.08] bg-[#F4F5F7] py-1.5 ps-3 pe-8 text-start text-xs text-[#141518]"
-            >
-              <option value="low">{t.tasks.priority.low}</option>
-              <option value="medium">{t.tasks.priority.medium}</option>
-              <option value="high">{t.tasks.priority.high}</option>
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute top-1/2 end-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#666A73]"
-              aria-hidden="true"
-            />
-          </div>
+          <MasarSelect
+            ariaLabel={t.tasks.priorityLabel}
+            value={priority}
+            onChange={(val) => setPriority(val as TaskPriority)}
+            options={[
+              { value: 'low', label: t.tasks.priority.low },
+              { value: 'medium', label: t.tasks.priority.medium },
+              { value: 'high', label: t.tasks.priority.high },
+            ]}
+            triggerClassName="py-1.5"
+          />
 
           <input
             type="date"
@@ -133,25 +128,16 @@ export function TaskItem({ task, playlists }: TaskItemProps) {
             className="rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-2.5 py-1.5 text-xs tabular-nums text-[#141518]"
           />
 
-          <div className="relative">
-            <select
-              aria-label={t.tasks.linkedPlaylist}
-              value={playlistId}
-              onChange={(e) => setPlaylistId(e.target.value)}
-              className="w-full appearance-none rounded-xl border border-black/[0.08] bg-[#F4F5F7] py-1.5 ps-3 pe-8 text-start text-xs text-[#141518]"
-            >
-              <option value="">{t.tasks.noPlaylist}</option>
-              {playlists.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.title}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute top-1/2 end-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#666A73]"
-              aria-hidden="true"
-            />
-          </div>
+          <MasarSelect
+            ariaLabel={t.tasks.linkedPlaylist}
+            value={playlistId}
+            onChange={setPlaylistId}
+            options={[
+              { value: '', label: t.tasks.noPlaylist },
+              ...playlists.map((p) => ({ value: p.id, label: p.title })),
+            ]}
+            triggerClassName="py-1.5"
+          />
         </div>
 
         <div className="flex justify-end gap-1.5">

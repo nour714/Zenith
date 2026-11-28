@@ -2,8 +2,9 @@
 
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { CheckSquare, ChevronDown, Plus, Search, X } from 'lucide-react';
+import { CheckSquare, Plus, Search, X } from 'lucide-react';
 import { TaskItem } from '@/components/tasks/TaskItem';
+import { MasarSelect } from '@/components/ui/MasarSelect';
 import {
   db,
   type TaskItem as TaskRecord,
@@ -191,22 +192,18 @@ export function TaskBoard({
                 className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-sm text-[#141518] placeholder:text-[#62666F] focus:border-black/15 focus:bg-white md:col-span-5"
               />
 
-              <div className="relative md:col-span-2">
-                <select
-                  aria-label={t.tasks.priorityLabel}
-                  value={priority}
-                  onChange={(e) => setPriority(e.target.value as TaskPriority)}
-                  className="w-full appearance-none rounded-xl border border-black/[0.06] bg-[#F4F5F7] py-2.5 ps-3.5 pe-9 text-start text-xs font-medium text-[#141518] focus:border-black/15 focus:bg-white"
-                >
-                  <option value="low">{t.tasks.priority.low}</option>
-                  <option value="medium">{t.tasks.priority.medium}</option>
-                  <option value="high">{t.tasks.priority.high}</option>
-                </select>
-                <ChevronDown
-                  className="pointer-events-none absolute top-1/2 end-3 h-4 w-4 -translate-y-1/2 text-[#666A73]"
-                  aria-hidden="true"
-                />
-              </div>
+              <MasarSelect
+                ariaLabel={t.tasks.priorityLabel}
+                value={priority}
+                onChange={(val) => setPriority(val as TaskPriority)}
+                options={[
+                  { value: 'low', label: t.tasks.priority.low },
+                  { value: 'medium', label: t.tasks.priority.medium },
+                  { value: 'high', label: t.tasks.priority.high },
+                ]}
+                className="md:col-span-2"
+                triggerClassName="font-medium"
+              />
 
               <input
                 type="date"
@@ -216,27 +213,22 @@ export function TaskBoard({
                 className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-xs tabular-nums text-[#141518] focus:border-black/15 focus:bg-white md:col-span-2"
               />
 
-              <div className="relative md:col-span-3">
-                <select
-                  aria-label={t.tasks.linkedPlaylist}
-                  value={playlistId}
-                  onChange={(e) => setPlaylistId(e.target.value)}
-                  className="w-full appearance-none rounded-xl border border-black/[0.06] bg-[#F4F5F7] py-2.5 ps-3.5 pe-9 text-start text-xs text-[#141518] focus:border-black/15 focus:bg-white"
-                >
-                  <option value="">
-                    {t.tasks.linkedPlaylist}: {t.tasks.noPlaylist}
-                  </option>
-                  {(playlists ?? []).map((playlist) => (
-                    <option key={playlist.id} value={playlist.id}>
-                      {playlist.title}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  className="pointer-events-none absolute top-1/2 end-3 h-4 w-4 -translate-y-1/2 text-[#666A73]"
-                  aria-hidden="true"
-                />
-              </div>
+              <MasarSelect
+                ariaLabel={t.tasks.linkedPlaylist}
+                value={playlistId}
+                onChange={setPlaylistId}
+                options={[
+                  {
+                    value: '',
+                    label: `${t.tasks.linkedPlaylist}: ${t.tasks.noPlaylist}`,
+                  },
+                  ...(playlists ?? []).map((playlist) => ({
+                    value: playlist.id,
+                    label: playlist.title,
+                  })),
+                ]}
+                className="md:col-span-3"
+              />
             </div>
 
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
@@ -310,42 +302,33 @@ export function TaskBoard({
               </div>
             ) : null}
 
-            <div className="relative">
-              <select
-                aria-label={t.tasks.priorityLabel}
-                value={priorityFilter}
-                onChange={(e) =>
-                  setPriorityFilter(e.target.value as TaskPriority | 'all')
-                }
-                className="appearance-none rounded-full border border-black/[0.08] bg-white py-2 ps-3.5 pe-9 text-start text-xs font-medium text-[#141518] shadow-xs"
-              >
-                <option value="all">{t.tasks.allPriorities}</option>
-                <option value="high">{t.tasks.priority.high}</option>
-                <option value="medium">{t.tasks.priority.medium}</option>
-                <option value="low">{t.tasks.priority.low}</option>
-              </select>
-              <ChevronDown
-                className="pointer-events-none absolute top-1/2 end-3 h-3.5 w-3.5 -translate-y-1/2 text-[#666A73]"
-                aria-hidden="true"
-              />
-            </div>
+            <MasarSelect
+              ariaLabel={t.tasks.priorityLabel}
+              variant="pill"
+              value={priorityFilter}
+              onChange={(val) => setPriorityFilter(val as TaskPriority | 'all')}
+              options={[
+                { value: 'all', label: t.tasks.allPriorities },
+                { value: 'high', label: t.tasks.priority.high },
+                { value: 'medium', label: t.tasks.priority.medium },
+                { value: 'low', label: t.tasks.priority.low },
+              ]}
+              className="min-w-[124px]"
+            />
 
-            <div className="relative">
-              <select
-                aria-label={t.tasks.sortBy}
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as SortOption)}
-                className="appearance-none rounded-full border border-black/[0.08] bg-white py-2 ps-3.5 pe-9 text-start text-xs font-medium text-[#141518] shadow-xs"
-              >
-                <option value="recent">{t.tasks.sortRecent}</option>
-                <option value="priority">{t.tasks.sortPriority}</option>
-                <option value="dueDate">{t.tasks.sortDueDate}</option>
-              </select>
-              <ChevronDown
-                className="pointer-events-none absolute top-1/2 end-3 h-3.5 w-3.5 -translate-y-1/2 text-[#666A73]"
-                aria-hidden="true"
-              />
-            </div>
+            <MasarSelect
+              ariaLabel={t.tasks.sortBy}
+              variant="pill"
+              align="end"
+              value={sortBy}
+              onChange={(val) => setSortBy(val as SortOption)}
+              options={[
+                { value: 'recent', label: t.tasks.sortRecent },
+                { value: 'priority', label: t.tasks.sortPriority },
+                { value: 'dueDate', label: t.tasks.sortDueDate },
+              ]}
+              className="min-w-[116px]"
+            />
           </div>
         </div>
       ) : null}

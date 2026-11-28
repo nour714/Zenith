@@ -4,7 +4,6 @@ import { useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   BookOpen,
-  ChevronDown,
   Download,
   FilePlus2,
   PanelLeftClose,
@@ -16,6 +15,7 @@ import {
 } from 'lucide-react';
 import { AiAssistantPanel } from '@/components/notes/AiAssistantPanel';
 import { MarkdownPreview } from '@/components/notes/MarkdownPreview';
+import { MasarSelect } from '@/components/ui/MasarSelect';
 import { db, type Note } from '@/lib/db';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -452,59 +452,49 @@ export function NotebookWorkspace({
                     activeNote.playlistId ? 'sm:grid-cols-2' : 'grid-cols-1',
                   )}
                 >
-                  <div className="relative">
-                    <select
-                      aria-label={t.notes.linkedPlaylist}
-                      value={activeNote.playlistId ?? ''}
-                      onChange={(e) =>
-                        void patchNoteInDb(activeNote.id, {
-                          playlistId: e.target.value || undefined,
-                          videoId: undefined,
-                        })
-                      }
-                      className="w-full appearance-none rounded-xl border border-black/[0.06] bg-[#F4F5F7] py-2 ps-3.5 pe-9 text-start text-xs text-[#141518] focus:border-black/15 focus:bg-white"
-                    >
-                      <option value="">
-                        {t.notes.linkedPlaylist}: {t.notes.noPlaylist}
-                      </option>
-                      {(playlists ?? []).map((playlist) => (
-                        <option key={playlist.id} value={playlist.id}>
-                          {playlist.title}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown
-                      className="pointer-events-none absolute top-1/2 end-3 h-4 w-4 -translate-y-1/2 text-[#666A73]"
-                      aria-hidden="true"
-                    />
-                  </div>
+                  <MasarSelect
+                    ariaLabel={t.notes.linkedPlaylist}
+                    value={activeNote.playlistId ?? ''}
+                    onChange={(nextPlaylistId) =>
+                      void patchNoteInDb(activeNote.id, {
+                        playlistId: nextPlaylistId || undefined,
+                        videoId: undefined,
+                      })
+                    }
+                    options={[
+                      {
+                        value: '',
+                        label: `${t.notes.linkedPlaylist}: ${t.notes.noPlaylist}`,
+                      },
+                      ...(playlists ?? []).map((playlist) => ({
+                        value: playlist.id,
+                        label: playlist.title,
+                      })),
+                    ]}
+                    triggerClassName="py-2"
+                  />
 
                   {activeNote.playlistId ? (
-                    <div className="relative">
-                      <select
-                        aria-label={t.notes.linkedVideo}
-                        value={activeNote.videoId ?? ''}
-                        onChange={(e) =>
-                          void patchNoteInDb(activeNote.id, {
-                            videoId: e.target.value || undefined,
-                          })
-                        }
-                        className="w-full appearance-none rounded-xl border border-black/[0.06] bg-[#F4F5F7] py-2 ps-3.5 pe-9 text-start text-xs text-[#141518] focus:border-black/15 focus:bg-white"
-                      >
-                        <option value="">
-                          {t.notes.linkedVideo}: {t.notes.noVideo}
-                        </option>
-                        {linkedVideos.map((video) => (
-                          <option key={video.id} value={video.id}>
-                            {video.position + 1}. {video.title}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown
-                        className="pointer-events-none absolute top-1/2 end-3 h-4 w-4 -translate-y-1/2 text-[#666A73]"
-                        aria-hidden="true"
-                      />
-                    </div>
+                    <MasarSelect
+                      ariaLabel={t.notes.linkedVideo}
+                      value={activeNote.videoId ?? ''}
+                      onChange={(nextVideoId) =>
+                        void patchNoteInDb(activeNote.id, {
+                          videoId: nextVideoId || undefined,
+                        })
+                      }
+                      options={[
+                        {
+                          value: '',
+                          label: `${t.notes.linkedVideo}: ${t.notes.noVideo}`,
+                        },
+                        ...linkedVideos.map((video) => ({
+                          value: video.id,
+                          label: `${video.position + 1}. ${video.title}`,
+                        })),
+                      ]}
+                      triggerClassName="py-2"
+                    />
                   ) : null}
                 </div>
               </div>

@@ -5,6 +5,7 @@ import Image from 'next/image';
 import {
   BookOpen,
   CheckSquare,
+  Home,
   ListVideo,
   Plus,
   Settings,
@@ -36,13 +37,14 @@ const RAIL_ITEMS: Array<{
   id: Exclude<NavTab, 'settings'>;
   icon: typeof ListVideo;
 }> = [
+  { id: 'home', icon: Home },
   { id: 'playlists', icon: ListVideo },
   { id: 'notes', icon: BookOpen },
   { id: 'tasks', icon: CheckSquare },
 ];
 
 export function AppShell({
-  initialTab = 'playlists',
+  initialTab = 'home',
   activeTab: controlledTab,
   onSelectTab,
   onQuickImport,
@@ -68,7 +70,7 @@ export function AppShell({
   };
 
   const toggleSettings = () => {
-    setTab(activeTab === 'settings' ? 'playlists' : 'settings');
+    setTab(activeTab === 'settings' ? 'home' : 'settings');
   };
 
   const defaultView = (

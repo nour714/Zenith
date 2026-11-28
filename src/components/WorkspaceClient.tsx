@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { HomeDashboard } from '@/components/home/HomeDashboard';
 import { AppShell } from '@/components/layout/AppShell';
 import type {
   HeaderFilterConfig,
@@ -25,7 +26,7 @@ import { useTranslation } from '@/lib/i18n';
 
 export function WorkspaceClient() {
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState<NavTab>('playlists');
+  const [activeTab, setActiveTab] = useState<NavTab>('home');
   const [importModalOpen, setImportModalOpen] = useState(false);
 
   const [sidebarSearch, setSidebarSearch] = useState('');
@@ -75,6 +76,13 @@ export function WorkspaceClient() {
   }, [activeTab, playlistsCount, playlistFilter, noteMode, t]);
 
   const headerPrimaryAction: HeaderPrimaryAction | undefined = useMemo(() => {
+    if (activeTab === 'home') {
+      return {
+        label: t.header.importCta,
+        onClick: () => setImportModalOpen(true),
+      };
+    }
+
     if (activeTab === 'playlists') {
       if ((playlistsCount ?? 0) === 0) return undefined;
       return {
@@ -121,6 +129,29 @@ export function WorkspaceClient() {
   };
 
   const renderTab = (tab: NavTab) => {
+    if (tab === 'home') {
+      return (
+        <HomeDashboard
+          onNavigate={setActiveTab}
+          onOpenImport={() => setImportModalOpen(true)}
+          onOpenPlaylist={handleSelectPlaylistFromSidebar}
+          onOpenNote={(noteId) => {
+            setSelectedNoteId(noteId);
+            setActiveTab('notes');
+          }}
+          onQuickNote={() => {
+            void createNoteInDb(t.notes.untitledNote).then((id) => {
+              setSelectedNoteId(id);
+              setActiveTab('notes');
+            });
+          }}
+          onQuickTask={() => {
+            setTaskFormOpen(true);
+            setActiveTab('tasks');
+          }}
+        />
+      );
+    }
     if (tab === 'playlists') {
       return (
         <PlaylistsWorkspace

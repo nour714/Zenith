@@ -22,8 +22,6 @@ interface PlaylistsWorkspaceProps {
   showHeaderFilter?: boolean;
 }
 
-const SEGMENT_COUNT = 24;
-
 export function PlaylistsWorkspace({
   filter: controlledFilter,
   onFilterChange,
@@ -74,34 +72,6 @@ export function PlaylistsWorkspace({
     return map;
   }, [videos]);
 
-  const kpis = useMemo(() => {
-    const list = playlists ?? [];
-    const allVideos = videos ?? [];
-    const totalVideos = allVideos.length;
-    const completedVideos = allVideos.filter((v) => v.completed).length;
-    const overallPct =
-      totalVideos > 0 ? Math.round((completedVideos / totalVideos) * 100) : 0;
-
-    let activePlaylists = 0;
-    for (const playlist of list) {
-      const pVideos = videosByPlaylist.get(playlist.id) ?? [];
-      const done = pVideos.filter((v) => v.completed).length;
-      if (pVideos.length === 0 || done < pVideos.length) {
-        activePlaylists += 1;
-      }
-    }
-
-    const filledSegments = Math.round((overallPct / 100) * SEGMENT_COUNT);
-    return {
-      totalVideos,
-      completedVideos,
-      activePlaylists,
-      totalPlaylists: list.length,
-      overallPct,
-      filledSegments,
-    };
-  }, [playlists, videos, videosByPlaylist]);
-
   const filteredPlaylists = useMemo(() => {
     const query = search.trim().toLowerCase();
     return (playlists ?? []).filter((playlist) => {
@@ -136,79 +106,6 @@ export function PlaylistsWorkspace({
 
   return (
     <div className="w-full space-y-4">
-      {/* Top KPI Overview Card (shown when playlists exist) */}
-      {(playlists?.length ?? 0) > 0 ? (
-        <section className="masar-card p-5 sm:p-6">
-          <div className="pb-4">
-            <span className="masar-section-label">{t.playlists.kpiTitle}</span>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
-            <div>
-              <p className="truncate text-xs text-[#666A73]">
-                {t.playlists.kpiVideosCompleted}
-              </p>
-              <div className="mt-1 flex flex-wrap items-baseline gap-1">
-                <span className="text-xl font-bold tracking-tight tabular-nums text-[#141518] sm:text-3xl">
-                  {kpis.completedVideos}
-                </span>
-                <span className="text-xs font-medium tabular-nums text-[#62666F]">
-                  {t.playlists.kpiOfTotal} {kpis.totalVideos}
-                </span>
-              </div>
-            </div>
-
-            <div>
-              <p className="truncate text-xs text-[#666A73]">
-                {t.playlists.kpiActivePlaylists}
-              </p>
-              <div className="mt-1 flex flex-wrap items-baseline gap-1">
-                <span className="text-xl font-bold tracking-tight tabular-nums text-[#141518] sm:text-3xl">
-                  {kpis.activePlaylists}
-                </span>
-                <span className="text-xs font-medium tabular-nums text-[#62666F]">
-                  / {kpis.totalPlaylists}
-                </span>
-              </div>
-            </div>
-
-            <div>
-              <p className="truncate text-xs text-[#666A73]">
-                {t.playlists.kpiOverallCompletion}
-              </p>
-              <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="text-xl font-bold tracking-tight tabular-nums text-[#141518] sm:text-3xl">
-                  {kpis.overallPct}%
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Minimalist segmented dot-matrix progress bar */}
-          <div
-            role="progressbar"
-            aria-label={t.playlists.kpiOverallCompletion}
-            aria-valuenow={kpis.overallPct}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            className="mt-4 grid grid-cols-24 gap-1 sm:gap-1.5"
-          >
-            {Array.from({ length: SEGMENT_COUNT }, (_, idx) => {
-              const filled = idx < kpis.filledSegments;
-              return (
-                <span
-                  key={idx}
-                  className={cn(
-                    'h-2 rounded-full transition-colors duration-200 sm:h-2.5',
-                    filled ? 'bg-[#141518]' : 'bg-[#E9EBEE]',
-                  )}
-                />
-              );
-            })}
-          </div>
-        </section>
-      ) : null}
-
       {/* Optional Search & filter controls */}
       {(playlists?.length ?? 0) > 0 && (showSearch || showHeaderFilter) ? (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

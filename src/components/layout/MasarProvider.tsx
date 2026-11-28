@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { SplashScreen } from '@/components/layout/SplashScreen';
 import { getDirection } from '@/lib/i18n';
 import { useSettingsStore } from '@/store/settings';
 
@@ -35,5 +36,10 @@ export function MasarProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  return <>{children}</>;
+  return (
+    <>
+      <SplashScreen />
+      {children}
+    </>
+  );
 }

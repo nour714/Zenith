@@ -1,9 +1,11 @@
 'use client';
 
+import { useState } from 'react';
 import Image from 'next/image';
 import { ChevronDown, ExternalLink, ListVideo, Trash2 } from 'lucide-react';
 import { PlaylistChecklist } from '@/components/playlists/PlaylistChecklist';
 import { ProgressRing } from '@/components/playlists/ProgressRing';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { db, type Playlist, type VideoItem } from '@/lib/db';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -22,6 +24,7 @@ export function PlaylistCard({
   onToggleExpand,
 }: PlaylistCardProps) {
   const { t } = useTranslation();
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const totalCount = videos.length;
   const completedCount = videos.filter((v) => v.completed).length;
@@ -29,12 +32,11 @@ export function PlaylistCard({
     totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
   const handleDelete = async () => {
-    if (!window.confirm(t.playlists.confirmDelete)) return;
-
     await db.transaction('rw', db.playlists, db.videos, async () => {
       await db.videos.where('playlistId').equals(playlist.id).delete();
       await db.playlists.delete(playlist.id);
     });
+    setConfirmOpen(false);
   };
 
   return (
@@ -106,7 +108,7 @@ export function PlaylistCard({
 
             <button
               type="button"
-              onClick={() => void handleDelete()}
+              onClick={() => setConfirmOpen(true)}
               aria-label={t.playlists.deletePlaylist}
               title={t.playlists.deletePlaylist}
               className="rounded-full p-2 text-[#666A73] transition-colors hover:bg-[#EF5A5A]/10 hover:text-[#EF5A5A]"
@@ -143,6 +145,16 @@ export function PlaylistCard({
           <PlaylistChecklist videos={videos} />
         </div>
       ) : null}
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title={t.playlists.deletePlaylist}
+        description={t.playlists.confirmDelete}
+        confirmLabel={t.playlists.deletePlaylist}
+        cancelLabel={t.playlists.cancel}
+        onConfirm={() => void handleDelete()}
+        onClose={() => setConfirmOpen(false)}
+      />
     </article>
   );
 }

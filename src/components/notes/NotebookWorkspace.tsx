@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { AiAssistantPanel } from '@/components/notes/AiAssistantPanel';
 import { MarkdownPreview } from '@/components/notes/MarkdownPreview';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { MasarSelect } from '@/components/ui/MasarSelect';
 import { db, type Note } from '@/lib/db';
 import { useTranslation } from '@/lib/i18n';
@@ -87,6 +88,7 @@ export function NotebookWorkspace({
   const [search, setSearch] = useState('');
   const [internalMode, setInternalMode] = useState<EditorMode>('edit');
   const [notesListOpen, setNotesListOpen] = useState(true);
+  const [noteToDelete, setNoteToDelete] = useState<Note | null>(null);
 
   const mode = controlledMode ?? internalMode;
   const setMode = onModeChange ?? setInternalMode;
@@ -172,12 +174,13 @@ export function NotebookWorkspace({
     URL.revokeObjectURL(url);
   };
 
-  const handleDeleteNote = async (note: Note) => {
-    if (!window.confirm(t.notes.confirmDeleteNote)) return;
-    await deleteNoteInDb(note.id);
-    if (selectedId === note.id) {
+  const handleConfirmDeleteNote = async () => {
+    if (!noteToDelete) return;
+    await deleteNoteInDb(noteToDelete.id);
+    if (selectedId === noteToDelete.id) {
       setSelectedId(null);
     }
+    setNoteToDelete(null);
   };
 
   return (
@@ -403,7 +406,7 @@ export function NotebookWorkspace({
 
                   <button
                     type="button"
-                    onClick={() => void handleDeleteNote(activeNote)}
+                    onClick={() => setNoteToDelete(activeNote)}
                     className="inline-flex items-center gap-1.5 rounded-full border border-[#EF5A5A]/25 bg-[#EF5A5A]/10 px-3.5 py-1.5 text-xs font-medium text-[#B91C1C] transition-colors hover:bg-[#EF5A5A]/15"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -556,6 +559,16 @@ export function NotebookWorkspace({
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        open={noteToDelete !== null}
+        title={t.notes.deleteNote}
+        description={t.notes.confirmDeleteNote}
+        confirmLabel={t.notes.deleteNote}
+        cancelLabel={t.playlists.cancel}
+        onConfirm={() => void handleConfirmDeleteNote()}
+        onClose={() => setNoteToDelete(null)}
+      />
     </div>
   );
 }

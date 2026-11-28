@@ -1,9 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import { Loader2, PlusCircle, Send, Sparkles } from 'lucide-react';
+import {
+  ChevronDown,
+  Loader2,
+  PlusCircle,
+  Send,
+  Sparkles,
+} from 'lucide-react';
 import { MarkdownPreview } from '@/components/notes/MarkdownPreview';
 import { useTranslation } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import { useSettingsStore } from '@/store/settings';
 
 type AiAction = 'summarize' | 'explain' | 'quiz' | 'chat';
@@ -21,6 +28,7 @@ export function AiAssistantPanel({
   const geminiApiKey = useSettingsStore((s) => s.geminiApiKey);
   const geminiModel = useSettingsStore((s) => s.geminiModel);
 
+  const [expanded, setExpanded] = useState(false);
   const [prompt, setPrompt] = useState('');
   const [reply, setReply] = useState('');
   const [loading, setLoading] = useState(false);
@@ -78,17 +86,48 @@ export function AiAssistantPanel({
     void runAction('chat', prompt);
   };
 
+  if (!expanded) {
+    return (
+      <div className="flex justify-start">
+        <button
+          type="button"
+          onClick={() => setExpanded(true)}
+          aria-expanded={false}
+          className="masar-btn-secondary gap-2 px-4 py-2.5 text-xs font-semibold"
+        >
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#DDF867] text-[#141518]">
+            <Sparkles className="h-3 w-3" aria-hidden="true" />
+          </span>
+          <span>{t.notes.aiToggleLabel}</span>
+          <ChevronDown className="h-3.5 w-3.5 text-[#666A73]" aria-hidden="true" />
+        </button>
+      </div>
+    );
+  }
+
   return (
     <section className="rounded-2xl border border-black/[0.06] bg-[#F7F8FA] p-5">
       <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2.5">
+        <button
+          type="button"
+          onClick={() => setExpanded(false)}
+          aria-expanded={true}
+          className="flex items-center gap-2.5 text-start"
+        >
           <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#DDF867] text-[#141518]">
             <Sparkles className="h-4 w-4" aria-hidden="true" />
           </div>
           <h3 className="text-sm font-semibold text-[#141518]">
             {t.notes.aiTitle}
           </h3>
-        </div>
+          <ChevronDown
+            className={cn(
+              'h-4 w-4 text-[#666A73] transition-transform',
+              expanded && 'rotate-180',
+            )}
+            aria-hidden="true"
+          />
+        </button>
 
         <div className="flex flex-wrap items-center gap-2">
           {(

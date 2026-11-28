@@ -11,6 +11,7 @@ import {
 import {
   Header,
   type HeaderFilterConfig,
+  type HeaderPrimaryAction,
 } from '@/components/layout/Header';
 import { type NavTab, Sidebar } from '@/components/layout/Sidebar';
 import { useTranslation } from '@/lib/i18n';
@@ -21,7 +22,9 @@ interface AppShellProps {
   activeTab?: NavTab;
   onSelectTab?: (tab: NavTab) => void;
   onQuickImport?: () => void;
-  showHeaderImportCta?: boolean;
+  headerPrimaryAction?: HeaderPrimaryAction;
+  sidebarSearch?: string;
+  onSidebarSearchChange?: (query: string) => void;
   selectedPlaylistId?: string | null;
   onSelectPlaylist?: (playlistId: string) => void;
   headerFilter?: HeaderFilterConfig;
@@ -42,7 +45,9 @@ export function AppShell({
   activeTab: controlledTab,
   onSelectTab,
   onQuickImport,
-  showHeaderImportCta = true,
+  headerPrimaryAction,
+  sidebarSearch,
+  onSidebarSearchChange,
   selectedPlaylistId,
   onSelectPlaylist,
   headerFilter,
@@ -147,6 +152,8 @@ export function AppShell({
         onSelectTab={setTab}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
+        searchQuery={sidebarSearch}
+        onSearchChange={onSidebarSearchChange}
         selectedPlaylistId={selectedPlaylistId}
         onSelectPlaylist={onSelectPlaylist}
       />
@@ -156,8 +163,7 @@ export function AppShell({
         <Header
           activeTab={activeTab}
           onOpenMobileMenu={() => setMobileOpen(true)}
-          onQuickImport={onQuickImport}
-          showImportCta={showHeaderImportCta}
+          primaryAction={headerPrimaryAction}
           filterConfig={headerFilter}
         />
 

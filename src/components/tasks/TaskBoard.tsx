@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { CheckSquare, Plus, Search } from 'lucide-react';
+import { CheckSquare, Plus, Search, X } from 'lucide-react';
 import { TaskItem } from '@/components/tasks/TaskItem';
 import {
   db,
@@ -16,6 +16,9 @@ import { cn } from '@/lib/utils';
 type SortOption = 'recent' | 'priority' | 'dueDate';
 
 interface TaskBoardProps {
+  formOpen?: boolean;
+  onOpenForm?: () => void;
+  onCloseForm?: () => void;
   statusFilter?: TaskStatus | 'all';
   onStatusFilterChange?: (status: TaskStatus | 'all') => void;
   showStatusPills?: boolean;
@@ -55,12 +58,16 @@ async function createTaskInDb(input: {
 }
 
 export function TaskBoard({
+  formOpen: controlledFormOpen,
+  onOpenForm,
+  onCloseForm,
   statusFilter: controlledStatusFilter,
   onStatusFilterChange,
   showStatusPills = true,
 }: TaskBoardProps) {
   const { t } = useTranslation();
 
+  const [internalFormOpen, setInternalFormOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState<TaskPriority>('medium');
@@ -75,6 +82,10 @@ export function TaskBoard({
     'all',
   );
   const [sortBy, setSortBy] = useState<SortOption>('recent');
+
+  const isFormOpen = controlledFormOpen ?? internalFormOpen;
+  const openForm = onOpenForm ?? (() => setInternalFormOpen(true));
+  const closeForm = onCloseForm ?? (() => setInternalFormOpen(false));
 
   const statusFilter = controlledStatusFilter ?? internalStatusFilter;
   const setStatusFilter = onStatusFilterChange ?? setInternalStatusFilter;
@@ -144,6 +155,7 @@ export function TaskBoard({
     setTitle('');
     setDescription('');
     setDueDate('');
+    closeForm();
   };
 
   const columnsToRender: TaskStatus[] =
@@ -152,85 +164,95 @@ export function TaskBoard({
 
   return (
     <div className="mx-auto max-w-6xl space-y-4">
-      {/* Quick Add Form */}
-      <section className="masar-card p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="masar-section-label">{t.tasks.newTask}</p>
-          <p className="text-xs text-[#666A73]">{t.tasks.subtitle}</p>
-        </div>
-
-        <form onSubmit={handleAddTask} className="mt-3.5 space-y-3">
-          <div className="grid gap-2.5 md:grid-cols-12">
-            <input
-              type="text"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder={t.tasks.titlePlaceholder}
-              className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-sm text-[#141518] placeholder:text-[#9498A1] focus:border-black/15 focus:bg-white focus:outline-none md:col-span-5"
-            />
-
-            <select
-              aria-label={t.tasks.priorityLabel}
-              value={priority}
-              onChange={(e) => setPriority(e.target.value as TaskPriority)}
-              className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3 py-2.5 text-xs font-medium text-[#141518] focus:border-black/15 focus:bg-white focus:outline-none md:col-span-2"
-            >
-              <option value="low">{t.tasks.priority.low}</option>
-              <option value="medium">{t.tasks.priority.medium}</option>
-              <option value="high">{t.tasks.priority.high}</option>
-            </select>
-
-            <input
-              type="date"
-              aria-label={t.tasks.dueDateLabel}
-              value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
-              className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3 py-2.5 text-xs tabular-nums text-[#141518] focus:border-black/15 focus:bg-white focus:outline-none md:col-span-2"
-            />
-
-            <select
-              aria-label={t.tasks.linkedPlaylist}
-              value={playlistId}
-              onChange={(e) => setPlaylistId(e.target.value)}
-              className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3 py-2.5 text-xs text-[#141518] focus:border-black/15 focus:bg-white focus:outline-none md:col-span-3"
-            >
-              <option value="">
-                {t.tasks.linkedPlaylist}: {t.tasks.noPlaylist}
-              </option>
-              {(playlists ?? []).map((playlist) => (
-                <option key={playlist.id} value={playlist.id}>
-                  {playlist.title}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-            <input
-              type="text"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder={t.tasks.descriptionPlaceholder}
-              className="min-w-0 flex-1 rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-xs text-[#141518] placeholder:text-[#9498A1] focus:border-black/15 focus:bg-white focus:outline-none"
-            />
-
+      {/* Collapsible Quick Add Form */}
+      {isFormOpen ? (
+        <section className="masar-card p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-2">
+            <p className="masar-section-label">{t.tasks.newTask}</p>
             <button
-              type="submit"
-              disabled={!hasTitle}
-              className={cn(
-                'inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-all',
-                hasTitle
-                  ? 'bg-[#141518] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_8px_rgba(0,0,0,0.16)] hover:bg-[#23252A]'
-                  : 'cursor-not-allowed bg-[#D4D6DC] text-[#8E939E] shadow-none',
-              )}
+              type="button"
+              onClick={closeForm}
+              aria-label={t.tasks.cancelEdit}
+              className="rounded-full p-1 text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518]"
             >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              <span>{t.tasks.addTask}</span>
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
-        </form>
-      </section>
+
+          <form onSubmit={handleAddTask} className="mt-3.5 space-y-3">
+            <div className="grid gap-2.5 md:grid-cols-12">
+              <input
+                type="text"
+                required
+                autoFocus
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder={t.tasks.titlePlaceholder}
+                className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-sm text-[#141518] placeholder:text-[#9498A1] focus:border-black/15 focus:bg-white focus:outline-none md:col-span-5"
+              />
+
+              <select
+                aria-label={t.tasks.priorityLabel}
+                value={priority}
+                onChange={(e) => setPriority(e.target.value as TaskPriority)}
+                className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3 py-2.5 text-xs font-medium text-[#141518] focus:border-black/15 focus:bg-white focus:outline-none md:col-span-2"
+              >
+                <option value="low">{t.tasks.priority.low}</option>
+                <option value="medium">{t.tasks.priority.medium}</option>
+                <option value="high">{t.tasks.priority.high}</option>
+              </select>
+
+              <input
+                type="date"
+                aria-label={t.tasks.dueDateLabel}
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+                className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3 py-2.5 text-xs tabular-nums text-[#141518] focus:border-black/15 focus:bg-white focus:outline-none md:col-span-2"
+              />
+
+              <select
+                aria-label={t.tasks.linkedPlaylist}
+                value={playlistId}
+                onChange={(e) => setPlaylistId(e.target.value)}
+                className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3 py-2.5 text-xs text-[#141518] focus:border-black/15 focus:bg-white focus:outline-none md:col-span-3"
+              >
+                <option value="">
+                  {t.tasks.linkedPlaylist}: {t.tasks.noPlaylist}
+                </option>
+                {(playlists ?? []).map((playlist) => (
+                  <option key={playlist.id} value={playlist.id}>
+                    {playlist.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+              <input
+                type="text"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder={t.tasks.descriptionPlaceholder}
+                className="min-w-0 flex-1 rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-xs text-[#141518] placeholder:text-[#9498A1] focus:border-black/15 focus:bg-white focus:outline-none"
+              />
+
+              <button
+                type="submit"
+                disabled={!hasTitle}
+                className={cn(
+                  'inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-all',
+                  hasTitle
+                    ? 'bg-[#141518] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_8px_rgba(0,0,0,0.16)] hover:bg-[#23252A]'
+                    : 'cursor-not-allowed bg-[#D4D6DC] text-[#8E939E] shadow-none',
+                )}
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                <span>{t.tasks.addTask}</span>
+              </button>
+            </div>
+          </form>
+        </section>
+      ) : null}
 
       {/* Filter & Sort toolbar */}
       {(tasks?.length ?? 0) > 0 ? (
@@ -310,9 +332,9 @@ export function TaskBoard({
           {t.common.loading}
         </div>
       ) : tasks.length === 0 ? (
-        <div className="masar-card flex flex-col items-center px-6 py-14 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#141518] text-white shadow-xs">
-            <CheckSquare className="h-6 w-6" aria-hidden="true" />
+        <div className="masar-card flex flex-col items-center px-6 py-16 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F4F5F7] text-[#141518]">
+            <CheckSquare className="h-5 w-5" aria-hidden="true" />
           </div>
           <h3 className="mt-4 text-base font-semibold text-[#141518]">
             {t.tasks.emptyTitle}
@@ -320,6 +342,16 @@ export function TaskBoard({
           <p className="mt-1.5 max-w-md text-sm text-[#666A73]">
             {t.tasks.emptyDescription}
           </p>
+          {!isFormOpen ? (
+            <button
+              type="button"
+              onClick={openForm}
+              className="masar-btn-primary mt-5 px-5 py-2.5 text-sm"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>{t.tasks.newTask}</span>
+            </button>
+          ) : null}
         </div>
       ) : (
         <div
@@ -360,15 +392,21 @@ export function TaskBoard({
                   </span>
                 </header>
 
-                <div className="space-y-3">
-                  {colTasks.map((task) => (
-                    <TaskItem
-                      key={task.id}
-                      task={task}
-                      playlists={playlists ?? []}
-                    />
-                  ))}
-                </div>
+                {colTasks.length === 0 ? (
+                  <p className="py-8 text-center text-xs text-[#9498A1]">
+                    {t.tasks.emptyColumn}
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {colTasks.map((task) => (
+                      <TaskItem
+                        key={task.id}
+                        task={task}
+                        playlists={playlists ?? []}
+                      />
+                    ))}
+                  </div>
+                )}
               </section>
             );
           })}

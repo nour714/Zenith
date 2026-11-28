@@ -5,7 +5,6 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import {
   BookOpen,
   CheckSquare,
-  Download,
   ListVideo,
   Search,
   Settings,
@@ -22,6 +21,8 @@ interface SidebarProps {
   onSelectTab: (tab: NavTab) => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  searchQuery?: string;
+  onSearchChange?: (query: string) => void;
   selectedPlaylistId?: string | null;
   onSelectPlaylist?: (playlistId: string) => void;
 }
@@ -61,11 +62,16 @@ export function Sidebar({
   onSelectTab,
   mobileOpen,
   onCloseMobile,
+  searchQuery: controlledSearch,
+  onSearchChange,
   selectedPlaylistId,
   onSelectPlaylist,
 }: SidebarProps) {
   const { t, lang } = useTranslation();
-  const [search, setSearch] = useState('');
+  const [internalSearch, setInternalSearch] = useState('');
+
+  const search = controlledSearch ?? internalSearch;
+  const setSearch = onSearchChange ?? setInternalSearch;
 
   const tasks = useLiveQuery(() => db.tasks.toArray(), []);
   const videos = useLiveQuery(() => db.videos.toArray(), []);
@@ -334,26 +340,14 @@ export function Sidebar({
       </div>
 
       {/* Bottom Compact Status Row */}
-      <div className="mt-4 flex items-center justify-between gap-2 border-t border-black/[0.06] pt-3">
-        <div className="flex min-w-0 items-center gap-2 px-1">
-          <span
-            className="h-2 w-2 shrink-0 rounded-full bg-emerald-500"
-            aria-hidden="true"
-          />
-          <span className="truncate text-xs font-medium text-[#666A73]">
-            {t.nav.localOffline}
-          </span>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => handleSelect('settings')}
-          aria-label={t.nav.quickBackup}
-          title={t.nav.quickBackup}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#666A73] shadow-2xs transition-colors hover:bg-[#F7F8FA] hover:text-[#141518]"
-        >
-          <Download className="h-4 w-4" aria-hidden="true" />
-        </button>
+      <div className="mt-4 flex items-center gap-2 border-t border-black/[0.06] px-1 pt-3">
+        <span
+          className="h-2 w-2 shrink-0 rounded-full bg-emerald-500"
+          aria-hidden="true"
+        />
+        <span className="truncate text-xs font-medium text-[#666A73]">
+          {t.nav.localOffline}
+        </span>
       </div>
     </>
   );

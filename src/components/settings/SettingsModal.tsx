@@ -41,7 +41,10 @@ type SettingsNoticeKey =
   | 'importError'
   | 'clearSuccess';
 
-const GEMINI_PRESETS = ['gemini-2.5-flash', 'gemini-2.5-pro'] as const;
+const AI_PRESETS = [
+  { id: 'fast', model: 'gemini-2.5-flash' },
+  { id: 'pro', model: 'gemini-2.5-pro' },
+] as const;
 
 export function SettingsModal({
   open,
@@ -83,6 +86,7 @@ export function SettingsModal({
   const safeLang: Language = hydrated ? lang : 'ar';
   const safeKey = hydrated ? geminiApiKey : '';
   const safeModel = hydrated ? geminiModel : DEFAULT_GEMINI_MODEL;
+  const isCustomModel = !AI_PRESETS.some((p) => p.model === safeModel);
 
   const handleExport = async () => {
     setNotice(null);
@@ -191,8 +195,8 @@ export function SettingsModal({
           >
             {(
               [
-                ['ar', 'العربية (RTL)'],
-                ['en', 'English (LTR)'],
+                ['ar', 'العربية'],
+                ['en', 'English'],
               ] as const
             ).map(([code, label]) => (
               <button
@@ -216,7 +220,7 @@ export function SettingsModal({
         </div>
       </section>
 
-      {/* Card 2: Gemini AI (BYOK) */}
+      {/* Card 2: Masar Assistant */}
       <section className="masar-card space-y-4 p-5 sm:p-6">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#141518] text-white">
@@ -278,14 +282,18 @@ export function SettingsModal({
               aria-label={t.settings.aiModelLabel}
               className="masar-segmented-track mt-1.5 w-full"
             >
-              {GEMINI_PRESETS.map((preset) => {
-                const isSelected = safeModel === preset;
+              {AI_PRESETS.map((preset) => {
+                const isSelected = safeModel === preset.model;
+                const label =
+                  preset.id === 'fast'
+                    ? t.settings.aiPresetFast
+                    : t.settings.aiPresetPro;
                 return (
                   <button
-                    key={preset}
+                    key={preset.id}
                     type="button"
                     onClick={() => {
-                      setGeminiModel(preset);
+                      setGeminiModel(preset.model);
                       setNotice({ type: 'success', key: 'savedNotice' });
                     }}
                     className={cn(
@@ -295,21 +303,24 @@ export function SettingsModal({
                         : 'masar-segmented-pill',
                     )}
                   >
-                    {preset}
+                    {label}
                   </button>
                 );
               })}
             </div>
-            <input
-              id="settings-gemini-model"
-              type="text"
-              dir="ltr"
-              aria-label={t.settings.aiModelLabel}
-              value={safeModel}
-              onChange={(e) => setGeminiModel(e.target.value)}
-              placeholder={DEFAULT_GEMINI_MODEL}
-              className="mt-2 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3.5 py-2 text-xs text-[#141518] placeholder:text-[#9498A1] focus:border-[#141518]/30 focus:bg-white focus:outline-none"
-            />
+
+            {isCustomModel ? (
+              <input
+                id="settings-gemini-model"
+                type="text"
+                dir="ltr"
+                aria-label={t.settings.aiModelLabel}
+                value={safeModel}
+                onChange={(e) => setGeminiModel(e.target.value)}
+                placeholder={DEFAULT_GEMINI_MODEL}
+                className="mt-2 w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-3.5 py-2 text-xs text-[#141518] placeholder:text-[#9498A1] focus:border-[#141518]/30 focus:bg-white focus:outline-none"
+              />
+            ) : null}
           </div>
         </div>
       </section>
@@ -356,7 +367,7 @@ export function SettingsModal({
             </div>
           </div>
 
-          {/* Import block: Import Mode paired directly beside Import JSON */}
+          {/* Import block: Import Mode paired directly beside Import Backup */}
           <div className="flex flex-col justify-between gap-3 rounded-xl border border-black/[0.06] bg-[#F7F8FA] p-4">
             <div>
               <p className="text-xs font-semibold text-[#141518]">

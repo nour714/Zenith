@@ -19,15 +19,18 @@ import { db, type Note } from '@/lib/db';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
-export type EditorMode = 'split' | 'edit' | 'preview';
+export type EditorMode = 'edit' | 'split' | 'preview';
 
 interface NotebookWorkspaceProps {
   mode?: EditorMode;
   onModeChange?: (mode: EditorMode) => void;
+  selectedId?: string | null;
+  onSelectId?: (id: string | null) => void;
   showModeToolbar?: boolean;
+  showCreateInSidebar?: boolean;
 }
 
-async function createNoteInDb(
+export async function createNoteInDb(
   defaultTitle: string,
   overrides?: Partial<Pick<Note, 'title' | 'content' | 'tags'>>,
 ): Promise<string> {
@@ -69,18 +72,28 @@ function parseTagsInput(raw: string): string[] {
 export function NotebookWorkspace({
   mode: controlledMode,
   onModeChange,
+  selectedId: controlledSelectedId,
+  onSelectId,
   showModeToolbar = true,
+  showCreateInSidebar = true,
 }: NotebookWorkspaceProps) {
   const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [internalSelectedId, setInternalSelectedId] = useState<string | null>(
+    null,
+  );
   const [search, setSearch] = useState('');
-  const [internalMode, setInternalMode] = useState<EditorMode>('split');
+  const [internalMode, setInternalMode] = useState<EditorMode>('edit');
   const [notesListOpen, setNotesListOpen] = useState(true);
 
   const mode = controlledMode ?? internalMode;
   const setMode = onModeChange ?? setInternalMode;
+  const selectedId =
+    controlledSelectedId !== undefined
+      ? controlledSelectedId
+      : internalSelectedId;
+  const setSelectedId = onSelectId ?? setInternalSelectedId;
 
   const notes = useLiveQuery(
     () => db.notes.orderBy('updatedAt').reverse().toArray(),
@@ -169,9 +182,9 @@ export function NotebookWorkspace({
   return (
     <div className="mx-auto max-w-6xl space-y-4">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
-        {/* Slimmer Collapsible Note List Panel */}
+        {/* Collapsible Note List Panel */}
         {notesListOpen ? (
-          <div className="w-full space-y-3 lg:w-56 lg:shrink-0">
+          <div className="w-full space-y-3 lg:w-64 lg:shrink-0">
             <div className="masar-card flex items-center justify-between gap-2 p-3">
               <input
                 ref={fileInputRef}
@@ -184,20 +197,25 @@ export function NotebookWorkspace({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="masar-btn-secondary flex-1 px-2.5 py-2"
+                className="masar-btn-secondary flex-1 whitespace-nowrap px-3 py-2"
               >
-                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                <Upload className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{t.notes.importMd}</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => void handleCreateNote()}
-                className="masar-btn-primary flex-1 px-3 py-2 text-xs"
-              >
-                <FilePlus2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t.notes.newNote}</span>
-              </button>
+              {showCreateInSidebar ? (
+                <button
+                  type="button"
+                  onClick={() => void handleCreateNote()}
+                  className="masar-btn-primary flex-1 whitespace-nowrap px-3.5 py-2 text-xs"
+                >
+                  <FilePlus2
+                    className="h-3.5 w-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{t.notes.newNote}</span>
+                </button>
+              ) : null}
             </div>
 
             <div className="relative">
@@ -426,8 +444,13 @@ export function NotebookWorkspace({
                   />
                 </div>
 
-                {/* Linked playlist & video row */}
-                <div className="grid gap-2.5 sm:grid-cols-2">
+                {/* Linked playlist & conditional video row */}
+                <div
+                  className={cn(
+                    'grid gap-2.5',
+                    activeNote.playlistId ? 'sm:grid-cols-2' : 'grid-cols-1',
+                  )}
+                >
                   <select
                     aria-label={t.notes.linkedPlaylist}
                     value={activeNote.playlistId ?? ''}
@@ -449,26 +472,27 @@ export function NotebookWorkspace({
                     ))}
                   </select>
 
-                  <select
-                    aria-label={t.notes.linkedVideo}
-                    value={activeNote.videoId ?? ''}
-                    disabled={!activeNote.playlistId}
-                    onChange={(e) =>
-                      void patchNoteInDb(activeNote.id, {
-                        videoId: e.target.value || undefined,
-                      })
-                    }
-                    className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2 text-xs text-[#141518] focus:border-black/15 focus:bg-white focus:outline-none disabled:opacity-50"
-                  >
-                    <option value="">
-                      {t.notes.linkedVideo}: {t.notes.noVideo}
-                    </option>
-                    {linkedVideos.map((video) => (
-                      <option key={video.id} value={video.id}>
-                        {video.position + 1}. {video.title}
+                  {activeNote.playlistId ? (
+                    <select
+                      aria-label={t.notes.linkedVideo}
+                      value={activeNote.videoId ?? ''}
+                      onChange={(e) =>
+                        void patchNoteInDb(activeNote.id, {
+                          videoId: e.target.value || undefined,
+                        })
+                      }
+                      className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2 text-xs text-[#141518] focus:border-black/15 focus:bg-white focus:outline-none"
+                    >
+                      <option value="">
+                        {t.notes.linkedVideo}: {t.notes.noVideo}
                       </option>
-                    ))}
-                  </select>
+                      {linkedVideos.map((video) => (
+                        <option key={video.id} value={video.id}>
+                          {video.position + 1}. {video.title}
+                        </option>
+                      ))}
+                    </select>
+                  ) : null}
                 </div>
               </div>
 
@@ -480,31 +504,43 @@ export function NotebookWorkspace({
                 )}
               >
                 {mode !== 'preview' ? (
-                  <textarea
-                    dir="auto"
-                    value={activeNote.content}
-                    onChange={(e) =>
-                      void patchNoteInDb(activeNote.id, {
-                        content: e.target.value,
-                      })
-                    }
-                    placeholder={t.notes.contentPlaceholder}
-                    rows={13}
-                    className="min-h-[300px] w-full resize-y rounded-xl border border-black/[0.06] bg-[#F4F5F7] p-4 text-sm leading-relaxed text-[#141518] placeholder:text-[#9498A1] focus:border-black/15 focus:bg-white focus:outline-none"
-                  />
+                  <div className="space-y-1.5">
+                    {mode === 'split' ? (
+                      <p className="masar-section-label px-1">
+                        {t.notes.editorLabel}
+                      </p>
+                    ) : null}
+                    <textarea
+                      dir="auto"
+                      value={activeNote.content}
+                      onChange={(e) =>
+                        void patchNoteInDb(activeNote.id, {
+                          content: e.target.value,
+                        })
+                      }
+                      placeholder={t.notes.contentPlaceholder}
+                      rows={14}
+                      className="min-h-[320px] w-full resize-y rounded-xl border border-black/[0.06] bg-[#F4F5F7] p-4 text-sm leading-relaxed text-[#141518] placeholder:text-[#9498A1] focus:border-black/15 focus:bg-white focus:outline-none"
+                    />
+                  </div>
                 ) : null}
 
                 {mode !== 'edit' ? (
-                  <div className="min-h-[300px] overflow-y-auto rounded-xl border border-black/[0.06] bg-white p-4">
-                    <MarkdownPreview
-                      content={activeNote.content}
-                      emptyPlaceholder={t.notes.contentPlaceholder}
-                    />
+                  <div className="space-y-1.5">
+                    <p className="masar-section-label px-1">
+                      {t.notes.previewLabel}
+                    </p>
+                    <div className="min-h-[320px] overflow-y-auto rounded-xl border border-black/[0.06] bg-white p-4">
+                      <MarkdownPreview
+                        content={activeNote.content}
+                        emptyPlaceholder={t.notes.previewEmptyPlaceholder}
+                      />
+                    </div>
                   </div>
                 ) : null}
               </div>
 
-              {/* AI Assistant */}
+              {/* Collapsible AI Assistant */}
               <AiAssistantPanel
                 noteContent={activeNote.content}
                 onInsertReply={(markdown) => {

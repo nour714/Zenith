@@ -18,19 +18,22 @@ export interface HeaderFilterConfig {
   onChange: (value: string) => void;
 }
 
+export interface HeaderPrimaryAction {
+  label: string;
+  onClick: () => void;
+}
+
 interface HeaderProps {
   activeTab: NavTab;
   onOpenMobileMenu: () => void;
-  onQuickImport?: () => void;
-  showImportCta?: boolean;
+  primaryAction?: HeaderPrimaryAction;
   filterConfig?: HeaderFilterConfig;
 }
 
 export function Header({
   activeTab,
   onOpenMobileMenu,
-  onQuickImport,
-  showImportCta = true,
+  primaryAction,
   filterConfig,
 }: HeaderProps) {
   const { t, lang } = useTranslation();
@@ -98,14 +101,14 @@ export function Header({
           </span>
         </button>
 
-        {onQuickImport && showImportCta ? (
+        {primaryAction ? (
           <button
             type="button"
-            onClick={onQuickImport}
+            onClick={primaryAction.onClick}
             className="masar-btn-primary h-10 px-5 py-2.5 text-sm"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
-            <span>{t.header.importCta}</span>
+            <span>{primaryAction.label}</span>
           </button>
         ) : null}
       </div>

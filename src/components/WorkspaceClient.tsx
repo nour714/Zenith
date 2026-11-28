@@ -3,9 +3,13 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { AppShell } from '@/components/layout/AppShell';
-import type { HeaderFilterConfig } from '@/components/layout/Header';
+import type {
+  HeaderFilterConfig,
+  HeaderPrimaryAction,
+} from '@/components/layout/Header';
 import type { NavTab } from '@/components/layout/Sidebar';
 import {
+  createNoteInDb,
   type EditorMode,
   NotebookWorkspace,
 } from '@/components/notes/NotebookWorkspace';
@@ -16,7 +20,7 @@ import {
 } from '@/components/playlists/PlaylistsWorkspace';
 import { SettingsModal } from '@/components/settings/SettingsModal';
 import { TaskBoard } from '@/components/tasks/TaskBoard';
-import { db, type TaskStatus } from '@/lib/db';
+import { db } from '@/lib/db';
 import { useTranslation } from '@/lib/i18n';
 
 export function WorkspaceClient() {
@@ -24,6 +28,7 @@ export function WorkspaceClient() {
   const [activeTab, setActiveTab] = useState<NavTab>('playlists');
   const [importModalOpen, setImportModalOpen] = useState(false);
 
+  const [sidebarSearch, setSidebarSearch] = useState('');
   const [playlistFilter, setPlaylistFilter] = useState<PlaylistFilter>('all');
   const [expandedPlaylists, setExpandedPlaylists] = useState<
     Record<string, boolean>
@@ -32,10 +37,9 @@ export function WorkspaceClient() {
     null,
   );
 
-  const [noteMode, setNoteMode] = useState<EditorMode>('split');
-  const [taskStatusFilter, setTaskStatusFilter] = useState<TaskStatus | 'all'>(
-    'all',
-  );
+  const [noteMode, setNoteMode] = useState<EditorMode>('edit');
+  const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
+  const [taskFormOpen, setTaskFormOpen] = useState(false);
 
   const playlistsCount = useLiveQuery(() => db.playlists.count(), []);
 
@@ -67,22 +71,38 @@ export function WorkspaceClient() {
       };
     }
 
+    return undefined;
+  }, [activeTab, playlistsCount, playlistFilter, noteMode, t]);
+
+  const headerPrimaryAction: HeaderPrimaryAction | undefined = useMemo(() => {
+    if (activeTab === 'playlists') {
+      if ((playlistsCount ?? 0) === 0) return undefined;
+      return {
+        label: t.header.importCta,
+        onClick: () => setImportModalOpen(true),
+      };
+    }
+
+    if (activeTab === 'notes') {
+      return {
+        label: t.header.newNoteCta,
+        onClick: () => {
+          void createNoteInDb(t.notes.untitledNote).then((id) => {
+            setSelectedNoteId(id);
+          });
+        },
+      };
+    }
+
     if (activeTab === 'tasks') {
       return {
-        ariaLabel: t.tasks.title,
-        value: taskStatusFilter,
-        options: [
-          { value: 'all', label: t.tasks.allStatuses },
-          { value: 'todo', label: t.tasks.status.todo },
-          { value: 'in_progress', label: t.tasks.status.in_progress },
-          { value: 'done', label: t.tasks.status.done },
-        ],
-        onChange: (value) => setTaskStatusFilter(value as TaskStatus | 'all'),
+        label: t.header.newTaskCta,
+        onClick: () => setTaskFormOpen((prev) => !prev),
       };
     }
 
     return undefined;
-  }, [activeTab, playlistsCount, playlistFilter, noteMode, taskStatusFilter, t]);
+  }, [activeTab, playlistsCount, t]);
 
   const handleSelectPlaylistFromSidebar = (playlistId: string) => {
     setSelectedPlaylistId(playlistId);
@@ -90,16 +110,14 @@ export function WorkspaceClient() {
     setActiveTab('playlists');
   };
 
-  const showHeaderImportCta = !(
-    activeTab === 'playlists' && (playlistsCount ?? 0) === 0
-  );
-
   const renderTab = (tab: NavTab) => {
     if (tab === 'playlists') {
       return (
         <PlaylistsWorkspace
           filter={playlistFilter}
           onFilterChange={setPlaylistFilter}
+          searchQuery={sidebarSearch}
+          showSearch={false}
           expandedIds={expandedPlaylists}
           onToggleExpand={(id) =>
             setExpandedPlaylists((prev) => ({ ...prev, [id]: !prev[id] }))
@@ -114,15 +132,19 @@ export function WorkspaceClient() {
         <NotebookWorkspace
           mode={noteMode}
           onModeChange={setNoteMode}
+          selectedId={selectedNoteId}
+          onSelectId={setSelectedNoteId}
           showModeToolbar={false}
+          showCreateInSidebar={false}
         />
       );
     }
     if (tab === 'tasks') {
       return (
         <TaskBoard
-          statusFilter={taskStatusFilter}
-          onStatusFilterChange={setTaskStatusFilter}
+          formOpen={taskFormOpen}
+          onOpenForm={() => setTaskFormOpen(true)}
+          onCloseForm={() => setTaskFormOpen(false)}
           showStatusPills={false}
         />
       );
@@ -135,9 +157,10 @@ export function WorkspaceClient() {
       <AppShell
         activeTab={activeTab}
         onSelectTab={setActiveTab}
-        onQuickImport={
-          showHeaderImportCta ? () => setImportModalOpen(true) : undefined
-        }
+        onQuickImport={() => setImportModalOpen(true)}
+        headerPrimaryAction={headerPrimaryAction}
+        sidebarSearch={sidebarSearch}
+        onSidebarSearchChange={setSidebarSearch}
         selectedPlaylistId={selectedPlaylistId}
         onSelectPlaylist={handleSelectPlaylistFromSidebar}
         headerFilter={headerFilter}

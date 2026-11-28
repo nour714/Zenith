@@ -14,6 +14,8 @@ export type PlaylistFilter = 'all' | 'active' | 'completed';
 interface PlaylistsWorkspaceProps {
   filter?: PlaylistFilter;
   onFilterChange?: (filter: PlaylistFilter) => void;
+  searchQuery?: string;
+  showSearch?: boolean;
   expandedIds?: Record<string, boolean>;
   onToggleExpand?: (id: string) => void;
   onOpenImport?: () => void;
@@ -25,6 +27,8 @@ const SEGMENT_COUNT = 24;
 export function PlaylistsWorkspace({
   filter: controlledFilter,
   onFilterChange,
+  searchQuery: controlledSearch,
+  showSearch = true,
   expandedIds: controlledExpandedIds,
   onToggleExpand,
   onOpenImport,
@@ -32,7 +36,7 @@ export function PlaylistsWorkspace({
 }: PlaylistsWorkspaceProps) {
   const { t } = useTranslation();
   const [internalModalOpen, setInternalModalOpen] = useState(false);
-  const [search, setSearch] = useState('');
+  const [internalSearch, setInternalSearch] = useState('');
   const [internalFilter, setInternalFilter] = useState<PlaylistFilter>('all');
   const [internalExpandedIds, setInternalExpandedIds] = useState<
     Record<string, boolean>
@@ -40,6 +44,7 @@ export function PlaylistsWorkspace({
 
   const filter = controlledFilter ?? internalFilter;
   const setFilter = onFilterChange ?? setInternalFilter;
+  const search = controlledSearch ?? internalSearch;
   const expandedIds = controlledExpandedIds ?? internalExpandedIds;
 
   const openImportModal = () => {
@@ -134,11 +139,8 @@ export function PlaylistsWorkspace({
       {/* Top KPI Overview Card (shown when playlists exist) */}
       {(playlists?.length ?? 0) > 0 ? (
         <section className="masar-card p-5 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
+          <div className="pb-4">
             <span className="masar-section-label">{t.playlists.kpiTitle}</span>
-            <span className="rounded-full bg-[#DDF867] px-2.5 py-1 text-xs font-semibold tabular-nums text-[#141518]">
-              {kpis.overallPct}%
-            </span>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
@@ -207,22 +209,24 @@ export function PlaylistsWorkspace({
         </section>
       ) : null}
 
-      {/* Search & optional filter controls */}
-      {(playlists?.length ?? 0) > 0 ? (
+      {/* Optional Search & filter controls */}
+      {(playlists?.length ?? 0) > 0 && (showSearch || showHeaderFilter) ? (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative flex-1">
-            <Search
-              className="pointer-events-none absolute top-1/2 start-3.5 h-4 w-4 -translate-y-1/2 text-[#9498A1]"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={t.playlists.searchPlaceholder}
-              className="w-full rounded-2xl border border-black/[0.06] bg-white py-2.5 ps-10 pe-4 text-sm text-[#141518] shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] placeholder:text-[#9498A1] focus:border-black/15 focus:outline-none"
-            />
-          </div>
+          {showSearch ? (
+            <div className="relative flex-1">
+              <Search
+                className="pointer-events-none absolute top-1/2 start-3.5 h-4 w-4 -translate-y-1/2 text-[#9498A1]"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={internalSearch}
+                onChange={(e) => setInternalSearch(e.target.value)}
+                placeholder={t.playlists.searchPlaceholder}
+                className="w-full rounded-2xl border border-black/[0.06] bg-white py-2.5 ps-10 pe-4 text-sm text-[#141518] shadow-[0_8px_24px_-12px_rgba(15,23,42,0.08)] placeholder:text-[#9498A1] focus:border-black/15 focus:outline-none"
+              />
+            </div>
+          ) : null}
 
           {showHeaderFilter ? (
             <div

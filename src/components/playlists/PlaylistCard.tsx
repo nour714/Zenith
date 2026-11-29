@@ -141,7 +141,7 @@ export function PlaylistCard({
       </div>
 
       {expanded ? (
-        <div className="border-t border-black/[0.06] bg-[#F7F8FA]/70 px-5 py-3 sm:px-6">
+        <div className="max-h-48 overflow-y-auto overscroll-contain border-t border-black/[0.06] bg-[#F7F8FA]/70 px-4 py-2 sm:px-6 sm:py-3">
           <PlaylistChecklist videos={videos} />
         </div>
       ) : null}

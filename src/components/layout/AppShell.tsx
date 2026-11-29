@@ -191,7 +191,6 @@ export function AppShell({
       <div className="mx-auto flex w-full max-w-7xl min-w-0 flex-1 flex-col gap-4">
         <Header
           activeTab={activeTab}
-          onOpenMobileMenu={() => setIsPanelOpen(true)}
           primaryAction={headerPrimaryAction}
           filterConfig={headerFilter}
         />

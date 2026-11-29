@@ -1,6 +1,6 @@
 'use client';
 
-import { Languages, Menu, Plus, X } from 'lucide-react';
+import { Languages, Plus, X } from 'lucide-react';
 import type { NavTab } from '@/components/layout/Sidebar';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -27,14 +27,12 @@ export interface HeaderPrimaryAction {
 
 interface HeaderProps {
   activeTab: NavTab;
-  onOpenMobileMenu: () => void;
   primaryAction?: HeaderPrimaryAction;
   filterConfig?: HeaderFilterConfig;
 }
 
 export function Header({
   activeTab,
-  onOpenMobileMenu,
   primaryAction,
   filterConfig,
 }: HeaderProps) {
@@ -44,15 +42,6 @@ export function Header({
   return (
     <header className="flex flex-wrap items-center justify-between gap-3 py-1">
       <div className="flex min-w-0 items-center gap-3">
-        <button
-          type="button"
-          onClick={onOpenMobileMenu}
-          aria-label={t.nav.menuOpen}
-          className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#141518] shadow-xs transition-colors hover:bg-[#F7F8FA] sm:h-10 sm:w-10 sm:min-h-10 sm:min-w-10 lg:hidden"
-        >
-          <Menu className="h-4.5 w-4.5" aria-hidden="true" />
-        </button>
-
         <div className="min-w-0">
           <p className="masar-section-label truncate">
             {t.header.breadcrumbs[activeTab]}

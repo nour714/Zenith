@@ -411,34 +411,6 @@ export function Sidebar({
           {sidebarBody}
         </aside>
       </div>
-
-      {/* Mobile RTL/LTR-Safe Slide-Over Drawer */}
-      <div
-        aria-hidden={!isOpen}
-        className={cn(
-          'fixed inset-0 z-50 motion-safe:transition-opacity duration-200 ease-out lg:hidden',
-          isOpen
-            ? 'pointer-events-auto opacity-100'
-            : 'pointer-events-none opacity-0',
-        )}
-      >
-        <div
-          className="fixed inset-0 bg-black/20 backdrop-blur-sm"
-          onClick={onClose}
-          aria-hidden="true"
-        />
-        <aside
-          aria-label={t.nav.primaryNav}
-          className={cn(
-            'fixed inset-y-3 start-3 z-50 flex w-72 max-w-[calc(100vw-1.5rem)] flex-col justify-between rounded-2xl border border-black/[0.06] bg-white p-4 shadow-masar-modal motion-safe:transition-[transform,visibility] duration-200 ease-out',
-            isOpen
-              ? 'visible translate-x-0'
-              : 'invisible ltr:-translate-x-full rtl:translate-x-full',
-          )}
-        >
-          {sidebarBody}
-        </aside>
-      </div>
     </>
   );
 }

@@ -426,7 +426,7 @@ export function NotebookWorkspace({
                     void patchNoteInDb(activeNote.id, { title: e.target.value })
                   }
                   placeholder={t.notes.titlePlaceholder}
-                  className="w-full rounded-lg border-0 bg-transparent px-1 text-xl font-bold text-[#141518] placeholder:text-[#62666F]"
+                  className="w-full rounded-xl border border-transparent bg-transparent px-3 py-2 text-xl font-bold text-[#141518] placeholder:text-[#62666F] transition-colors hover:bg-[#F4F5F7]/60 focus:border-black/15 focus:bg-[#F4F5F7]/80"
                 />
 
                 {/* Full-width tags row */}

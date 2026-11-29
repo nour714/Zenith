@@ -5,6 +5,8 @@ import {
   formatDuration,
   parseIsoDuration,
   parsePlaylistFromInitialData,
+  parsePlaylistFromInvidious,
+  parsePlaylistFromPiped,
   parsePlaylistFromRssXml,
   parseYouTubeUrl,
 } from '@/lib/youtube';
@@ -192,6 +194,64 @@ describe('youtube helpers', () => {
       ],
     });
   });
+
+  it('parses Piped and Invidious playlist JSON payloads', () => {
+    const piped = parsePlaylistFromPiped(
+      {
+        name: 'Piped Playlist',
+        uploader: 'Piped Creator',
+        thumbnailUrl: 'https://piped.img/thumb.jpg',
+        nextpage: 'next_token_abc',
+        relatedStreams: [
+          { url: '/watch?v=pipedVid1', title: 'Piped Lesson 1', duration: 420 },
+          { url: '/watch?v=deleted1', title: 'Deleted video', duration: 0 },
+        ],
+      },
+      'PLpiped123',
+    );
+
+    expect(piped).toEqual({
+      title: 'Piped Playlist',
+      channelTitle: 'Piped Creator',
+      thumbnailUrl: 'https://piped.img/thumb.jpg',
+      continuationToken: 'next_token_abc',
+      videos: [
+        {
+          youtubeId: 'pipedVid1',
+          title: 'Piped Lesson 1',
+          position: 0,
+          durationSec: 420,
+        },
+      ],
+    });
+
+    const invidious = parsePlaylistFromInvidious(
+      {
+        title: 'Invidious Playlist',
+        author: 'Inv Creator',
+        playlistThumbnail: 'https://inv.img/thumb.jpg',
+        videos: [
+          { videoId: 'invVid001', title: 'Inv Lesson 1', lengthSeconds: 185 },
+          { videoId: 'priv001', title: '[Private video]', lengthSeconds: 0 },
+        ],
+      },
+      'PLinv123',
+    );
+
+    expect(invidious).toEqual({
+      title: 'Invidious Playlist',
+      channelTitle: 'Inv Creator',
+      thumbnailUrl: 'https://inv.img/thumb.jpg',
+      videos: [
+        {
+          youtubeId: 'invVid001',
+          title: 'Inv Lesson 1',
+          position: 0,
+          durationSec: 185,
+        },
+      ],
+    });
+  });
 });
 
 describe('POST /api/youtube/import (100% keyless)', () => {
@@ -267,7 +327,64 @@ describe('POST /api/youtube/import (100% keyless)', () => {
     expect(mixVideoData.videos).toHaveLength(1);
   });
 
-  it('imports a paginated playlist via Tier 1 Direct InnerTube browse API with VL prefix', async () => {
+  it('imports a paginated playlist via Tier 1 Piped failover when first instance returns 500', async () => {
+    const fetchMock = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url.startsWith('https://pipedapi.kavin.rocks')) {
+        return new Response('Upstream error', { status: 500 });
+      }
+      if (url === 'https://api.piped.private.coffee/playlists/PLpiped82') {
+        return Response.json({
+          name: '82-Video Course',
+          uploader: 'Masar Academy',
+          nextpage: 'page_2_cursor',
+          relatedStreams: [
+            { url: '/watch?v=pipedV1', title: 'Lesson 1', duration: 300 },
+          ],
+        });
+      }
+      if (
+        url ===
+        'https://api.piped.private.coffee/nextpage/playlists/PLpiped82?nextpage=page_2_cursor'
+      ) {
+        return Response.json({
+          nextpage: null,
+          relatedStreams: [
+            { url: '/watch?v=pipedV2', title: 'Lesson 2', duration: 600 },
+          ],
+        });
+      }
+      return new Response('Not found', { status: 404 });
+    });
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    const request = new Request('http://localhost/api/youtube/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        url: 'https://www.youtube.com/playlist?list=PLpiped82',
+      }),
+    });
+
+    const response = await POST(request);
+    expect(response.status).toBe(200);
+    const data = (await response.json()) as {
+      playlist: { id: string; title: string; channelTitle?: string };
+      videos: Array<{ youtubeId: string; title: string; position: number; durationSec?: number }>;
+      partial?: boolean;
+    };
+
+    expect(data.partial).toBeUndefined();
+    expect(data.playlist.id).toBe('PLpiped82');
+    expect(data.playlist.title).toBe('82-Video Course');
+    expect(data.videos).toEqual([
+      { youtubeId: 'pipedV1', title: 'Lesson 1', position: 0, durationSec: 300 },
+      { youtubeId: 'pipedV2', title: 'Lesson 2', position: 1, durationSec: 600 },
+    ]);
+  });
+
+  it('falls back to Tier 2 Direct InnerTube browse API with VL prefix when public instances fail', async () => {
     const browseFirstPage = {
       sidebar: {
         playlistSidebarRenderer: {
@@ -464,17 +581,9 @@ describe('POST /api/youtube/import (100% keyless)', () => {
     ]);
   });
 
-  it('falls back to Tier 3 public RSS feed when both Tier 1 and Tier 2 fail', async () => {
+  it('falls back to Tier 4 public RSS feed with partial: true when Tiers 1-3 fail', async () => {
     const fetchMock = vi.fn(async (input: string | URL | Request) => {
       const url = String(input);
-      if (url.startsWith('https://www.youtube.com/youtubei/v1/browse')) {
-        return new Response('Error', { status: 500 });
-      }
-      if (url.startsWith('https://www.youtube.com/playlist?')) {
-        return new Response('<html><body>Consent blocked</body></html>', {
-          status: 200,
-        });
-      }
       if (url.startsWith('https://www.youtube.com/feeds/videos.xml')) {
         return new Response(
           `<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015">
@@ -488,7 +597,12 @@ describe('POST /api/youtube/import (100% keyless)', () => {
           { status: 200 },
         );
       }
-      return new Response('Not found', { status: 404 });
+      if (url.startsWith('https://www.youtube.com/playlist?')) {
+        return new Response('<html><body>Consent blocked</body></html>', {
+          status: 200,
+        });
+      }
+      return new Response('Error', { status: 500 });
     });
 
     vi.stubGlobal('fetch', fetchMock);
@@ -506,8 +620,10 @@ describe('POST /api/youtube/import (100% keyless)', () => {
     const data = (await response.json()) as {
       playlist: { id: string; title: string; channelTitle?: string };
       videos: Array<{ youtubeId: string; title: string }>;
+      partial?: boolean;
     };
 
+    expect(data.partial).toBe(true);
     expect(data.playlist.id).toBe('PLfallback123');
     expect(data.playlist.title).toBe('RSS Fallback Playlist');
     expect(data.playlist.channelTitle).toBe('RSS Channel');

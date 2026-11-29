@@ -4,6 +4,8 @@ import {
   extractYtInitialData,
   parsePlaylistContinuation,
   parsePlaylistFromInitialData,
+  parsePlaylistFromInvidious,
+  parsePlaylistFromPiped,
   parsePlaylistFromRssXml,
   parseYouTubeUrl,
   type ParsedPlaylistData,
@@ -11,11 +13,23 @@ import {
 
 const MAX_PLAYLIST_ITEMS = 250;
 const MAX_CONTINUATION_PAGES = 4;
+const PUBLIC_INSTANCE_TIMEOUT_MS = 4_500;
 const REQUEST_TIMEOUT_MS = 10_000;
 const YOUTUBE_OEMBED_URL = 'https://www.youtube.com/oembed';
 const YOUTUBE_BROWSE_URL =
   'https://www.youtube.com/youtubei/v1/browse?prettyPrint=false';
 const INNERTUBE_CLIENT_VERSION = '2.20250101.00.00';
+
+const PIPED_INSTANCES = [
+  'https://pipedapi.kavin.rocks',
+  'https://api.piped.private.coffee',
+  'https://pipedapi.adminforge.de',
+] as const;
+
+const INVIDIOUS_INSTANCES = [
+  'https://inv.nadeko.net',
+  'https://yewtu.be',
+] as const;
 
 const BROWSER_USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
@@ -64,6 +78,7 @@ export interface ImportYouTubeResponse {
     sourceUrl: string;
   };
   videos: ImportedVideoDTO[];
+  partial?: boolean;
 }
 
 interface YouTubeOEmbedResponse {
@@ -89,12 +104,16 @@ function errorResponse(
   return NextResponse.json({ code, error }, { status });
 }
 
-async function fetchText(url: string, headers: Record<string, string>) {
+async function fetchText(
+  url: string,
+  headers: Record<string, string>,
+  timeoutMs = REQUEST_TIMEOUT_MS,
+) {
   const response = await fetch(url, {
     method: 'GET',
     headers,
     cache: 'no-store',
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   });
 
   if (!response.ok) {
@@ -104,12 +123,15 @@ async function fetchText(url: string, headers: Record<string, string>) {
   return await response.text();
 }
 
-async function fetchJson<T>(url: string): Promise<T> {
+async function fetchJson<T>(
+  url: string,
+  timeoutMs = REQUEST_TIMEOUT_MS,
+): Promise<T> {
   const response = await fetch(url, {
     method: 'GET',
     headers: { Accept: 'application/json' },
     cache: 'no-store',
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   });
 
   if (!response.ok) {
@@ -156,6 +178,175 @@ async function importSingleVideoWithOEmbed(
       },
     ],
   };
+}
+
+async function importFromPipedInstance(
+  baseUrl: string,
+  playlistId: string,
+  sourceUrl: string,
+): Promise<ImportYouTubeResponse | null> {
+  const firstJson = await fetchJson<unknown>(
+    `${baseUrl}/playlists/${encodeURIComponent(playlistId)}`,
+    PUBLIC_INSTANCE_TIMEOUT_MS,
+  );
+  const parsed = parsePlaylistFromPiped(
+    firstJson,
+    playlistId,
+    MAX_PLAYLIST_ITEMS,
+  );
+  if (!parsed || parsed.videos.length === 0) return null;
+
+  const videos: ImportedVideoDTO[] = [...parsed.videos];
+  const seenIds = new Set(videos.map((v) => v.youtubeId));
+  let nextpage = parsed.continuationToken;
+  let pagesFetched = 0;
+
+  while (
+    nextpage &&
+    videos.length < MAX_PLAYLIST_ITEMS &&
+    pagesFetched < MAX_CONTINUATION_PAGES
+  ) {
+    pagesFetched += 1;
+    try {
+      const nextJson = await fetchJson<unknown>(
+        `${baseUrl}/nextpage/playlists/${encodeURIComponent(playlistId)}?nextpage=${encodeURIComponent(nextpage)}`,
+        PUBLIC_INSTANCE_TIMEOUT_MS,
+      );
+      const nextParsed = parsePlaylistFromPiped(
+        nextJson,
+        playlistId,
+        MAX_PLAYLIST_ITEMS - videos.length,
+      );
+      if (!nextParsed || nextParsed.videos.length === 0) break;
+
+      for (const item of nextParsed.videos) {
+        if (seenIds.has(item.youtubeId)) continue;
+        seenIds.add(item.youtubeId);
+        videos.push({
+          ...item,
+          position: videos.length,
+        });
+        if (videos.length >= MAX_PLAYLIST_ITEMS) break;
+      }
+
+      nextpage = nextParsed.continuationToken;
+    } catch {
+      break;
+    }
+  }
+
+  return {
+    playlist: {
+      id: playlistId,
+      title: parsed.title,
+      ...(parsed.channelTitle ? { channelTitle: parsed.channelTitle } : {}),
+      ...(parsed.thumbnailUrl ? { thumbnailUrl: parsed.thumbnailUrl } : {}),
+      sourceUrl,
+    },
+    videos,
+  };
+}
+
+async function importFromInvidiousInstance(
+  baseUrl: string,
+  playlistId: string,
+  sourceUrl: string,
+): Promise<ImportYouTubeResponse | null> {
+  const firstJson = await fetchJson<unknown>(
+    `${baseUrl}/api/v1/playlists/${encodeURIComponent(playlistId)}?page=1`,
+    PUBLIC_INSTANCE_TIMEOUT_MS,
+  );
+  const parsed = parsePlaylistFromInvidious(
+    firstJson,
+    playlistId,
+    MAX_PLAYLIST_ITEMS,
+  );
+  if (!parsed || parsed.videos.length === 0) return null;
+
+  const videos: ImportedVideoDTO[] = [...parsed.videos];
+  const seenIds = new Set(videos.map((v) => v.youtubeId));
+  let lastPageCount = parsed.videos.length;
+  let page = 2;
+
+  while (
+    lastPageCount === 100 &&
+    videos.length < MAX_PLAYLIST_ITEMS &&
+    page <= 3
+  ) {
+    try {
+      const nextJson = await fetchJson<unknown>(
+        `${baseUrl}/api/v1/playlists/${encodeURIComponent(playlistId)}?page=${page}`,
+        PUBLIC_INSTANCE_TIMEOUT_MS,
+      );
+      const nextParsed = parsePlaylistFromInvidious(
+        nextJson,
+        playlistId,
+        MAX_PLAYLIST_ITEMS - videos.length,
+      );
+      if (!nextParsed || nextParsed.videos.length === 0) break;
+
+      lastPageCount = nextParsed.videos.length;
+      for (const item of nextParsed.videos) {
+        if (seenIds.has(item.youtubeId)) continue;
+        seenIds.add(item.youtubeId);
+        videos.push({
+          ...item,
+          position: videos.length,
+        });
+        if (videos.length >= MAX_PLAYLIST_ITEMS) break;
+      }
+      page += 1;
+    } catch {
+      break;
+    }
+  }
+
+  return {
+    playlist: {
+      id: playlistId,
+      title: parsed.title,
+      ...(parsed.channelTitle ? { channelTitle: parsed.channelTitle } : {}),
+      ...(parsed.thumbnailUrl ? { thumbnailUrl: parsed.thumbnailUrl } : {}),
+      sourceUrl,
+    },
+    videos,
+  };
+}
+
+/**
+ * Tier 1: Keyless public Piped & Invidious JSON APIs with instance failover.
+ */
+async function importPlaylistTier1PublicInstances(
+  playlistId: string,
+  sourceUrl: string,
+): Promise<ImportYouTubeResponse | null> {
+  for (const baseUrl of PIPED_INSTANCES) {
+    try {
+      const result = await importFromPipedInstance(
+        baseUrl,
+        playlistId,
+        sourceUrl,
+      );
+      if (result) return result;
+    } catch {
+      // Try next public instance
+    }
+  }
+
+  for (const baseUrl of INVIDIOUS_INSTANCES) {
+    try {
+      const result = await importFromInvidiousInstance(
+        baseUrl,
+        playlistId,
+        sourceUrl,
+      );
+      if (result) return result;
+    } catch {
+      // Try next public instance
+    }
+  }
+
+  return null;
 }
 
 async function fetchBrowsePayload(body: Record<string, unknown>): Promise<unknown> {
@@ -233,10 +424,9 @@ async function paginatePlaylistWithContinuation(
 }
 
 /**
- * Tier 1: Direct InnerTube JSON API (`POST /youtubei/v1/browse?prettyPrint=false`)
- * using `browseId: "VL<playlistId>"` to bypass HTML consent gates on cloud IPs.
+ * Tier 2: Direct InnerTube JSON API (`POST /youtubei/v1/browse?prettyPrint=false`).
  */
-async function importPlaylistTier1InnerTube(
+async function importPlaylistTier2InnerTube(
   playlistId: string,
   sourceUrl: string,
 ): Promise<ImportYouTubeResponse | null> {
@@ -254,9 +444,9 @@ async function importPlaylistTier1InnerTube(
 }
 
 /**
- * Tier 2: HTML `ytInitialData` fallback with consent bypass cookie.
+ * Tier 3: HTML `ytInitialData` fallback with consent bypass cookie.
  */
-async function importPlaylistTier2Html(
+async function importPlaylistTier3Html(
   playlistId: string,
   sourceUrl: string,
 ): Promise<ImportYouTubeResponse | null> {
@@ -282,9 +472,9 @@ async function importPlaylistTier2Html(
 }
 
 /**
- * Tier 3: Last-resort public RSS feed (`feeds/videos.xml`, limited to 15 items).
+ * Tier 4: Last-resort public RSS feed (`feeds/videos.xml`, limited to 15 items).
  */
-async function importPlaylistTier3Rss(
+async function importPlaylistTier4Rss(
   playlistId: string,
   sourceUrl: string,
 ): Promise<ImportYouTubeResponse | null> {
@@ -307,6 +497,7 @@ async function importPlaylistTier3Rss(
       sourceUrl,
     },
     videos: parsed.videos,
+    partial: true,
   };
 }
 
@@ -364,15 +555,16 @@ export async function POST(request: Request) {
     );
   }
 
-  // Public Playlist: Tier 1 (Direct InnerTube) -> Tier 2 (HTML + consent cookie) -> Tier 3 (RSS)
+  // Public Playlist: Tier 1 (Piped/Invidious) -> Tier 2 (InnerTube) -> Tier 3 (HTML) -> Tier 4 (RSS)
   if (parsed.playlistId) {
     let sawUpstreamFailure = false;
     let sawNotFound = false;
 
     const tiers = [
-      importPlaylistTier1InnerTube,
-      importPlaylistTier2Html,
-      importPlaylistTier3Rss,
+      importPlaylistTier1PublicInstances,
+      importPlaylistTier2InnerTube,
+      importPlaylistTier3Html,
+      importPlaylistTier4Rss,
     ];
 
     for (const runTier of tiers) {

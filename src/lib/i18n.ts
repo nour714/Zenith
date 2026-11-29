@@ -98,6 +98,8 @@ export const dictionaries = {
       emptyCompletedFilter: 'لا توجد قوائم مكتملة بعد',
       showAllFilter: 'عرض الكل',
       alreadyImported: 'هذه القائمة أو الفيديو مضاف بالفعل إلى مسار.',
+      partialNotice:
+        'تم استيراد أول 15 فيديو فقط حالياً بسبب قيود المصدر. يمكنك المحاولة لاحقاً لتحميل القائمة كاملة.',
       mixNotSupported: 'قوائم Mix التلقائية من يوتيوب (RD...) غير ثابتة ولا يمكن استيرادها. جرّب رابط قائمة تشغيل عادية (PL...) أو رابط فيديو واحد.',
       filterAll: 'الكل',
       filterActive: 'قيد التعلّم',
@@ -333,6 +335,8 @@ export const dictionaries = {
       emptyCompletedFilter: 'No completed playlists yet',
       showAllFilter: 'Show all',
       alreadyImported: 'This playlist or video is already in your Masar workspace.',
+      partialNotice:
+        'Only the first 15 videos could be loaded right now. You can re-import later to fetch the rest.',
       mixNotSupported: 'YouTube auto-generated Mixes (RD...) are not fixed playlists. Please paste a regular playlist link (PL...) or a single video URL.',
       filterAll: 'All',
       filterActive: 'In Progress',

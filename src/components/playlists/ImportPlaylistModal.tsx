@@ -147,7 +147,11 @@ export function ImportPlaylistModal({
 
       setUrl('');
       onImported?.(playlistId);
-      onClose();
+      if (payload.partial) {
+        setNotice(t.playlists.partialNotice);
+      } else {
+        onClose();
+      }
     } catch {
       setError(t.playlists.importErrorFallback);
     } finally {

@@ -483,3 +483,174 @@ export function parsePlaylistFromRssXml(
     videos,
   };
 }
+
+function extractVideoIdFromPipedUrl(rawUrl?: string): string | undefined {
+  if (!rawUrl) return undefined;
+  const match = rawUrl.match(/[?&]v=([a-zA-Z0-9_-]{6,128})/);
+  if (match?.[1] && isValidId(match[1])) {
+    return match[1];
+  }
+  const shortMatch = rawUrl.match(/youtu\.be\/([a-zA-Z0-9_-]{6,128})/);
+  if (shortMatch?.[1] && isValidId(shortMatch[1])) {
+    return shortMatch[1];
+  }
+  return undefined;
+}
+
+/**
+ * Parses a Piped playlist or nextpage JSON response (`relatedStreams`, `nextpage`).
+ */
+export function parsePlaylistFromPiped(
+  data: unknown,
+  playlistId: string,
+  maxItems = 250,
+): ParsedPlaylistData | null {
+  if (!data || typeof data !== 'object') return null;
+  const record = data as Record<string, unknown>;
+
+  const streams = Array.isArray(record.relatedStreams)
+    ? record.relatedStreams
+    : [];
+
+  const videos: ParsedPlaylistVideo[] = [];
+  const seenIds = new Set<string>();
+
+  for (const item of streams) {
+    if (!item || typeof item !== 'object') continue;
+    const stream = item as Record<string, unknown>;
+    const videoId = extractVideoIdFromPipedUrl(
+      typeof stream.url === 'string' ? stream.url : undefined,
+    );
+    const title =
+      typeof stream.title === 'string' ? stream.title.trim() : undefined;
+
+    if (
+      !videoId ||
+      !title ||
+      title === 'Deleted video' ||
+      title === 'Private video' ||
+      seenIds.has(videoId)
+    ) {
+      continue;
+    }
+
+    seenIds.add(videoId);
+    let durationSec: number | undefined;
+    if (typeof stream.duration === 'number' && Number.isFinite(stream.duration) && stream.duration >= 0) {
+      durationSec = Math.floor(stream.duration);
+    }
+
+    if (videos.length < maxItems) {
+      videos.push({
+        youtubeId: videoId,
+        title,
+        position: videos.length,
+        ...(durationSec !== undefined ? { durationSec } : {}),
+      });
+    }
+  }
+
+  if (videos.length === 0) return null;
+
+  const title =
+    (typeof record.name === 'string' && record.name.trim()) ||
+    `Playlist ${playlistId}`;
+  const channelTitle =
+    typeof record.uploader === 'string' && record.uploader.trim()
+      ? record.uploader.trim()
+      : undefined;
+  const thumbnailUrl =
+    (typeof record.thumbnailUrl === 'string' && record.thumbnailUrl.trim()) ||
+    `https://i.ytimg.com/vi/${encodeURIComponent(videos[0].youtubeId)}/hqdefault.jpg`;
+  const continuationToken =
+    typeof record.nextpage === 'string' && record.nextpage.trim()
+      ? record.nextpage.trim()
+      : undefined;
+
+  return {
+    title,
+    ...(channelTitle ? { channelTitle } : {}),
+    thumbnailUrl,
+    videos,
+    ...(continuationToken ? { continuationToken } : {}),
+  };
+}
+
+/**
+ * Parses an Invidious `/api/v1/playlists/:id` JSON response.
+ */
+export function parsePlaylistFromInvidious(
+  data: unknown,
+  playlistId: string,
+  maxItems = 250,
+): ParsedPlaylistData | null {
+  if (!data || typeof data !== 'object') return null;
+  const record = data as Record<string, unknown>;
+
+  const rawVideos = Array.isArray(record.videos) ? record.videos : [];
+  const videos: ParsedPlaylistVideo[] = [];
+  const seenIds = new Set<string>();
+
+  for (const item of rawVideos) {
+    if (!item || typeof item !== 'object') continue;
+    const video = item as Record<string, unknown>;
+    const videoId =
+      typeof video.videoId === 'string' && isValidId(video.videoId)
+        ? video.videoId
+        : undefined;
+    const title =
+      typeof video.title === 'string' ? video.title.trim() : undefined;
+
+    if (
+      !videoId ||
+      !title ||
+      title === '[Deleted video]' ||
+      title === '[Private video]' ||
+      title === 'Deleted video' ||
+      title === 'Private video' ||
+      seenIds.has(videoId)
+    ) {
+      continue;
+    }
+
+    seenIds.add(videoId);
+    let durationSec: number | undefined;
+    if (
+      typeof video.lengthSeconds === 'number' &&
+      Number.isFinite(video.lengthSeconds) &&
+      video.lengthSeconds >= 0
+    ) {
+      durationSec = Math.floor(video.lengthSeconds);
+    }
+
+    if (videos.length < maxItems) {
+      videos.push({
+        youtubeId: videoId,
+        title,
+        position: videos.length,
+        ...(durationSec !== undefined ? { durationSec } : {}),
+      });
+    }
+  }
+
+  if (videos.length === 0) return null;
+
+  const title =
+    (typeof record.title === 'string' && record.title.trim()) ||
+    `Playlist ${playlistId}`;
+  const channelTitle =
+    typeof record.author === 'string' && record.author.trim()
+      ? record.author.trim()
+      : undefined;
+  const thumbnailUrl =
+    (typeof record.playlistThumbnail === 'string' &&
+      record.playlistThumbnail.trim()) ||
+    `https://i.ytimg.com/vi/${encodeURIComponent(videos[0].youtubeId)}/hqdefault.jpg`;
+
+  return {
+    title,
+    ...(channelTitle ? { channelTitle } : {}),
+    thumbnailUrl,
+    videos,
+  };
+}

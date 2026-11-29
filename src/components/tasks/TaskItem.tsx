@@ -128,7 +128,7 @@ export function TaskItem({ task, playlists }: TaskItemProps) {
             aria-label={t.tasks.dueDateLabel}
             value={dueDate}
             onChange={(e) => setDueDate(e.target.value)}
-            className="rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-2.5 py-1.5 text-base tabular-nums text-[#141518] sm:text-sm"
+            className="min-h-[44px] w-full rounded-xl border border-black/[0.08] bg-[#F4F5F7] px-2.5 py-1.5 text-start text-base tabular-nums text-[#141518] sm:min-h-0 sm:text-sm"
           />
 
           <MasarSelect

@@ -186,7 +186,7 @@ export function TaskBoard({
           </div>
 
           <form onSubmit={handleAddTask} className="mt-3.5 space-y-3">
-            <div className="grid gap-2.5 md:grid-cols-12">
+            <div className="grid gap-2.5 md:grid-cols-12 md:items-end">
               <input
                 type="text"
                 required
@@ -194,7 +194,7 @@ export function TaskBoard({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder={t.tasks.titlePlaceholder}
-                className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-base text-[#141518] placeholder:text-[#62666F] focus:border-black/15 focus:bg-white sm:text-sm md:col-span-5"
+                className="w-full rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-base text-[#141518] placeholder:text-[#62666F] focus:border-black/15 focus:bg-white sm:text-sm md:col-span-5"
               />
 
               <MasarSelect
@@ -210,13 +210,21 @@ export function TaskBoard({
                 triggerClassName="font-medium"
               />
 
-              <input
-                type="date"
-                aria-label={t.tasks.dueDateLabel}
-                value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
-                className="min-h-[42px] rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-start text-base tabular-nums text-[#141518] focus:border-black/15 focus:bg-white sm:text-sm md:col-span-2"
-              />
+              <div className="flex flex-col gap-1 md:col-span-2">
+                <label
+                  htmlFor="new-task-due-date"
+                  className="px-1 text-xs font-medium text-[#666A73] md:sr-only"
+                >
+                  {t.tasks.dueDateLabel}
+                </label>
+                <input
+                  id="new-task-due-date"
+                  type="date"
+                  value={dueDate}
+                  onChange={(e) => setDueDate(e.target.value)}
+                  className="min-h-[44px] w-full rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-start text-base tabular-nums text-[#141518] focus:border-black/15 focus:bg-white sm:min-h-[42px] sm:text-sm"
+                />
+              </div>
 
               <MasarSelect
                 ariaLabel={t.tasks.linkedPlaylist}
@@ -236,7 +244,7 @@ export function TaskBoard({
               />
             </div>
 
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end">
               <input
                 type="text"
                 value={description}
@@ -245,14 +253,22 @@ export function TaskBoard({
                 className="min-w-0 flex-1 rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-base text-[#141518] placeholder:text-[#62666F] focus:border-black/15 focus:bg-white sm:text-sm"
               />
 
-              <input
-                type="datetime-local"
-                aria-label={t.tasks.reminderLabel}
-                title={t.tasks.reminderLabel}
-                value={reminderAt}
-                onChange={(e) => setReminderAt(e.target.value)}
-                className="min-h-[42px] rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-start text-base tabular-nums text-[#141518] focus:border-black/15 focus:bg-white sm:text-xs"
-              />
+              <div className="flex flex-col gap-1 sm:w-52">
+                <label
+                  htmlFor="new-task-reminder"
+                  className="px-1 text-xs font-medium text-[#666A73] md:sr-only"
+                >
+                  {t.tasks.reminderLabel}
+                </label>
+                <input
+                  id="new-task-reminder"
+                  type="datetime-local"
+                  title={t.tasks.reminderLabel}
+                  value={reminderAt}
+                  onChange={(e) => setReminderAt(e.target.value)}
+                  className="min-h-[44px] w-full rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-start text-base tabular-nums text-[#141518] focus:border-black/15 focus:bg-white sm:min-h-[42px] sm:text-xs"
+                />
+              </div>
 
               <button
                 type="submit"

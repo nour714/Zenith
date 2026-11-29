@@ -73,10 +73,71 @@ export async function sendMasarNotification({
 }
 
 let isCheckingReminders = false;
+let nextReminderTimerId: number | null = null;
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+function getLocalDateKey(ms: number): string {
+  const d = new Date(ms);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function clearScheduledTaskReminder(): void {
+  if (typeof window !== 'undefined' && nextReminderTimerId !== null) {
+    window.clearTimeout(nextReminderTimerId);
+    nextReminderTimerId = null;
+  }
+}
+
+export async function scheduleNextTaskReminder(): Promise<void> {
+  if (typeof window === 'undefined') return;
+  clearScheduledTaskReminder();
+
+  if (!isNotificationSupported() || Notification.permission !== 'granted') {
+    return;
+  }
+  if (!useSettingsStore.getState().notificationsEnabled) {
+    return;
+  }
+
+  try {
+    const now = Date.now();
+    const pendingTasks = await db.tasks
+      .where('status')
+      .notEqual('done')
+      .toArray();
+
+    let nearestDelayMs: number | null = null;
+    for (const task of pendingTasks) {
+      if (!task.reminderAt || task.notifiedAt) continue;
+      const reminderMs = new Date(task.reminderAt).getTime();
+      if (Number.isNaN(reminderMs) || reminderMs <= now) continue;
+
+      const delayMs = reminderMs - now;
+      if (delayMs <= ONE_DAY_MS) {
+        if (nearestDelayMs === null || delayMs < nearestDelayMs) {
+          nearestDelayMs = delayMs;
+        }
+      }
+    }
+
+    if (nearestDelayMs !== null) {
+      nextReminderTimerId = window.setTimeout(() => {
+        nextReminderTimerId = null;
+        void checkAndFireTaskReminders();
+      }, nearestDelayMs + 50);
+    }
+  } catch {
+    // Ignore IndexedDB errors during teardown
+  }
+}
 
 export async function checkAndFireTaskReminders(): Promise<void> {
   if (isCheckingReminders) return;
   if (!isNotificationSupported() || Notification.permission !== 'granted') {
+    clearScheduledTaskReminder();
     return;
   }
 
@@ -87,12 +148,15 @@ export async function checkAndFireTaskReminders(): Promise<void> {
     setLastDailySummaryDate,
   } = useSettingsStore.getState();
 
-  if (!notificationsEnabled) return;
+  if (!notificationsEnabled) {
+    clearScheduledTaskReminder();
+    return;
+  }
 
   isCheckingReminders = true;
   try {
     const now = Date.now();
-    const todayIso = new Date(now).toISOString().slice(0, 10);
+    const todayKey = getLocalDateKey(now);
     const pendingTasks = await db.tasks
       .where('status')
       .notEqual('done')
@@ -100,11 +164,14 @@ export async function checkAndFireTaskReminders(): Promise<void> {
 
     for (const task of pendingTasks) {
       if (!task.reminderAt || task.notifiedAt) continue;
-      const targetMs = Date.parse(task.reminderAt);
-      if (Number.isNaN(targetMs) || targetMs > now) continue;
+      const reminderMs = new Date(task.reminderAt).getTime();
+      if (Number.isNaN(reminderMs) || reminderMs > now) continue;
 
       const sent = await sendMasarNotification({
-        title: lang === 'ar' ? `تذكير مهمة: ${task.title}` : `Task Reminder: ${task.title}`,
+        title:
+          lang === 'ar'
+            ? `تذكير مهمة: ${task.title}`
+            : `Task Reminder: ${task.title}`,
         body:
           task.description?.trim() ||
           (lang === 'ar'
@@ -121,9 +188,9 @@ export async function checkAndFireTaskReminders(): Promise<void> {
       }
     }
 
-    if (lastDailySummaryDate !== todayIso) {
+    if (lastDailySummaryDate !== todayKey) {
       const dueOrOverdueCount = pendingTasks.filter(
-        (task) => Boolean(task.dueDate) && (task.dueDate as string) <= todayIso,
+        (task) => Boolean(task.dueDate) && (task.dueDate as string) <= todayKey,
       ).length;
 
       if (dueOrOverdueCount > 0) {
@@ -139,17 +206,18 @@ export async function checkAndFireTaskReminders(): Promise<void> {
         const sent = await sendMasarNotification({
           title,
           body,
-          tag: `masar-daily-${todayIso}`,
+          tag: `masar-daily-${todayKey}`,
           url: '/#tasks',
         });
 
         if (sent) {
-          setLastDailySummaryDate(todayIso);
+          setLastDailySummaryDate(todayKey);
         }
       }
     }
   } finally {
     isCheckingReminders = false;
+    void scheduleNextTaskReminder();
   }
 }
 

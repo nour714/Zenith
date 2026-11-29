@@ -12,6 +12,7 @@ import {
   type TaskStatus,
 } from '@/lib/db';
 import { useTranslation } from '@/lib/i18n';
+import { scheduleNextTaskReminder } from '@/lib/notifications';
 import { cn } from '@/lib/utils';
 
 type SortOption = 'recent' | 'priority' | 'dueDate';
@@ -156,6 +157,7 @@ export function TaskBoard({
       reminderAt: reminderAt ? new Date(reminderAt).toISOString() : undefined,
       playlistId: playlistId || undefined,
     });
+    void scheduleNextTaskReminder();
 
     setTitle('');
     setDescription('');

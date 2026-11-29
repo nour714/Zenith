@@ -61,7 +61,7 @@ async function deleteTaskInDb(id: string) {
 }
 
 export function TaskItem({ task, playlists }: TaskItemProps) {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [title, setTitle] = useState(task.title);
@@ -237,10 +237,13 @@ export function TaskItem({ task, playlists }: TaskItemProps) {
             {task.reminderAt ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-[#DDF867]/60 px-2.5 py-0.5 text-xs font-medium tabular-nums text-[#141518]">
                 <Bell className="h-3 w-3" aria-hidden="true" />
-                {new Date(task.reminderAt).toLocaleTimeString([], {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}
+                {new Date(task.reminderAt).toLocaleTimeString(
+                  lang === 'ar' ? 'ar-EG' : 'en-US',
+                  {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  },
+                )}
               </span>
             ) : null}
 

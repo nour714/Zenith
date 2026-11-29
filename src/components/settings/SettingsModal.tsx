@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  Bell,
   CheckCircle2,
   Download,
   Eye,
@@ -21,6 +22,11 @@ import {
   serializeBackup,
 } from '@/lib/backup';
 import { useTranslation } from '@/lib/i18n';
+import {
+  isNotificationSupported,
+  requestNotificationPermission,
+  sendMasarNotification,
+} from '@/lib/notifications';
 import { useDialogFocus } from '@/lib/useDialogFocus';
 import { cn } from '@/lib/utils';
 import {
@@ -37,6 +43,7 @@ interface SettingsModalProps {
 
 type SettingsNoticeKey =
   | 'savedNotice'
+  | 'notificationsTestSent'
   | 'exportSuccess'
   | 'importSuccess'
   | 'importError'
@@ -61,12 +68,21 @@ export function SettingsModal({
   const lang = useSettingsStore((s) => s.lang);
   const geminiApiKey = useSettingsStore((s) => s.geminiApiKey);
   const geminiModel = useSettingsStore((s) => s.geminiModel);
+  const notificationsEnabled = useSettingsStore((s) => s.notificationsEnabled);
 
   const setLang = useSettingsStore((s) => s.setLang);
   const setGeminiApiKey = useSettingsStore((s) => s.setGeminiApiKey);
   const setGeminiModel = useSettingsStore((s) => s.setGeminiModel);
+  const setNotificationsEnabled = useSettingsStore(
+    (s) => s.setNotificationsEnabled,
+  );
 
   const [showKey, setShowKey] = useState(false);
+  const [permissionState, setPermissionState] = useState<
+    NotificationPermission | 'unsupported'
+  >(() =>
+    isNotificationSupported() ? Notification.permission : 'unsupported',
+  );
   const [importMode, setImportMode] = useState<BackupImportMode>('merge');
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [notice, setNotice] = useState<{
@@ -132,6 +148,41 @@ export function SettingsModal({
     await clearAllLocalData();
     setConfirmClearOpen(false);
     setNotice({ type: 'success', key: 'clearSuccess' });
+  };
+
+  const handleToggleNotifications = async () => {
+    setNotice(null);
+    if (notificationsEnabled) {
+      setNotificationsEnabled(false);
+      setNotice({ type: 'success', key: 'savedNotice' });
+      return;
+    }
+
+    const perm = await requestNotificationPermission();
+    setPermissionState(perm);
+    if (perm === 'granted') {
+      setNotificationsEnabled(true);
+      setNotice({ type: 'success', key: 'savedNotice' });
+    } else {
+      setNotificationsEnabled(false);
+    }
+  };
+
+  const handleSendTestNotification = async () => {
+    setNotice(null);
+    const perm = await requestNotificationPermission();
+    setPermissionState(perm);
+    if (perm !== 'granted') return;
+
+    const sent = await sendMasarNotification({
+      title: t.settings.notificationsTestTitle,
+      body: t.settings.notificationsTestBody,
+      tag: 'masar-test-notification',
+      url: '/#tasks',
+    });
+    if (sent) {
+      setNotice({ type: 'success', key: 'notificationsTestSent' });
+    }
   };
 
   const cards = (
@@ -224,7 +275,88 @@ export function SettingsModal({
         </div>
       </section>
 
-      {/* Card 2: Masar Assistant */}
+      {/* Card 2: Notifications & Reminders */}
+      <section className="masar-card space-y-4 p-5 sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F7] text-[#141518]">
+              <Bell className="h-4.5 w-4.5" aria-hidden="true" />
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-[#141518]">
+                {t.settings.notificationsSection}
+              </h3>
+              <p className="mt-0.5 text-xs leading-relaxed text-[#666A73]">
+                {t.settings.notificationsDesc}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={
+                hydrated &&
+                notificationsEnabled &&
+                permissionState === 'granted'
+              }
+              aria-label={t.settings.notificationsEnable}
+              disabled={permissionState === 'unsupported'}
+              onClick={() => void handleToggleNotifications()}
+              className={cn(
+                'inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+                hydrated &&
+                  notificationsEnabled &&
+                  permissionState === 'granted'
+                  ? 'bg-[#DDF867] text-[#141518]'
+                  : 'border border-black/[0.08] bg-[#F4F5F7] text-[#666A73] hover:text-[#141518]',
+              )}
+            >
+              <span
+                className={cn(
+                  'h-2 w-2 rounded-full',
+                  hydrated &&
+                    notificationsEnabled &&
+                    permissionState === 'granted'
+                    ? 'bg-[#141518]'
+                    : 'bg-[#62666F]',
+                )}
+                aria-hidden="true"
+              />
+              <span>
+                {hydrated &&
+                notificationsEnabled &&
+                permissionState === 'granted'
+                  ? t.settings.notificationsEnabled
+                  : t.settings.notificationsDisabled}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              disabled={permissionState === 'unsupported'}
+              onClick={() => void handleSendTestNotification()}
+              className="masar-btn-secondary min-h-10 px-4 py-2"
+            >
+              <Bell className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t.settings.notificationsTest}</span>
+            </button>
+          </div>
+        </div>
+
+        {permissionState === 'denied' ? (
+          <p className="rounded-xl border border-[#EF5A5A]/25 bg-[#EF5A5A]/10 px-3.5 py-2.5 text-xs font-medium text-[#B91C1C]">
+            {t.settings.notificationsBlocked}
+          </p>
+        ) : permissionState === 'unsupported' ? (
+          <p className="rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-xs font-medium text-[#666A73]">
+            {t.settings.notificationsUnsupported}
+          </p>
+        ) : null}
+      </section>
+
+      {/* Card 3: Masar Assistant */}
       <section className="masar-card space-y-4 p-5 sm:p-6">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#141518] text-white">

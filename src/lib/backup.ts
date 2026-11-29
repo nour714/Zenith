@@ -49,6 +49,8 @@ const TaskItemSchema = z.object({
   priority: z.enum(['low', 'medium', 'high']),
   playlistId: z.string().optional(),
   dueDate: z.string().optional(),
+  reminderAt: z.string().optional(),
+  notifiedAt: z.number().finite().optional(),
   createdAt: z.number().finite(),
   updatedAt: z.number().finite(),
 });

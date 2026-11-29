@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { SplashScreen } from '@/components/layout/SplashScreen';
 import { getDirection } from '@/lib/i18n';
+import { checkAndFireTaskReminders } from '@/lib/notifications';
 import { useSettingsStore } from '@/store/settings';
 
 /**
@@ -34,6 +35,26 @@ export function MasarProvider({ children }: { children: React.ReactNode }) {
         return () => window.removeEventListener('load', register);
       }
     }
+  }, []);
+
+  useEffect(() => {
+    void checkAndFireTaskReminders();
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        void checkAndFireTaskReminders();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    const intervalId = window.setInterval(() => {
+      void checkAndFireTaskReminders();
+    }, 60_000);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.clearInterval(intervalId);
+    };
   }, []);
 
   return (

@@ -43,6 +43,8 @@ export interface TaskItem {
   priority: TaskPriority;
   playlistId?: string;
   dueDate?: string;
+  reminderAt?: string;
+  notifiedAt?: number;
   createdAt: number;
   updatedAt: number;
 }
@@ -63,6 +65,12 @@ export class MasarDB extends Dexie {
       videos: 'id, playlistId, [playlistId+position], completed',
       notes: 'id, playlistId, videoId, updatedAt, *tags',
       tasks: 'id, status, priority, playlistId, updatedAt',
+    });
+    this.version(2).stores({
+      playlists: 'id, updatedAt, createdAt',
+      videos: 'id, playlistId, [playlistId+position], completed',
+      notes: 'id, playlistId, videoId, updatedAt, *tags',
+      tasks: 'id, status, priority, playlistId, reminderAt, updatedAt',
     });
   }
 }

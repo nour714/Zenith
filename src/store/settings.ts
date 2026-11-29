@@ -9,10 +9,14 @@ export interface SettingsState {
   lang: Language;
   geminiApiKey: string;
   geminiModel: string;
+  notificationsEnabled: boolean;
+  lastDailySummaryDate?: string;
   setLang: (lang: Language) => void;
   toggleLang: () => void;
   setGeminiApiKey: (key: string) => void;
   setGeminiModel: (model: string) => void;
+  setNotificationsEnabled: (enabled: boolean) => void;
+  setLastDailySummaryDate: (date: string) => void;
   resetSettings: () => void;
 }
 
@@ -20,6 +24,8 @@ const INITIAL_SETTINGS = {
   lang: 'ar' as Language,
   geminiApiKey: '',
   geminiModel: DEFAULT_GEMINI_MODEL,
+  notificationsEnabled: false,
+  lastDailySummaryDate: undefined as string | undefined,
 };
 
 const noopStorage: StateStorage = {
@@ -40,6 +46,10 @@ export const useSettingsStore = create<SettingsState>()(
       setGeminiApiKey: (geminiApiKey) => set({ geminiApiKey: geminiApiKey.trim() }),
       setGeminiModel: (geminiModel) =>
         set({ geminiModel: geminiModel.trim() || DEFAULT_GEMINI_MODEL }),
+      setNotificationsEnabled: (notificationsEnabled) =>
+        set({ notificationsEnabled }),
+      setLastDailySummaryDate: (lastDailySummaryDate) =>
+        set({ lastDailySummaryDate }),
       resetSettings: () => set({ ...INITIAL_SETTINGS }),
     }),
     {
@@ -51,6 +61,8 @@ export const useSettingsStore = create<SettingsState>()(
         lang: state.lang,
         geminiApiKey: state.geminiApiKey,
         geminiModel: state.geminiModel,
+        notificationsEnabled: state.notificationsEnabled,
+        lastDailySummaryDate: state.lastDailySummaryDate,
       }),
     },
   ),

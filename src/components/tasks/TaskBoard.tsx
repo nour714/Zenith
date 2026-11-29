@@ -42,6 +42,7 @@ async function createTaskInDb(input: {
   description?: string;
   priority: TaskPriority;
   dueDate?: string;
+  reminderAt?: string;
   playlistId?: string;
 }) {
   const now = Date.now();
@@ -52,6 +53,7 @@ async function createTaskInDb(input: {
     status: 'todo',
     priority: input.priority,
     dueDate: input.dueDate,
+    reminderAt: input.reminderAt,
     playlistId: input.playlistId,
     createdAt: now,
     updatedAt: now,
@@ -73,6 +75,7 @@ export function TaskBoard({
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState<TaskPriority>('medium');
   const [dueDate, setDueDate] = useState('');
+  const [reminderAt, setReminderAt] = useState('');
   const [playlistId, setPlaylistId] = useState('');
 
   const [search, setSearch] = useState('');
@@ -150,12 +153,14 @@ export function TaskBoard({
       description: description.trim() || undefined,
       priority,
       dueDate: dueDate || undefined,
+      reminderAt: reminderAt ? new Date(reminderAt).toISOString() : undefined,
       playlistId: playlistId || undefined,
     });
 
     setTitle('');
     setDescription('');
     setDueDate('');
+    setReminderAt('');
     closeForm();
   };
 
@@ -238,6 +243,15 @@ export function TaskBoard({
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder={t.tasks.descriptionPlaceholder}
                 className="min-w-0 flex-1 rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-base text-[#141518] placeholder:text-[#62666F] focus:border-black/15 focus:bg-white sm:text-sm"
+              />
+
+              <input
+                type="datetime-local"
+                aria-label={t.tasks.reminderLabel}
+                title={t.tasks.reminderLabel}
+                value={reminderAt}
+                onChange={(e) => setReminderAt(e.target.value)}
+                className="min-h-[42px] rounded-xl border border-black/[0.06] bg-[#F4F5F7] px-3.5 py-2.5 text-start text-base tabular-nums text-[#141518] focus:border-black/15 focus:bg-white sm:text-xs"
               />
 
               <button

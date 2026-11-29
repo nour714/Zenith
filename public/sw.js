@@ -1,4 +1,4 @@
-const CACHE_NAME = 'masar-v2-static';
+const CACHE_NAME = 'masar-v3-static';
 const CORE_ASSETS = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -55,5 +55,31 @@ self.addEventListener('fetch', (event) => {
         return response;
       });
     }),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl =
+    (event.notification.data && event.notification.data.url) || '/#tasks';
+
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((clientList) => {
+        for (const client of clientList) {
+          if ('focus' in client) {
+            void client.focus();
+            if ('navigate' in client) {
+              return client.navigate(targetUrl);
+            }
+            return client;
+          }
+        }
+        if (self.clients.openWindow) {
+          return self.clients.openWindow(targetUrl);
+        }
+        return undefined;
+      }),
   );
 });

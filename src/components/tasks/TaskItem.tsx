@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import {
+  Bell,
   Calendar,
+  CalendarPlus,
   Check,
   CheckCircle2,
   Circle,
@@ -21,6 +23,7 @@ import {
   type TaskStatus,
 } from '@/lib/db';
 import { useTranslation } from '@/lib/i18n';
+import { exportTaskToIcs } from '@/lib/notifications';
 import { cn } from '@/lib/utils';
 
 interface TaskItemProps {
@@ -231,6 +234,16 @@ export function TaskItem({ task, playlists }: TaskItemProps) {
               </span>
             ) : null}
 
+            {task.reminderAt ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#DDF867]/60 px-2.5 py-0.5 text-xs font-medium tabular-nums text-[#141518]">
+                <Bell className="h-3 w-3" aria-hidden="true" />
+                {new Date(task.reminderAt).toLocaleTimeString([], {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
+              </span>
+            ) : null}
+
             {linkedPlaylist ? (
               <span className="inline-flex max-w-[170px] items-center gap-1 truncate rounded-full bg-[#E9EBEE] px-2.5 py-0.5 text-xs font-medium text-[#141518]">
                 <ListVideo className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -243,6 +256,16 @@ export function TaskItem({ task, playlists }: TaskItemProps) {
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            onClick={() => exportTaskToIcs(task)}
+            aria-label={t.tasks.addToCalendar}
+            title={t.tasks.addToCalendar}
+            className="rounded-full p-2.5 text-[#62666F] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518] sm:p-1.5"
+          >
+            <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+
           <button
             type="button"
             onClick={() => {

@@ -76,13 +76,6 @@ export function WorkspaceClient() {
   }, [activeTab, playlistsCount, playlistFilter, noteMode, t]);
 
   const headerPrimaryAction: HeaderPrimaryAction | undefined = useMemo(() => {
-    if (activeTab === 'home') {
-      return {
-        label: t.header.importCta,
-        onClick: () => setImportModalOpen(true),
-      };
-    }
-
     if (activeTab === 'playlists') {
       if ((playlistsCount ?? 0) === 0) return undefined;
       return {

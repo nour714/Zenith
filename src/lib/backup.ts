@@ -11,7 +11,9 @@ export const BACKUP_SCHEMA_VERSION = 1 as const;
 
 const PlaylistSchema = z.object({
   id: z.string().min(1),
-  sourceUrl: z.string().min(1),
+  kind: z.enum(['youtube', 'custom']).optional(),
+  unitLabel: z.string().optional(),
+  sourceUrl: z.string(),
   title: z.string().min(1),
   channelTitle: z.string().optional(),
   thumbnailUrl: z.string().optional(),
@@ -22,7 +24,7 @@ const PlaylistSchema = z.object({
 const VideoItemSchema = z.object({
   id: z.string().min(1),
   playlistId: z.string().min(1),
-  youtubeId: z.string().min(1),
+  youtubeId: z.string(),
   title: z.string().min(1),
   durationSec: z.number().finite().nonnegative().optional(),
   position: z.number().int().nonnegative(),

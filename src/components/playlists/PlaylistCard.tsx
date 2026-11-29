@@ -2,7 +2,13 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { ChevronDown, ExternalLink, ListVideo, Trash2 } from 'lucide-react';
+import {
+  BookOpen,
+  ChevronDown,
+  ExternalLink,
+  ListVideo,
+  Trash2,
+} from 'lucide-react';
 import { PlaylistChecklist } from '@/components/playlists/PlaylistChecklist';
 import { ProgressRing } from '@/components/playlists/ProgressRing';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -26,6 +32,7 @@ export function PlaylistCard({
   const { t } = useTranslation();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
+  const isCustom = playlist.kind === 'custom';
   const totalCount = videos.length;
   const completedCount = videos.filter((v) => v.completed).length;
   const percentage =
@@ -43,7 +50,11 @@ export function PlaylistCard({
     <article className="masar-card overflow-hidden transition-shadow hover:shadow-masar-card-hover">
       <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div className="flex min-w-0 flex-1 items-start gap-4 sm:items-center">
-          {playlist.thumbnailUrl ? (
+          {isCustom ? (
+            <div className="flex h-14 w-24 shrink-0 items-center justify-center rounded-xl bg-[#141518] text-[#DDF867] sm:h-16 sm:w-28">
+              <BookOpen className="h-6 w-6" aria-hidden="true" />
+            </div>
+          ) : playlist.thumbnailUrl ? (
             <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-xl bg-[#F4F5F7] sm:h-16 sm:w-28">
               <Image
                 src={playlist.thumbnailUrl}
@@ -85,8 +96,15 @@ export function PlaylistCard({
                     : 'bg-[#DDF867] text-[#141518]',
                 )}
               >
-                {completedCount} / {totalCount} {t.playlists.videosCount}
+                {completedCount} / {totalCount}{' '}
+                {isCustom ? t.playlists.lecturesUnit : t.playlists.videosCount}
               </span>
+
+              {isCustom ? (
+                <span className="rounded-full border border-black/[0.06] bg-[#F4F5F7] px-2.5 py-1 text-xs font-medium text-[#666A73]">
+                  {t.playlists.subjectBadge}
+                </span>
+              ) : null}
             </div>
           </div>
         </div>
@@ -95,22 +113,32 @@ export function PlaylistCard({
           <ProgressRing percentage={percentage} size={46} strokeWidth={4} />
 
           <div className="flex items-center gap-1.5">
-            <a
-              href={playlist.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={t.playlists.openPlaylist}
-              title={t.playlists.openPlaylist}
-              className="rounded-full p-2.5 text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518] sm:p-2"
-            >
-              <ExternalLink className="h-4 w-4" aria-hidden="true" />
-            </a>
+            {!isCustom && playlist.sourceUrl ? (
+              <a
+                href={playlist.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t.playlists.openPlaylist}
+                title={t.playlists.openPlaylist}
+                className="rounded-full p-2.5 text-[#666A73] transition-colors hover:bg-[#F4F5F7] hover:text-[#141518] sm:p-2"
+              >
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              </a>
+            ) : null}
 
             <button
               type="button"
               onClick={() => setConfirmOpen(true)}
-              aria-label={t.playlists.deletePlaylist}
-              title={t.playlists.deletePlaylist}
+              aria-label={
+                isCustom
+                  ? t.playlists.deleteSubject
+                  : t.playlists.deletePlaylist
+              }
+              title={
+                isCustom
+                  ? t.playlists.deleteSubject
+                  : t.playlists.deletePlaylist
+              }
               className="rounded-full p-2.5 text-[#666A73] transition-colors hover:bg-[#EF5A5A]/10 hover:text-[#EF5A5A] sm:p-2"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -121,12 +149,24 @@ export function PlaylistCard({
               onClick={onToggleExpand}
               aria-expanded={expanded}
               aria-label={
-                expanded ? t.playlists.hideVideos : t.playlists.showVideos
+                expanded
+                  ? isCustom
+                    ? t.playlists.hideLectures
+                    : t.playlists.hideVideos
+                  : isCustom
+                    ? t.playlists.showLectures
+                    : t.playlists.showVideos
               }
               className="masar-btn-secondary min-h-10 px-3.5 py-2 sm:min-h-0"
             >
               <span>
-                {expanded ? t.playlists.hideVideos : t.playlists.showVideos}
+                {expanded
+                  ? isCustom
+                    ? t.playlists.hideLectures
+                    : t.playlists.hideVideos
+                  : isCustom
+                    ? t.playlists.showLectures
+                    : t.playlists.showVideos}
               </span>
               <ChevronDown
                 className={cn(
@@ -141,16 +181,27 @@ export function PlaylistCard({
       </div>
 
       {expanded ? (
-        <div className="max-h-48 overflow-y-auto overscroll-contain border-t border-black/[0.06] bg-[#F7F8FA]/70 px-4 py-2 sm:px-6 sm:py-3">
-          <PlaylistChecklist videos={videos} />
+        <div className="max-h-72 overflow-y-auto overscroll-contain border-t border-black/[0.06] bg-[#F7F8FA]/70 px-4 py-2 sm:px-6 sm:py-3">
+          <PlaylistChecklist
+            videos={videos}
+            isCustom={isCustom}
+            playlistId={playlist.id}
+            unitLabel={playlist.unitLabel}
+          />
         </div>
       ) : null}
 
       <ConfirmDialog
         open={confirmOpen}
-        title={t.playlists.deletePlaylist}
-        description={t.playlists.confirmDelete}
-        confirmLabel={t.playlists.deletePlaylist}
+        title={isCustom ? t.playlists.deleteSubject : t.playlists.deletePlaylist}
+        description={
+          isCustom
+            ? t.playlists.confirmDeleteSubject
+            : t.playlists.confirmDelete
+        }
+        confirmLabel={
+          isCustom ? t.playlists.deleteSubject : t.playlists.deletePlaylist
+        }
         cancelLabel={t.playlists.cancel}
         onConfirm={() => void handleDelete()}
         onClose={() => setConfirmOpen(false)}

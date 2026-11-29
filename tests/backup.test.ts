@@ -64,6 +64,39 @@ describe('Masar JSON backup utilities', () => {
     expect(restored).toEqual(payload);
   });
 
+  it('creates, serializes, and parses custom subjects with empty sourceUrl and youtubeId', () => {
+    const payload = createBackupPayload({
+      exportedAt: '2026-11-29T15:00:00.000Z',
+      playlists: [
+        {
+          id: 'custom-1',
+          kind: 'custom',
+          unitLabel: 'Lecture',
+          sourceUrl: '',
+          title: 'Data Analysis',
+          createdAt: 1700000000000,
+          updatedAt: 1700000001000,
+        },
+      ],
+      videos: [
+        {
+          id: 'custom-1:1',
+          playlistId: 'custom-1',
+          youtubeId: '',
+          title: 'Lecture 1',
+          position: 0,
+          completed: false,
+        },
+      ],
+      notes: [],
+      tasks: [],
+    });
+
+    const json = serializeBackup(payload);
+    const restored = parseBackupJson(json);
+    expect(restored).toEqual(payload);
+  });
+
   it('rejects malformed JSON and invalid backup schemas', () => {
     expect(() => parseBackupJson('{not valid json')).toThrow(
       'Invalid JSON syntax.',

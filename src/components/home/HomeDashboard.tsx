@@ -351,6 +351,7 @@ export function HomeDashboard({
             ) : (
               <div className="mt-3 space-y-2.5">
                 {recentPlaylists.map((playlist) => {
+                  const isCustom = playlist.kind === 'custom';
                   const pVideos = videosByPlaylist.get(playlist.id) ?? [];
                   const done = pVideos.filter((v) => v.completed).length;
                   const total = pVideos.length;
@@ -364,7 +365,11 @@ export function HomeDashboard({
                       className="flex w-full items-center justify-between gap-2.5 rounded-2xl border border-black/[0.06] bg-[#F7F8FA]/70 p-2.5 text-start transition-all hover:bg-white hover:shadow-masar-card-hover sm:gap-3 sm:p-3"
                     >
                       <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
-                        {playlist.thumbnailUrl ? (
+                        {isCustom ? (
+                          <div className="flex h-11 w-16 shrink-0 items-center justify-center rounded-xl bg-[#141518] text-[#DDF867] sm:h-12 sm:w-20">
+                            <BookOpen className="h-5 w-5" aria-hidden="true" />
+                          </div>
+                        ) : playlist.thumbnailUrl ? (
                           <div className="relative h-11 w-16 shrink-0 overflow-hidden rounded-xl bg-[#E9EBEE] sm:h-12 sm:w-20">
                             <Image
                               src={playlist.thumbnailUrl}
@@ -387,10 +392,18 @@ export function HomeDashboard({
                           >
                             {playlist.title}
                           </p>
-                          <div className="mt-1 flex items-center gap-2">
+                          <div className="mt-1 flex flex-wrap items-center gap-1.5">
                             <span className="inline-flex rounded-full bg-[#E9EBEE] px-2.5 py-0.5 text-xs font-semibold tabular-nums text-[#141518]">
-                              {done} / {total} {t.playlists.videosCount}
+                              {done} / {total}{' '}
+                              {isCustom
+                                ? t.playlists.lecturesUnit
+                                : t.playlists.videosCount}
                             </span>
+                            {isCustom ? (
+                              <span className="inline-flex rounded-full border border-black/[0.06] bg-white px-2 py-0.5 text-[11px] font-medium text-[#666A73]">
+                                {t.playlists.subjectBadge}
+                              </span>
+                            ) : null}
                           </div>
                         </div>
                       </div>

@@ -2,6 +2,8 @@ import Dexie, { type EntityTable } from 'dexie';
 
 export interface Playlist {
   id: string;
+  kind?: 'youtube' | 'custom';
+  unitLabel?: string;
   sourceUrl: string;
   title: string;
   channelTitle?: string;

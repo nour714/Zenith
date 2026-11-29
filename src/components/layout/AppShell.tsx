@@ -95,7 +95,7 @@ export function AppShell({
       {/* Far-Start Floating Dark Icon Rail */}
       <aside
         aria-label={t.nav.primaryNav}
-        className="sticky top-4 hidden h-[calc(100dvh-2rem)] w-14 shrink-0 flex-col items-center justify-between pt-2 pb-12 lg:flex"
+        className="sticky top-4 hidden h-[calc(100dvh-2rem)] w-14 shrink-0 flex-col items-center justify-between pt-2 pb-2 lg:flex"
       >
         <div className="flex flex-col items-center gap-2 rounded-full bg-[#141518] p-2 shadow-masar-float">
           {/* Masar Logo Toggle Button */}

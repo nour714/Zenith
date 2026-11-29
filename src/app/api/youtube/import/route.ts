@@ -6,17 +6,36 @@ import {
   parsePlaylistFromInitialData,
   parsePlaylistFromRssXml,
   parseYouTubeUrl,
+  type ParsedPlaylistData,
 } from '@/lib/youtube';
 
-const MAX_PLAYLIST_ITEMS = 200;
+const MAX_PLAYLIST_ITEMS = 250;
+const MAX_CONTINUATION_PAGES = 4;
 const REQUEST_TIMEOUT_MS = 10_000;
 const YOUTUBE_OEMBED_URL = 'https://www.youtube.com/oembed';
-const YOUTUBE_BROWSE_URL = 'https://www.youtube.com/youtubei/v1/browse';
+const YOUTUBE_BROWSE_URL =
+  'https://www.youtube.com/youtubei/v1/browse?prettyPrint=false';
+const INNERTUBE_CLIENT_VERSION = '2.20250101.00.00';
 
-const BROWSER_HEADERS = {
-  'User-Agent':
-    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-  'Accept-Language': 'en-US,en;q=0.9',
+const BROWSER_USER_AGENT =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
+const INNERTUBE_HEADERS = {
+  'Content-Type': 'application/json',
+  'User-Agent': BROWSER_USER_AGENT,
+  Origin: 'https://www.youtube.com',
+  Referer: 'https://www.youtube.com/',
+  'X-YouTube-Client-Name': '1',
+  'X-YouTube-Client-Version': INNERTUBE_CLIENT_VERSION,
+};
+
+const INNERTUBE_CONTEXT = {
+  client: {
+    clientName: 'WEB',
+    clientVersion: INNERTUBE_CLIENT_VERSION,
+    hl: 'en',
+    gl: 'US',
+  },
 };
 
 const ImportRequestSchema = z.object({
@@ -139,72 +158,51 @@ async function importSingleVideoWithOEmbed(
   };
 }
 
-async function fetchContinuationPage(
-  continuationToken: string,
-  remainingSlots: number,
-) {
+async function fetchBrowsePayload(body: Record<string, unknown>): Promise<unknown> {
   const response = await fetch(YOUTUBE_BROWSE_URL, {
     method: 'POST',
     headers: {
-      ...BROWSER_HEADERS,
-      'Content-Type': 'application/json',
+      ...INNERTUBE_HEADERS,
       Accept: 'application/json',
     },
     body: JSON.stringify({
-      context: {
-        client: {
-          clientName: 'WEB',
-          clientVersion: '2.20250101.00.00',
-          hl: 'en',
-        },
-      },
-      continuation: continuationToken,
+      context: INNERTUBE_CONTEXT,
+      ...body,
     }),
     cache: 'no-store',
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
   if (!response.ok) {
-    return null;
+    throw new UpstreamError(response.status, `Upstream HTTP ${response.status}`);
   }
 
-  const json = (await response.json()) as unknown;
-  return parsePlaylistContinuation(json, remainingSlots);
+  return (await response.json()) as unknown;
 }
 
-async function importPlaylistTier1(
+async function paginatePlaylistWithContinuation(
+  parsed: ParsedPlaylistData,
   playlistId: string,
   sourceUrl: string,
-): Promise<ImportYouTubeResponse | null> {
-  const playlistUrl = `https://www.youtube.com/playlist?list=${encodeURIComponent(playlistId)}&hl=en`;
-  const html = await fetchText(playlistUrl, {
-    ...BROWSER_HEADERS,
-    Accept: 'text/html,application/xhtml+xml',
-  });
-
-  const initialData = extractYtInitialData(html);
-  if (!initialData) return null;
-
-  const parsed = parsePlaylistFromInitialData(
-    initialData,
-    playlistId,
-    MAX_PLAYLIST_ITEMS,
-  );
-  if (!parsed || parsed.videos.length === 0) return null;
-
+): Promise<ImportYouTubeResponse> {
   const videos: ImportedVideoDTO[] = [...parsed.videos];
   const seenIds = new Set(videos.map((v) => v.youtubeId));
   let token = parsed.continuationToken;
   let pagesFetched = 0;
 
-  while (token && videos.length < MAX_PLAYLIST_ITEMS && pagesFetched < 3) {
+  while (
+    token &&
+    videos.length < MAX_PLAYLIST_ITEMS &&
+    pagesFetched < MAX_CONTINUATION_PAGES
+  ) {
     pagesFetched += 1;
     try {
-      const nextPage = await fetchContinuationPage(
-        token,
+      const json = await fetchBrowsePayload({ continuation: token });
+      const nextPage = parsePlaylistContinuation(
+        json,
         MAX_PLAYLIST_ITEMS - videos.length,
       );
-      if (!nextPage || nextPage.videos.length === 0) break;
+      if (nextPage.videos.length === 0) break;
 
       for (const item of nextPage.videos) {
         if (seenIds.has(item.youtubeId)) continue;
@@ -234,13 +232,66 @@ async function importPlaylistTier1(
   };
 }
 
-async function importPlaylistTier2Rss(
+/**
+ * Tier 1: Direct InnerTube JSON API (`POST /youtubei/v1/browse?prettyPrint=false`)
+ * using `browseId: "VL<playlistId>"` to bypass HTML consent gates on cloud IPs.
+ */
+async function importPlaylistTier1InnerTube(
+  playlistId: string,
+  sourceUrl: string,
+): Promise<ImportYouTubeResponse | null> {
+  const browseId = playlistId.startsWith('VL') ? playlistId : `VL${playlistId}`;
+  const json = await fetchBrowsePayload({ browseId });
+
+  const parsed = parsePlaylistFromInitialData(
+    json,
+    playlistId,
+    MAX_PLAYLIST_ITEMS,
+  );
+  if (!parsed || parsed.videos.length === 0) return null;
+
+  return paginatePlaylistWithContinuation(parsed, playlistId, sourceUrl);
+}
+
+/**
+ * Tier 2: HTML `ytInitialData` fallback with consent bypass cookie.
+ */
+async function importPlaylistTier2Html(
+  playlistId: string,
+  sourceUrl: string,
+): Promise<ImportYouTubeResponse | null> {
+  const playlistUrl = `https://www.youtube.com/playlist?list=${encodeURIComponent(playlistId)}&hl=en`;
+  const html = await fetchText(playlistUrl, {
+    'User-Agent': BROWSER_USER_AGENT,
+    'Accept-Language': 'en-US,en;q=0.9',
+    Accept: 'text/html,application/xhtml+xml',
+    Cookie: 'SOCS=CAI; CONSENT=YES+cb',
+  });
+
+  const initialData = extractYtInitialData(html);
+  if (!initialData) return null;
+
+  const parsed = parsePlaylistFromInitialData(
+    initialData,
+    playlistId,
+    MAX_PLAYLIST_ITEMS,
+  );
+  if (!parsed || parsed.videos.length === 0) return null;
+
+  return paginatePlaylistWithContinuation(parsed, playlistId, sourceUrl);
+}
+
+/**
+ * Tier 3: Last-resort public RSS feed (`feeds/videos.xml`, limited to 15 items).
+ */
+async function importPlaylistTier3Rss(
   playlistId: string,
   sourceUrl: string,
 ): Promise<ImportYouTubeResponse | null> {
   const rssUrl = `https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(playlistId)}`;
   const xml = await fetchText(rssUrl, {
-    ...BROWSER_HEADERS,
+    'User-Agent': BROWSER_USER_AGENT,
+    'Accept-Language': 'en-US,en;q=0.9',
     Accept: 'application/xml,text/xml',
   });
 
@@ -313,40 +364,29 @@ export async function POST(request: Request) {
     );
   }
 
-  // Public Playlist: Tier 1 (ytInitialData + InnerTube) -> Tier 2 (Public RSS)
+  // Public Playlist: Tier 1 (Direct InnerTube) -> Tier 2 (HTML + consent cookie) -> Tier 3 (RSS)
   if (parsed.playlistId) {
     let sawUpstreamFailure = false;
     let sawNotFound = false;
 
-    try {
-      const tier1 = await importPlaylistTier1(
-        parsed.playlistId,
-        parsed.canonicalUrl,
-      );
-      if (tier1) {
-        return NextResponse.json(tier1, { status: 200 });
-      }
-    } catch (err) {
-      if (err instanceof UpstreamError && err.status === 404) {
-        sawNotFound = true;
-      } else {
-        sawUpstreamFailure = true;
-      }
-    }
+    const tiers = [
+      importPlaylistTier1InnerTube,
+      importPlaylistTier2Html,
+      importPlaylistTier3Rss,
+    ];
 
-    try {
-      const tier2 = await importPlaylistTier2Rss(
-        parsed.playlistId,
-        parsed.canonicalUrl,
-      );
-      if (tier2) {
-        return NextResponse.json(tier2, { status: 200 });
-      }
-    } catch (err) {
-      if (err instanceof UpstreamError && err.status === 404) {
-        sawNotFound = true;
-      } else {
-        sawUpstreamFailure = true;
+    for (const runTier of tiers) {
+      try {
+        const result = await runTier(parsed.playlistId, parsed.canonicalUrl);
+        if (result) {
+          return NextResponse.json(result, { status: 200 });
+        }
+      } catch (err) {
+        if (err instanceof UpstreamError && err.status === 404) {
+          sawNotFound = true;
+        } else {
+          sawUpstreamFailure = true;
+        }
       }
     }
 

@@ -240,7 +240,7 @@ export function extractYtInitialData(html: string): unknown | null {
 
 function collectVideosAndContinuation(
   root: unknown,
-  maxItems = 200,
+  maxItems = 250,
 ): { videos: ParsedPlaylistVideo[]; continuationToken?: string } {
   const videos: ParsedPlaylistVideo[] = [];
   const seenIds = new Set<string>();
@@ -326,7 +326,7 @@ function collectVideosAndContinuation(
 export function parsePlaylistFromInitialData(
   data: unknown,
   playlistId: string,
-  maxItems = 200,
+  maxItems = 250,
 ): ParsedPlaylistData | null {
   if (!data || typeof data !== 'object') return null;
   const root = data as Record<string, unknown>;
@@ -338,10 +338,24 @@ export function parsePlaylistFromInitialData(
   const microformat = (root.microformat as Record<string, unknown> | undefined)
     ?.microformatDataRenderer as Record<string, unknown> | undefined;
 
+  const sidebarItems = (
+    (root.sidebar as Record<string, unknown> | undefined)
+      ?.playlistSidebarRenderer as Record<string, unknown> | undefined
+  )?.items as Array<Record<string, unknown>> | undefined;
+
+  const sidebarPrimary = sidebarItems?.[0]
+    ?.playlistSidebarPrimaryInfoRenderer as Record<string, unknown> | undefined;
+  const sidebarSecondary = sidebarItems?.[1]
+    ?.playlistSidebarSecondaryInfoRenderer as Record<string, unknown> | undefined;
+  const sidebarOwner = (
+    sidebarSecondary?.videoOwner as Record<string, unknown> | undefined
+  )?.videoOwnerRenderer as Record<string, unknown> | undefined;
+
   const { videos, continuationToken } = collectVideosAndContinuation(root, maxItems);
 
   const title =
     readTextField(header?.title) ||
+    readTextField(sidebarPrimary?.title) ||
     (typeof metadata?.title === 'string' ? metadata.title.trim() : undefined) ||
     (typeof microformat?.title === 'string' ? microformat.title.trim() : undefined) ||
     (videos.length > 0 ? `Playlist ${playlistId}` : undefined);
@@ -352,13 +366,25 @@ export function parsePlaylistFromInitialData(
 
   const channelTitle =
     readTextField(header?.ownerText) ||
-    readTextField(header?.subtitle);
+    readTextField(header?.subtitle) ||
+    readTextField(sidebarOwner?.title);
 
   const bannerThumb = pickLastThumbnailUrl(
     (
       (header?.playlistHeaderBanner as Record<string, unknown> | undefined)
         ?.heroPlaylistThumbnailRenderer as Record<string, unknown> | undefined
     )?.thumbnail,
+  );
+  const sidebarThumb = pickLastThumbnailUrl(
+    (
+      sidebarPrimary?.thumbnailRenderer as Record<string, unknown> | undefined
+    )?.playlistVideoThumbnailRenderer
+      ? (
+          (
+            sidebarPrimary?.thumbnailRenderer as Record<string, unknown> | undefined
+          )?.playlistVideoThumbnailRenderer as Record<string, unknown> | undefined
+        )?.thumbnail
+      : undefined,
   );
   const microformatThumb = pickLastThumbnailUrl(microformat?.thumbnail);
   const firstVideoThumb = videos[0]
@@ -368,7 +394,7 @@ export function parsePlaylistFromInitialData(
   return {
     title,
     ...(channelTitle ? { channelTitle } : {}),
-    thumbnailUrl: bannerThumb || microformatThumb || firstVideoThumb,
+    thumbnailUrl: bannerThumb || sidebarThumb || microformatThumb || firstVideoThumb,
     videos,
     ...(continuationToken ? { continuationToken } : {}),
   };
@@ -379,7 +405,7 @@ export function parsePlaylistFromInitialData(
  */
 export function parsePlaylistContinuation(
   data: unknown,
-  maxItems = 200,
+  maxItems = 250,
 ): { videos: ParsedPlaylistVideo[]; continuationToken?: string } {
   return collectVideosAndContinuation(data, maxItems);
 }

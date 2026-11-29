@@ -267,12 +267,26 @@ describe('POST /api/youtube/import (100% keyless)', () => {
     expect(mixVideoData.videos).toHaveLength(1);
   });
 
-  it('imports a paginated playlist via Tier 1 (ytInitialData + youtubei/v1/browse) without any API key', async () => {
-    const initialData = {
-      header: {
-        playlistHeaderRenderer: {
-          title: { simpleText: 'Keyless Next.js Course' },
-          ownerText: { runs: [{ text: 'Masar Academy' }] },
+  it('imports a paginated playlist via Tier 1 Direct InnerTube browse API with VL prefix', async () => {
+    const browseFirstPage = {
+      sidebar: {
+        playlistSidebarRenderer: {
+          items: [
+            {
+              playlistSidebarPrimaryInfoRenderer: {
+                title: { runs: [{ text: 'Keyless Next.js Course' }] },
+              },
+            },
+            {
+              playlistSidebarSecondaryInfoRenderer: {
+                videoOwner: {
+                  videoOwnerRenderer: {
+                    title: { runs: [{ text: 'Masar Academy' }] },
+                  },
+                },
+              },
+            },
+          ],
         },
       },
       contents: {
@@ -297,35 +311,46 @@ describe('POST /api/youtube/import (100% keyless)', () => {
       },
     };
 
-    const fetchMock = vi.fn(async (input: string | URL | Request) => {
-      const url = String(input);
-      if (url.startsWith('https://www.youtube.com/playlist?')) {
-        return new Response(
-          `<html><script>var ytInitialData = ${JSON.stringify(initialData)};</script></html>`,
-          { status: 200 },
-        );
-      }
-      if (url === 'https://www.youtube.com/youtubei/v1/browse') {
-        return Response.json({
-          onResponseReceivedActions: [
-            {
-              appendContinuationItemsAction: {
-                continuationItems: [
-                  {
-                    playlistVideoRenderer: {
-                      videoId: 'vid000002',
-                      title: { simpleText: 'Lesson 2: Routing' },
-                      lengthSeconds: '1500',
-                    },
+    const fetchMock = vi.fn(
+      async (input: string | URL | Request, init?: RequestInit) => {
+        const url = String(input);
+        if (url === 'https://www.youtube.com/youtubei/v1/browse?prettyPrint=false') {
+          const headers = init?.headers as Record<string, string> | undefined;
+          expect(headers?.['X-YouTube-Client-Name']).toBe('1');
+          expect(headers?.Origin).toBe('https://www.youtube.com');
+
+          const body = JSON.parse(String(init?.body)) as {
+            browseId?: string;
+            continuation?: string;
+          };
+
+          if (body.browseId === 'VLPLcourse12345') {
+            return Response.json(browseFirstPage);
+          }
+
+          if (body.continuation === 'page2_token') {
+            return Response.json({
+              onResponseReceivedActions: [
+                {
+                  appendContinuationItemsAction: {
+                    continuationItems: [
+                      {
+                        playlistVideoRenderer: {
+                          videoId: 'vid000002',
+                          title: { simpleText: 'Lesson 2: Routing' },
+                          lengthSeconds: '1500',
+                        },
+                      },
+                    ],
                   },
-                ],
-              },
-            },
-          ],
-        });
-      }
-      return new Response('Not found', { status: 404 });
-    });
+                },
+              ],
+            });
+          }
+        }
+        return new Response('Not found', { status: 404 });
+      },
+    );
 
     vi.stubGlobal('fetch', fetchMock);
 
@@ -369,11 +394,84 @@ describe('POST /api/youtube/import (100% keyless)', () => {
     ]);
   });
 
-  it('falls back from Tier 1 to Tier 2 public RSS feed when ytInitialData is unavailable', async () => {
+  it('falls back to Tier 2 HTML with consent cookie when Tier 1 InnerTube fails', async () => {
+    const htmlData = {
+      header: {
+        playlistHeaderRenderer: {
+          title: { simpleText: 'HTML Consent Bypass Playlist' },
+          ownerText: { runs: [{ text: 'HTML Channel' }] },
+        },
+      },
+      contents: {
+        playlistVideoListRenderer: {
+          contents: [
+            {
+              playlistVideoRenderer: {
+                videoId: 'htmlVid01',
+                title: { simpleText: 'HTML Lesson 1' },
+                lengthSeconds: '320',
+              },
+            },
+          ],
+        },
+      },
+    };
+
+    const fetchMock = vi.fn(
+      async (input: string | URL | Request, init?: RequestInit) => {
+        const url = String(input);
+        if (url.startsWith('https://www.youtube.com/youtubei/v1/browse')) {
+          return new Response('Forbidden', { status: 403 });
+        }
+        if (url.startsWith('https://www.youtube.com/playlist?')) {
+          const headers = init?.headers as Record<string, string> | undefined;
+          expect(headers?.Cookie).toBe('SOCS=CAI; CONSENT=YES+cb');
+          return new Response(
+            `<html><script>var ytInitialData = ${JSON.stringify(htmlData)};</script></html>`,
+            { status: 200 },
+          );
+        }
+        return new Response('Not found', { status: 404 });
+      },
+    );
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    const request = new Request('http://localhost/api/youtube/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        url: 'https://www.youtube.com/playlist?list=PLhtml12345',
+      }),
+    });
+
+    const response = await POST(request);
+    expect(response.status).toBe(200);
+    const data = (await response.json()) as {
+      playlist: { id: string; title: string; channelTitle?: string };
+      videos: Array<{ youtubeId: string; title: string; durationSec?: number }>;
+    };
+
+    expect(data.playlist.id).toBe('PLhtml12345');
+    expect(data.playlist.title).toBe('HTML Consent Bypass Playlist');
+    expect(data.videos).toEqual([
+      {
+        youtubeId: 'htmlVid01',
+        title: 'HTML Lesson 1',
+        position: 0,
+        durationSec: 320,
+      },
+    ]);
+  });
+
+  it('falls back to Tier 3 public RSS feed when both Tier 1 and Tier 2 fail', async () => {
     const fetchMock = vi.fn(async (input: string | URL | Request) => {
       const url = String(input);
+      if (url.startsWith('https://www.youtube.com/youtubei/v1/browse')) {
+        return new Response('Error', { status: 500 });
+      }
       if (url.startsWith('https://www.youtube.com/playlist?')) {
-        return new Response('<html><body>No initial data</body></html>', {
+        return new Response('<html><body>Consent blocked</body></html>', {
           status: 200,
         });
       }

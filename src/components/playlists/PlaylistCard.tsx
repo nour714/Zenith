@@ -71,19 +71,13 @@ export function PlaylistCard({
           )}
 
           <div className="min-w-0 flex-1">
-            <h3
-              dir="auto"
-              className="line-clamp-2 text-base font-semibold text-[#141518]"
-            >
-              {playlist.title}
+            <h3 className="line-clamp-2 text-start text-base font-semibold text-[#141518]">
+              <bdi dir="auto">{playlist.title}</bdi>
             </h3>
 
             {playlist.channelTitle ? (
-              <p
-                dir="auto"
-                className="mt-0.5 truncate text-xs text-[#666A73]"
-              >
-                {playlist.channelTitle}
+              <p className="mt-0.5 truncate text-start text-xs text-[#666A73]">
+                <bdi dir="auto">{playlist.channelTitle}</bdi>
               </p>
             ) : null}
 

@@ -386,11 +386,8 @@ export function HomeDashboard({
                         )}
 
                         <div className="min-w-0 flex-1">
-                          <p
-                            dir="auto"
-                            className="truncate text-sm font-semibold text-[#141518]"
-                          >
-                            {playlist.title}
+                          <p className="truncate text-start text-sm font-semibold text-[#141518]">
+                            <bdi dir="auto">{playlist.title}</bdi>
                           </p>
                           <div className="mt-1 flex flex-wrap items-center gap-1.5">
                             <span className="inline-flex rounded-full bg-[#E9EBEE] px-2.5 py-0.5 text-xs font-semibold tabular-nums text-[#141518]">

@@ -1,8 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST } from '@/app/api/youtube/import/route';
 import {
+  extractYtInitialData,
   formatDuration,
   parseIsoDuration,
+  parsePlaylistFromInitialData,
+  parsePlaylistFromRssXml,
   parseYouTubeUrl,
 } from '@/lib/youtube';
 
@@ -71,30 +74,141 @@ describe('youtube helpers', () => {
     expect(formatDuration(65)).toBe('1:05');
     expect(formatDuration(undefined)).toBeNull();
   });
+
+  it('extracts and parses ytInitialData with durations, deleted filtering, and continuation', () => {
+    const sampleData = {
+      header: {
+        playlistHeaderRenderer: {
+          title: { simpleText: 'Next.js Full Course' },
+          ownerText: { runs: [{ text: 'Masar Academy' }] },
+          playlistHeaderBanner: {
+            heroPlaylistThumbnailRenderer: {
+              thumbnail: {
+                thumbnails: [
+                  { url: 'https://i.ytimg.com/vi/vid000001/hqdefault.jpg' },
+                ],
+              },
+            },
+          },
+        },
+      },
+      contents: {
+        twoColumnBrowseResultsRenderer: {
+          tabs: [
+            {
+              tabRenderer: {
+                content: {
+                  sectionListRenderer: {
+                    contents: [
+                      {
+                        itemSectionRenderer: {
+                          contents: [
+                            {
+                              playlistVideoListRenderer: {
+                                contents: [
+                                  {
+                                    playlistVideoRenderer: {
+                                      videoId: 'vid000001',
+                                      title: { runs: [{ text: 'Lesson 1: Intro' }] },
+                                      lengthSeconds: '605',
+                                    },
+                                  },
+                                  {
+                                    playlistVideoRenderer: {
+                                      videoId: 'deleted01',
+                                      title: { simpleText: 'Deleted video' },
+                                    },
+                                  },
+                                  {
+                                    continuationItemRenderer: {
+                                      continuationEndpoint: {
+                                        continuationCommand: {
+                                          token: 'cont_token_page2',
+                                        },
+                                      },
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              },
+            },
+          ],
+        },
+      },
+    };
+
+    const html = `<html><script>var ytInitialData = ${JSON.stringify(sampleData)};</script></html>`;
+    const extracted = extractYtInitialData(html);
+    expect(extracted).not.toBeNull();
+
+    const parsed = parsePlaylistFromInitialData(extracted, 'PLcourse12345');
+    expect(parsed).toEqual({
+      title: 'Next.js Full Course',
+      channelTitle: 'Masar Academy',
+      thumbnailUrl: 'https://i.ytimg.com/vi/vid000001/hqdefault.jpg',
+      continuationToken: 'cont_token_page2',
+      videos: [
+        {
+          youtubeId: 'vid000001',
+          title: 'Lesson 1: Intro',
+          position: 0,
+          durationSec: 605,
+        },
+      ],
+    });
+  });
+
+  it('parses public YouTube playlist RSS XML feed', () => {
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+      <feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/">
+        <title>TypeScript &amp; React</title>
+        <author><name>Dev Studio</name></author>
+        <entry>
+          <yt:videoId>rssVid001</yt:videoId>
+          <title>Part 1 &amp; Setup</title>
+          <media:thumbnail url="https://i.ytimg.com/vi/rssVid001/hqdefault.jpg" />
+        </entry>
+        <entry>
+          <yt:videoId>rssVid002</yt:videoId>
+          <title>Part 2: Hooks</title>
+        </entry>
+      </feed>`;
+
+    const parsed = parsePlaylistFromRssXml(xml, 'PLrss12345');
+    expect(parsed).toEqual({
+      title: 'TypeScript & React',
+      channelTitle: 'Dev Studio',
+      thumbnailUrl: 'https://i.ytimg.com/vi/rssVid001/hqdefault.jpg',
+      videos: [
+        { youtubeId: 'rssVid001', title: 'Part 1 & Setup', position: 0 },
+        { youtubeId: 'rssVid002', title: 'Part 2: Hooks', position: 1 },
+      ],
+    });
+  });
 });
 
-describe('POST /api/youtube/import', () => {
-  const originalEnv = process.env.YOUTUBE_API_KEY;
-
+describe('POST /api/youtube/import (100% keyless)', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
   });
 
-  afterEach(() => {
-    if (originalEnv === undefined) {
-      delete process.env.YOUTUBE_API_KEY;
-    } else {
-      process.env.YOUTUBE_API_KEY = originalEnv;
-    }
-  });
-
-  it('returns 400 on invalid URL or invalid JSON', async () => {
+  it('returns 400 INVALID_URL on invalid JSON or non-YouTube URL', async () => {
     const badJsonReq = new Request('http://localhost/api/youtube/import', {
       method: 'POST',
       body: '{invalid',
     });
     const badJsonRes = await POST(badJsonReq);
     expect(badJsonRes.status).toBe(400);
+    expect(((await badJsonRes.json()) as { code?: string }).code).toBe(
+      'INVALID_URL',
+    );
 
     const nonYoutubeReq = new Request('http://localhost/api/youtube/import', {
       method: 'POST',
@@ -103,78 +217,113 @@ describe('POST /api/youtube/import', () => {
     });
     const nonYoutubeRes = await POST(nonYoutubeReq);
     expect(nonYoutubeRes.status).toBe(400);
+    expect(((await nonYoutubeRes.json()) as { code?: string }).code).toBe(
+      'INVALID_URL',
+    );
+  });
 
-    const mixReq = new Request('http://localhost/api/youtube/import', {
+  it('handles RD Mix URLs: rejects playlist-only Mix and imports single video via oEmbed when v= is present', async () => {
+    const mixOnlyReq = new Request('http://localhost/api/youtube/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        url: 'https://www.youtube.com/playlist?list=RDdQw4w9WgXcQ',
+      }),
+    });
+    const mixOnlyRes = await POST(mixOnlyReq);
+    expect(mixOnlyRes.status).toBe(400);
+    expect(((await mixOnlyRes.json()) as { code?: string }).code).toBe(
+      'YOUTUBE_MIX_UNSUPPORTED',
+    );
+
+    const fetchMock = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url.startsWith('https://www.youtube.com/oembed')) {
+        return Response.json({
+          title: 'Mix Video Single',
+          author_name: 'Music Channel',
+          thumbnail_url: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
+        });
+      }
+      return new Response('Not found', { status: 404 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const mixWithVideoReq = new Request('http://localhost/api/youtube/import', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ',
       }),
     });
-    const mixRes = await POST(mixReq);
-    expect(mixRes.status).toBe(400);
-    const mixData = (await mixRes.json()) as { errorCode?: string };
-    expect(mixData.errorCode).toBe('MIX_NOT_SUPPORTED');
+    const mixWithVideoRes = await POST(mixWithVideoReq);
+    expect(mixWithVideoRes.status).toBe(200);
+    const mixVideoData = (await mixWithVideoRes.json()) as {
+      playlist: { id: string; title: string };
+      videos: Array<{ youtubeId: string }>;
+    };
+    expect(mixVideoData.playlist.id).toBe('video:dQw4w9WgXcQ');
+    expect(mixVideoData.playlist.title).toBe('Mix Video Single');
+    expect(mixVideoData.videos).toHaveLength(1);
   });
 
-  it('imports a paginated playlist via YouTube Data API v3', async () => {
-    process.env.YOUTUBE_API_KEY = 'secret-yt-key';
+  it('imports a paginated playlist via Tier 1 (ytInitialData + youtubei/v1/browse) without any API key', async () => {
+    const initialData = {
+      header: {
+        playlistHeaderRenderer: {
+          title: { simpleText: 'Keyless Next.js Course' },
+          ownerText: { runs: [{ text: 'Masar Academy' }] },
+        },
+      },
+      contents: {
+        playlistVideoListRenderer: {
+          contents: [
+            {
+              playlistVideoRenderer: {
+                videoId: 'vid000001',
+                title: { runs: [{ text: 'Lesson 1: Intro' }] },
+                lengthSeconds: '605',
+              },
+            },
+            {
+              continuationItemRenderer: {
+                continuationEndpoint: {
+                  continuationCommand: { token: 'page2_token' },
+                },
+              },
+            },
+          ],
+        },
+      },
+    };
 
     const fetchMock = vi.fn(async (input: string | URL | Request) => {
       const url = String(input);
-
-      if (url.includes('/youtube/v3/playlists?')) {
+      if (url.startsWith('https://www.youtube.com/playlist?')) {
+        return new Response(
+          `<html><script>var ytInitialData = ${JSON.stringify(initialData)};</script></html>`,
+          { status: 200 },
+        );
+      }
+      if (url === 'https://www.youtube.com/youtubei/v1/browse') {
         return Response.json({
-          items: [
+          onResponseReceivedActions: [
             {
-              snippet: {
-                title: 'Next.js Full Course',
-                channelTitle: 'Masar Academy',
-                thumbnails: {
-                  high: { url: 'https://i.ytimg.com/vi/v1/hqdefault.jpg' },
-                },
+              appendContinuationItemsAction: {
+                continuationItems: [
+                  {
+                    playlistVideoRenderer: {
+                      videoId: 'vid000002',
+                      title: { simpleText: 'Lesson 2: Routing' },
+                      lengthSeconds: '1500',
+                    },
+                  },
+                ],
               },
             },
           ],
         });
       }
-
-      if (url.includes('/youtube/v3/playlistItems?') && !url.includes('pageToken=page2')) {
-        return Response.json({
-          nextPageToken: 'page2',
-          items: [
-            {
-              snippet: { title: 'Lesson 1: Intro' },
-              contentDetails: { videoId: 'vid000001' },
-            },
-            {
-              snippet: { title: 'Deleted video' },
-              contentDetails: { videoId: 'deleted01' },
-            },
-          ],
-        });
-      }
-
-      if (url.includes('/youtube/v3/playlistItems?') && url.includes('pageToken=page2')) {
-        return Response.json({
-          items: [
-            {
-              snippet: { title: 'Lesson 2: Routing' },
-              contentDetails: { videoId: 'vid000002' },
-            },
-          ],
-        });
-      }
-
-      if (url.includes('/youtube/v3/videos?')) {
-        return Response.json({
-          items: [
-            { id: 'vid000001', contentDetails: { duration: 'PT10M5S' } },
-            { id: 'vid000002', contentDetails: { duration: 'PT25M' } },
-          ],
-        });
-      }
-
       return new Response('Not found', { status: 404 });
     });
 
@@ -193,11 +342,16 @@ describe('POST /api/youtube/import', () => {
 
     const data = (await response.json()) as {
       playlist: { id: string; title: string; channelTitle?: string };
-      videos: Array<{ youtubeId: string; title: string; position: number; durationSec?: number }>;
+      videos: Array<{
+        youtubeId: string;
+        title: string;
+        position: number;
+        durationSec?: number;
+      }>;
     };
 
     expect(data.playlist.id).toBe('PLcourse12345');
-    expect(data.playlist.title).toBe('Next.js Full Course');
+    expect(data.playlist.title).toBe('Keyless Next.js Course');
     expect(data.playlist.channelTitle).toBe('Masar Academy');
     expect(data.videos).toEqual([
       {
@@ -215,9 +369,56 @@ describe('POST /api/youtube/import', () => {
     ]);
   });
 
-  it('uses oEmbed fallback for single videos when YOUTUBE_API_KEY is unset', async () => {
-    delete process.env.YOUTUBE_API_KEY;
+  it('falls back from Tier 1 to Tier 2 public RSS feed when ytInitialData is unavailable', async () => {
+    const fetchMock = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url.startsWith('https://www.youtube.com/playlist?')) {
+        return new Response('<html><body>No initial data</body></html>', {
+          status: 200,
+        });
+      }
+      if (url.startsWith('https://www.youtube.com/feeds/videos.xml')) {
+        return new Response(
+          `<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015">
+            <title>RSS Fallback Playlist</title>
+            <author><name>RSS Channel</name></author>
+            <entry>
+              <yt:videoId>rssVid101</yt:videoId>
+              <title>RSS Video 1</title>
+            </entry>
+          </feed>`,
+          { status: 200 },
+        );
+      }
+      return new Response('Not found', { status: 404 });
+    });
 
+    vi.stubGlobal('fetch', fetchMock);
+
+    const request = new Request('http://localhost/api/youtube/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        url: 'https://www.youtube.com/playlist?list=PLfallback123',
+      }),
+    });
+
+    const response = await POST(request);
+    expect(response.status).toBe(200);
+    const data = (await response.json()) as {
+      playlist: { id: string; title: string; channelTitle?: string };
+      videos: Array<{ youtubeId: string; title: string }>;
+    };
+
+    expect(data.playlist.id).toBe('PLfallback123');
+    expect(data.playlist.title).toBe('RSS Fallback Playlist');
+    expect(data.playlist.channelTitle).toBe('RSS Channel');
+    expect(data.videos).toEqual([
+      { youtubeId: 'rssVid101', title: 'RSS Video 1', position: 0 },
+    ]);
+  });
+
+  it('imports single videos via keyless oEmbed', async () => {
     const fetchMock = vi.fn(async (input: string | URL | Request) => {
       const url = String(input);
       if (url.startsWith('https://www.youtube.com/oembed')) {
@@ -242,9 +443,7 @@ describe('POST /api/youtube/import', () => {
 
     const response = await POST(request);
     expect(response.status).toBe(200);
-    const data = await response.json();
-
-    expect(data).toEqual({
+    expect(await response.json()).toEqual({
       playlist: {
         id: 'video:abc123456',
         title: 'Single Study Video',
@@ -262,39 +461,22 @@ describe('POST /api/youtube/import', () => {
     });
   });
 
-  it('sanitizes errors and falls back to oEmbed when API fails on a watch+list URL', async () => {
-    process.env.YOUTUBE_API_KEY = 'sensitive-secret-key';
-
-    const fetchMock = vi.fn(async (input: string | URL | Request) => {
-      const url = String(input);
-      if (url.includes('googleapis.com')) {
-        return new Response('Forbidden: key sensitive-secret-key invalid', {
-          status: 403,
-        });
-      }
-      if (url.startsWith('https://www.youtube.com/oembed')) {
-        return Response.json({
-          title: 'Fallback Video Title',
-          author_name: 'Fallback Author',
-        });
-      }
-      return new Response('Error', { status: 500 });
-    });
-
+  it('returns 404 PLAYLIST_PRIVATE_OR_NOT_FOUND when both Tier 1 and Tier 2 return 404', async () => {
+    const fetchMock = vi.fn(async () => new Response('Not found', { status: 404 }));
     vi.stubGlobal('fetch', fetchMock);
 
     const request = new Request('http://localhost/api/youtube/import', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        url: 'https://www.youtube.com/watch?v=vid999999&list=PLfail12345',
+        url: 'https://www.youtube.com/playlist?list=PLprivate1234',
       }),
     });
 
     const response = await POST(request);
-    expect(response.status).toBe(200);
-    const bodyText = JSON.stringify(await response.json());
-    expect(bodyText).not.toContain('sensitive-secret-key');
-    expect(bodyText).toContain('Fallback Video Title');
+    expect(response.status).toBe(404);
+    expect(((await response.json()) as { code?: string }).code).toBe(
+      'PLAYLIST_PRIVATE_OR_NOT_FOUND',
+    );
   });
 });

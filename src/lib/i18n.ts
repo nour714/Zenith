@@ -107,6 +107,15 @@ export const dictionaries = {
       watchVideo: 'مشاهدة على يوتيوب',
       openPlaylist: 'فتح القائمة على يوتيوب',
       importErrorFallback: 'تعذر استيراد الرابط. تأكد من صحة رابط يوتيوب.',
+      errors: {
+        INVALID_URL: 'رابط غير صالح. الصق رابط فيديو أو قائمة تشغيل من يوتيوب.',
+        YOUTUBE_MIX_UNSUPPORTED:
+          'قوائم Mix التلقائية من يوتيوب غير ثابتة ولا يمكن استيرادها كاملة. جرّب رابط قائمة تشغيل عادية أو رابط فيديو واحد.',
+        PLAYLIST_PRIVATE_OR_NOT_FOUND:
+          'تعذر العثور على هذه القائمة أو الفيديو، أو قد تكون خاصة.',
+        YOUTUBE_UNAVAILABLE:
+          'يوتيوب غير متاح مؤقتاً حالياً. حاول مرة أخرى بعد قليل.',
+      },
       noVideosInPlaylist: 'لا توجد فيديوهات في هذه القائمة.',
     },
     notes: {
@@ -333,6 +342,15 @@ export const dictionaries = {
       watchVideo: 'Watch on YouTube',
       openPlaylist: 'Open playlist on YouTube',
       importErrorFallback: 'Could not import URL. Please check the YouTube link.',
+      errors: {
+        INVALID_URL: 'Please paste a valid YouTube playlist or video link.',
+        YOUTUBE_MIX_UNSUPPORTED:
+          'Auto-generated YouTube Mixes cannot be imported as playlists. Paste a regular playlist or single video link.',
+        PLAYLIST_PRIVATE_OR_NOT_FOUND:
+          'This playlist or video is private, empty, or could not be found.',
+        YOUTUBE_UNAVAILABLE:
+          'YouTube is temporarily unavailable. Please try again in a moment.',
+      },
       noVideosInPlaylist: 'No videos found in this playlist.',
     },
     notes: {

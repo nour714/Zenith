@@ -11,7 +11,7 @@ All user data—YouTube playlists, video progress, Markdown notes, and tasks—l
 ## Key Features
 
 - **YouTube Playlists & Video Tracker (`/api/youtube/import`)**
-  - Import full YouTube playlists (up to 200 items with durations) via YouTube Data API v3, or single videos via YouTube oEmbed fallback.
+  - 100% keyless import for full public YouTube playlists (up to 200 items with durations) and single videos—zero API keys or billing required.
   - Track completion per video with circular progress rings, search, and status filters.
 - **Smart Markdown Notebook + Gemini AI (`/api/ai`)**
   - Write GitHub-flavored Markdown notes (`react-markdown` + `remark-gfm`) with split/editor/preview modes, tags, `.md` import/export, and playlist/video linking.
@@ -51,9 +51,6 @@ npm install
 Copy `.env.example` to `.env.local` if you want server-side keys:
 
 ```env
-# Optional: Enables full YouTube playlist import via YouTube Data API v3 (falls back to oEmbed for single videos)
-YOUTUBE_API_KEY=
-
 # Optional: Server-side Gemini API key (users can also supply their own key in local Settings / BYOK)
 GEMINI_API_KEY=
 GEMINI_MODEL=gemini-2.5-flash
@@ -81,5 +78,5 @@ npm run build
 ## Deploying to Vercel
 
 1. Set **Framework Preset** to **Next.js** and keep the **Root Directory** at `./`.
-2. Add optional `YOUTUBE_API_KEY`, `GEMINI_API_KEY`, and `GEMINI_MODEL` in Vercel Project Environment Variables.
+2. Add optional `GEMINI_API_KEY` and `GEMINI_MODEL` in Vercel Project Environment Variables.
 3. Push `main` (and tags with `git push origin main --tags` if you want `v1-legacy-backup` on GitHub).

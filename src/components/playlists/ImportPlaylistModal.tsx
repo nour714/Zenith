@@ -2,7 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Link2, Loader2, X } from 'lucide-react';
-import type { ImportYouTubeResponse } from '@/app/api/youtube/import/route';
+import type {
+  ImportYouTubeResponse,
+  YouTubeImportErrorCode,
+} from '@/app/api/youtube/import/route';
 import { db, type VideoItem } from '@/lib/db';
 import { useTranslation } from '@/lib/i18n';
 import { useDialogFocus } from '@/lib/useDialogFocus';
@@ -50,14 +53,18 @@ export function ImportPlaylistModal({
     setNotice(null);
 
     const parsed = parseYouTubeUrl(trimmed);
-    if (parsed?.playlistId?.startsWith('RD')) {
-      setError(t.playlists.mixNotSupported);
+    if (parsed?.playlistId?.startsWith('RD') && !parsed.videoId) {
+      setError(t.playlists.errors.YOUTUBE_MIX_UNSUPPORTED);
       return;
     }
 
     if (parsed) {
       const candidateId =
-        parsed.playlistId ?? (parsed.videoId ? `video:${parsed.videoId}` : null);
+        parsed.playlistId && !parsed.playlistId.startsWith('RD')
+          ? parsed.playlistId
+          : parsed.videoId
+            ? `video:${parsed.videoId}`
+            : null;
       if (candidateId) {
         const existing = await db.playlists.get(candidateId);
         if (existing) {
@@ -78,11 +85,12 @@ export function ImportPlaylistModal({
 
       const payload = (await response.json()) as
         | ImportYouTubeResponse
-        | { error?: string; errorCode?: string };
+        | { code?: YouTubeImportErrorCode; error?: string };
 
       if (!response.ok || !('playlist' in payload)) {
-        if ('errorCode' in payload && payload.errorCode === 'MIX_NOT_SUPPORTED') {
-          setError(t.playlists.mixNotSupported);
+        const code = 'code' in payload ? payload.code : undefined;
+        if (code && code in t.playlists.errors) {
+          setError(t.playlists.errors[code]);
           return;
         }
         const message =

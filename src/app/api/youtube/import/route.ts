@@ -1,14 +1,33 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { parseIsoDuration, parseYouTubeUrl } from '@/lib/youtube';
+import {
+  extractYtInitialData,
+  parsePlaylistContinuation,
+  parsePlaylistFromInitialData,
+  parsePlaylistFromRssXml,
+  parseYouTubeUrl,
+} from '@/lib/youtube';
 
 const MAX_PLAYLIST_ITEMS = 200;
-const YOUTUBE_API_BASE = 'https://www.googleapis.com/youtube/v3';
+const REQUEST_TIMEOUT_MS = 10_000;
 const YOUTUBE_OEMBED_URL = 'https://www.youtube.com/oembed';
+const YOUTUBE_BROWSE_URL = 'https://www.youtube.com/youtubei/v1/browse';
+
+const BROWSER_HEADERS = {
+  'User-Agent':
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  'Accept-Language': 'en-US,en;q=0.9',
+};
 
 const ImportRequestSchema = z.object({
   url: z.string().trim().min(1).max(2048),
 });
+
+export type YouTubeImportErrorCode =
+  | 'INVALID_URL'
+  | 'YOUTUBE_MIX_UNSUPPORTED'
+  | 'PLAYLIST_PRIVATE_OR_NOT_FOUND'
+  | 'YOUTUBE_UNAVAILABLE';
 
 export interface ImportedVideoDTO {
   youtubeId: string;
@@ -28,67 +47,42 @@ export interface ImportYouTubeResponse {
   videos: ImportedVideoDTO[];
 }
 
-interface YouTubeThumbnailSet {
-  maxres?: { url?: string };
-  standard?: { url?: string };
-  high?: { url?: string };
-  medium?: { url?: string };
-  default?: { url?: string };
-}
-
-interface YouTubePlaylistResponse {
-  items?: Array<{
-    snippet?: {
-      title?: string;
-      channelTitle?: string;
-      thumbnails?: YouTubeThumbnailSet;
-    };
-  }>;
-}
-
-interface YouTubePlaylistItemsResponse {
-  nextPageToken?: string;
-  items?: Array<{
-    snippet?: {
-      title?: string;
-      position?: number;
-      resourceId?: { videoId?: string };
-    };
-    contentDetails?: {
-      videoId?: string;
-    };
-  }>;
-}
-
-interface YouTubeVideosResponse {
-  items?: Array<{
-    id?: string;
-    snippet?: {
-      title?: string;
-      channelTitle?: string;
-      thumbnails?: YouTubeThumbnailSet;
-    };
-    contentDetails?: {
-      duration?: string;
-    };
-  }>;
-}
-
 interface YouTubeOEmbedResponse {
   title?: string;
   author_name?: string;
   thumbnail_url?: string;
 }
 
-function pickBestThumbnail(thumbnails?: YouTubeThumbnailSet): string | undefined {
-  if (!thumbnails) return undefined;
-  return (
-    thumbnails.high?.url ||
-    thumbnails.medium?.url ||
-    thumbnails.standard?.url ||
-    thumbnails.maxres?.url ||
-    thumbnails.default?.url
-  );
+class UpstreamError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+function errorResponse(
+  code: YouTubeImportErrorCode,
+  error: string,
+  status: number,
+) {
+  return NextResponse.json({ code, error }, { status });
+}
+
+async function fetchText(url: string, headers: Record<string, string>) {
+  const response = await fetch(url, {
+    method: 'GET',
+    headers,
+    cache: 'no-store',
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (!response.ok) {
+    throw new UpstreamError(response.status, `Upstream HTTP ${response.status}`);
+  }
+
+  return await response.text();
 }
 
 async function fetchJson<T>(url: string): Promise<T> {
@@ -96,169 +90,14 @@ async function fetchJson<T>(url: string): Promise<T> {
     method: 'GET',
     headers: { Accept: 'application/json' },
     cache: 'no-store',
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
   if (!response.ok) {
-    throw new Error(`Upstream HTTP ${response.status}`);
+    throw new UpstreamError(response.status, `Upstream HTTP ${response.status}`);
   }
 
   return (await response.json()) as T;
-}
-
-async function fetchDurationsByVideoIds(
-  videoIds: string[],
-  apiKey: string,
-): Promise<Map<string, number>> {
-  const durations = new Map<string, number>();
-
-  for (let i = 0; i < videoIds.length; i += 50) {
-    const chunk = videoIds.slice(i, i + 50);
-    const params = new URLSearchParams({
-      part: 'contentDetails',
-      id: chunk.join(','),
-      key: apiKey,
-    });
-    try {
-      const data = await fetchJson<YouTubeVideosResponse>(
-        `${YOUTUBE_API_BASE}/videos?${params.toString()}`,
-      );
-      for (const item of data.items ?? []) {
-        const seconds = parseIsoDuration(item.contentDetails?.duration);
-        if (item.id && seconds !== undefined) {
-          durations.set(item.id, seconds);
-        }
-      }
-    } catch {
-      // Duration metadata is optional; keep playlist import resilient.
-    }
-  }
-
-  return durations;
-}
-
-async function importPlaylistWithApi(
-  playlistId: string,
-  sourceUrl: string,
-  apiKey: string,
-): Promise<ImportYouTubeResponse> {
-  const playlistParams = new URLSearchParams({
-    part: 'snippet',
-    id: playlistId,
-    key: apiKey,
-  });
-
-  const playlistData = await fetchJson<YouTubePlaylistResponse>(
-    `${YOUTUBE_API_BASE}/playlists?${playlistParams.toString()}`,
-  );
-  const playlistMeta = playlistData.items?.[0]?.snippet;
-  if (!playlistMeta?.title) {
-    throw new Error('Playlist not found');
-  }
-
-  const rawItems: Array<{ youtubeId: string; title: string; position: number }> = [];
-  let pageToken: string | undefined;
-
-  while (rawItems.length < MAX_PLAYLIST_ITEMS) {
-    const itemsParams = new URLSearchParams({
-      part: 'snippet,contentDetails',
-      playlistId,
-      maxResults: '50',
-      key: apiKey,
-    });
-    if (pageToken) {
-      itemsParams.set('pageToken', pageToken);
-    }
-
-    const page = await fetchJson<YouTubePlaylistItemsResponse>(
-      `${YOUTUBE_API_BASE}/playlistItems?${itemsParams.toString()}`,
-    );
-
-    for (const item of page.items ?? []) {
-      const videoId = item.contentDetails?.videoId ?? item.snippet?.resourceId?.videoId;
-      const title = item.snippet?.title?.trim();
-
-      if (
-        !videoId ||
-        !title ||
-        title === 'Deleted video' ||
-        title === 'Private video'
-      ) {
-        continue;
-      }
-
-      rawItems.push({
-        youtubeId: videoId,
-        title,
-        position: rawItems.length,
-      });
-
-      if (rawItems.length >= MAX_PLAYLIST_ITEMS) {
-        break;
-      }
-    }
-
-    if (!page.nextPageToken || rawItems.length >= MAX_PLAYLIST_ITEMS) {
-      break;
-    }
-    pageToken = page.nextPageToken;
-  }
-
-  const durations = await fetchDurationsByVideoIds(
-    rawItems.map((item) => item.youtubeId),
-    apiKey,
-  );
-
-  return {
-    playlist: {
-      id: playlistId,
-      title: playlistMeta.title,
-      channelTitle: playlistMeta.channelTitle,
-      thumbnailUrl: pickBestThumbnail(playlistMeta.thumbnails),
-      sourceUrl,
-    },
-    videos: rawItems.map((item) => ({
-      ...item,
-      durationSec: durations.get(item.youtubeId),
-    })),
-  };
-}
-
-async function importSingleVideoWithApi(
-  videoId: string,
-  sourceUrl: string,
-  apiKey: string,
-): Promise<ImportYouTubeResponse> {
-  const params = new URLSearchParams({
-    part: 'snippet,contentDetails',
-    id: videoId,
-    key: apiKey,
-  });
-
-  const data = await fetchJson<YouTubeVideosResponse>(
-    `${YOUTUBE_API_BASE}/videos?${params.toString()}`,
-  );
-  const item = data.items?.[0];
-  if (!item?.snippet?.title) {
-    throw new Error('Video not found');
-  }
-
-  return {
-    playlist: {
-      id: `video:${videoId}`,
-      title: item.snippet.title,
-      channelTitle: item.snippet.channelTitle,
-      thumbnailUrl: pickBestThumbnail(item.snippet.thumbnails),
-      sourceUrl,
-    },
-    videos: [
-      {
-        youtubeId: videoId,
-        title: item.snippet.title,
-        position: 0,
-        durationSec: parseIsoDuration(item.contentDetails?.duration),
-      },
-    ],
-  };
 }
 
 async function importSingleVideoWithOEmbed(
@@ -277,7 +116,7 @@ async function importSingleVideoWithOEmbed(
 
   const title = data.title?.trim();
   if (!title) {
-    throw new Error('Video metadata unavailable');
+    throw new UpstreamError(404, 'Video metadata unavailable');
   }
 
   return {
@@ -300,75 +139,218 @@ async function importSingleVideoWithOEmbed(
   };
 }
 
+async function fetchContinuationPage(
+  continuationToken: string,
+  remainingSlots: number,
+) {
+  const response = await fetch(YOUTUBE_BROWSE_URL, {
+    method: 'POST',
+    headers: {
+      ...BROWSER_HEADERS,
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({
+      context: {
+        client: {
+          clientName: 'WEB',
+          clientVersion: '2.20250101.00.00',
+          hl: 'en',
+        },
+      },
+      continuation: continuationToken,
+    }),
+    cache: 'no-store',
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+
+  if (!response.ok) {
+    return null;
+  }
+
+  const json = (await response.json()) as unknown;
+  return parsePlaylistContinuation(json, remainingSlots);
+}
+
+async function importPlaylistTier1(
+  playlistId: string,
+  sourceUrl: string,
+): Promise<ImportYouTubeResponse | null> {
+  const playlistUrl = `https://www.youtube.com/playlist?list=${encodeURIComponent(playlistId)}&hl=en`;
+  const html = await fetchText(playlistUrl, {
+    ...BROWSER_HEADERS,
+    Accept: 'text/html,application/xhtml+xml',
+  });
+
+  const initialData = extractYtInitialData(html);
+  if (!initialData) return null;
+
+  const parsed = parsePlaylistFromInitialData(
+    initialData,
+    playlistId,
+    MAX_PLAYLIST_ITEMS,
+  );
+  if (!parsed || parsed.videos.length === 0) return null;
+
+  const videos: ImportedVideoDTO[] = [...parsed.videos];
+  const seenIds = new Set(videos.map((v) => v.youtubeId));
+  let token = parsed.continuationToken;
+  let pagesFetched = 0;
+
+  while (token && videos.length < MAX_PLAYLIST_ITEMS && pagesFetched < 3) {
+    pagesFetched += 1;
+    try {
+      const nextPage = await fetchContinuationPage(
+        token,
+        MAX_PLAYLIST_ITEMS - videos.length,
+      );
+      if (!nextPage || nextPage.videos.length === 0) break;
+
+      for (const item of nextPage.videos) {
+        if (seenIds.has(item.youtubeId)) continue;
+        seenIds.add(item.youtubeId);
+        videos.push({
+          ...item,
+          position: videos.length,
+        });
+        if (videos.length >= MAX_PLAYLIST_ITEMS) break;
+      }
+
+      token = nextPage.continuationToken;
+    } catch {
+      break;
+    }
+  }
+
+  return {
+    playlist: {
+      id: playlistId,
+      title: parsed.title,
+      ...(parsed.channelTitle ? { channelTitle: parsed.channelTitle } : {}),
+      ...(parsed.thumbnailUrl ? { thumbnailUrl: parsed.thumbnailUrl } : {}),
+      sourceUrl,
+    },
+    videos,
+  };
+}
+
+async function importPlaylistTier2Rss(
+  playlistId: string,
+  sourceUrl: string,
+): Promise<ImportYouTubeResponse | null> {
+  const rssUrl = `https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(playlistId)}`;
+  const xml = await fetchText(rssUrl, {
+    ...BROWSER_HEADERS,
+    Accept: 'application/xml,text/xml',
+  });
+
+  const parsed = parsePlaylistFromRssXml(xml, playlistId, MAX_PLAYLIST_ITEMS);
+  if (!parsed || parsed.videos.length === 0) return null;
+
+  return {
+    playlist: {
+      id: playlistId,
+      title: parsed.title,
+      ...(parsed.channelTitle ? { channelTitle: parsed.channelTitle } : {}),
+      ...(parsed.thumbnailUrl ? { thumbnailUrl: parsed.thumbnailUrl } : {}),
+      sourceUrl,
+    },
+    videos: parsed.videos,
+  };
+}
+
 export async function POST(request: Request) {
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json(
-      { error: 'Invalid JSON request body.' },
-      { status: 400 },
-    );
+    return errorResponse('INVALID_URL', 'Please provide a valid YouTube URL.', 400);
   }
 
   const validation = ImportRequestSchema.safeParse(body);
   if (!validation.success) {
-    return NextResponse.json(
-      { error: 'Please provide a valid YouTube URL.' },
-      { status: 400 },
-    );
+    return errorResponse('INVALID_URL', 'Please provide a valid YouTube URL.', 400);
   }
 
   const parsed = parseYouTubeUrl(validation.data.url);
   if (!parsed) {
-    return NextResponse.json(
-      { error: 'Unsupported or invalid YouTube playlist/video URL.' },
-      { status: 400 },
+    return errorResponse(
+      'INVALID_URL',
+      'Unsupported or invalid YouTube link.',
+      400,
     );
   }
 
-  const apiKey = process.env.YOUTUBE_API_KEY?.trim();
-
+  // Auto-Mix (RD... / RDEM...): import the single video if present, else reject cleanly.
   if (parsed.playlistId?.startsWith('RD')) {
-    return NextResponse.json(
-      {
-        errorCode: 'MIX_NOT_SUPPORTED',
-        error:
-          'YouTube Mix playlists (RD...) are auto-generated and are not fixed playlists. Please use a regular playlist link (PL...) or a single video URL.',
-      },
-      { status: 400 },
-    );
-  }
-
-  if (parsed.playlistId) {
-    if (apiKey) {
+    if (parsed.videoId) {
       try {
-        const result = await importPlaylistWithApi(
-          parsed.playlistId,
-          parsed.canonicalUrl,
-          apiKey,
+        const videoResult = await importSingleVideoWithOEmbed(
+          parsed.videoId,
+          `https://www.youtube.com/watch?v=${encodeURIComponent(parsed.videoId)}`,
         );
-        return NextResponse.json(result, { status: 200 });
-      } catch {
-        if (parsed.videoId) {
-          try {
-            const fallback = await importSingleVideoWithOEmbed(
-              parsed.videoId,
-              `https://www.youtube.com/watch?v=${encodeURIComponent(parsed.videoId)}`,
-            );
-            return NextResponse.json(fallback, { status: 200 });
-          } catch {
-            // Fall through to sanitized error below
-          }
+        return NextResponse.json(videoResult, { status: 200 });
+      } catch (err) {
+        if (err instanceof UpstreamError && (err.status === 404 || err.status === 401)) {
+          return errorResponse(
+            'PLAYLIST_PRIVATE_OR_NOT_FOUND',
+            'This video is private or unavailable.',
+            404,
+          );
         }
-
-        return NextResponse.json(
-          { error: 'Unable to import this YouTube playlist right now.' },
-          { status: 502 },
+        return errorResponse(
+          'YOUTUBE_UNAVAILABLE',
+          'YouTube is temporarily unavailable. Please try again.',
+          502,
         );
       }
     }
 
+    return errorResponse(
+      'YOUTUBE_MIX_UNSUPPORTED',
+      'YouTube Mix playlists cannot be imported. Paste a regular playlist or single video link.',
+      400,
+    );
+  }
+
+  // Public Playlist: Tier 1 (ytInitialData + InnerTube) -> Tier 2 (Public RSS)
+  if (parsed.playlistId) {
+    let sawUpstreamFailure = false;
+    let sawNotFound = false;
+
+    try {
+      const tier1 = await importPlaylistTier1(
+        parsed.playlistId,
+        parsed.canonicalUrl,
+      );
+      if (tier1) {
+        return NextResponse.json(tier1, { status: 200 });
+      }
+    } catch (err) {
+      if (err instanceof UpstreamError && err.status === 404) {
+        sawNotFound = true;
+      } else {
+        sawUpstreamFailure = true;
+      }
+    }
+
+    try {
+      const tier2 = await importPlaylistTier2Rss(
+        parsed.playlistId,
+        parsed.canonicalUrl,
+      );
+      if (tier2) {
+        return NextResponse.json(tier2, { status: 200 });
+      }
+    } catch (err) {
+      if (err instanceof UpstreamError && err.status === 404) {
+        sawNotFound = true;
+      } else {
+        sawUpstreamFailure = true;
+      }
+    }
+
+    // If URL also carried a single video ID, fall back to importing that video.
     if (parsed.videoId) {
       try {
         const fallback = await importSingleVideoWithOEmbed(
@@ -377,52 +359,48 @@ export async function POST(request: Request) {
         );
         return NextResponse.json(fallback, { status: 200 });
       } catch {
-        return NextResponse.json(
-          { error: 'Unable to fetch video metadata from YouTube.' },
-          { status: 502 },
-        );
+        // Fall through to structured error
       }
     }
 
-    return NextResponse.json(
-      {
-        error:
-          'Full playlist import requires YOUTUBE_API_KEY on the server. Paste a single video URL to import via oEmbed.',
-      },
-      { status: 400 },
+    if (sawUpstreamFailure && !sawNotFound) {
+      return errorResponse(
+        'YOUTUBE_UNAVAILABLE',
+        'YouTube is temporarily unavailable. Please try again.',
+        502,
+      );
+    }
+
+    return errorResponse(
+      'PLAYLIST_PRIVATE_OR_NOT_FOUND',
+      'This playlist is private, empty, or could not be found.',
+      404,
     );
   }
 
+  // Single Video: Keyless oEmbed
   if (parsed.videoId) {
-    if (apiKey) {
-      try {
-        const result = await importSingleVideoWithApi(
-          parsed.videoId,
-          parsed.canonicalUrl,
-          apiKey,
-        );
-        return NextResponse.json(result, { status: 200 });
-      } catch {
-        // Fallback cleanly to oEmbed if Data API key is restricted or quota-limited.
-      }
-    }
-
     try {
       const result = await importSingleVideoWithOEmbed(
         parsed.videoId,
         parsed.canonicalUrl,
       );
       return NextResponse.json(result, { status: 200 });
-    } catch {
-      return NextResponse.json(
-        { error: 'Unable to fetch video metadata from YouTube.' },
-        { status: 502 },
+    } catch (err) {
+      if (err instanceof UpstreamError && (err.status === 404 || err.status === 401)) {
+        return errorResponse(
+          'PLAYLIST_PRIVATE_OR_NOT_FOUND',
+          'This video is private or could not be found.',
+          404,
+        );
+      }
+      return errorResponse(
+        'YOUTUBE_UNAVAILABLE',
+        'YouTube is temporarily unavailable. Please try again.',
+        502,
       );
     }
   }
 
-  return NextResponse.json(
-    { error: 'Unsupported YouTube URL.' },
-    { status: 400 },
-  );
+  return errorResponse('INVALID_URL', 'Unsupported YouTube link.', 400);
 }

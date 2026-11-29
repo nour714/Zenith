@@ -177,11 +177,11 @@ export function HomeDashboard({
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
           <button
             type="button"
             onClick={onOpenImport}
-            className="masar-btn-primary min-h-[44px] px-4 py-2 text-xs sm:text-sm"
+            className="masar-btn-primary col-span-2 min-h-[44px] w-full px-4 py-2 text-xs sm:w-auto sm:text-sm"
           >
             <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{t.home.quickImport}</span>
@@ -190,25 +190,25 @@ export function HomeDashboard({
           <button
             type="button"
             onClick={onQuickNote}
-            className="masar-btn-secondary min-h-[44px] px-4 py-2 text-xs"
+            className="masar-btn-secondary min-h-[44px] w-full px-3 py-2 text-xs sm:w-auto sm:px-4"
           >
             <FilePlus2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>{t.home.quickNote}</span>
+            <span className="truncate">{t.home.quickNote}</span>
           </button>
 
           <button
             type="button"
             onClick={onQuickTask}
-            className="masar-btn-secondary min-h-[44px] px-4 py-2 text-xs"
+            className="masar-btn-secondary min-h-[44px] w-full px-3 py-2 text-xs sm:w-auto sm:px-4"
           >
             <CheckSquare className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>{t.home.quickTask}</span>
+            <span className="truncate">{t.home.quickTask}</span>
           </button>
         </div>
       </section>
 
       {/* Row 2: Hero Progress Overview Card */}
-      <section className="masar-card p-5 sm:p-6">
+      <section className="masar-card p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="masar-section-label">{t.home.heroTitle}</p>
@@ -254,54 +254,68 @@ export function HomeDashboard({
         </div>
 
         {/* Bottom clickable stat chips */}
-        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-black/[0.06] pt-4">
+        <div className="mt-5 grid grid-cols-3 gap-2 border-t border-black/[0.06] pt-4 sm:flex sm:flex-wrap sm:items-center">
           <button
             type="button"
             onClick={() => onNavigate('playlists')}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#F4F5F7] px-3.5 py-2 text-xs font-medium text-[#141518] transition-colors hover:bg-[#E9EBEE]"
+            className="inline-flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-2xl bg-[#F4F5F7] px-2 py-2 text-center text-xs font-medium text-[#141518] transition-colors hover:bg-[#E9EBEE] sm:flex-row sm:gap-2 sm:rounded-full sm:px-3.5 sm:text-start"
           >
-            <ListVideo
-              className="h-3.5 w-3.5 text-[#666A73]"
-              aria-hidden="true"
-            />
-            <span className="font-bold tabular-nums">
-              {stats.activePlaylists}
+            <span className="inline-flex items-center gap-1.5">
+              <ListVideo
+                className="h-3.5 w-3.5 shrink-0 text-[#666A73]"
+                aria-hidden="true"
+              />
+              <span className="font-bold tabular-nums">
+                {stats.activePlaylists}
+              </span>
             </span>
-            <span className="text-[#666A73]">{t.home.activePlaylists}</span>
+            <span className="truncate text-[#666A73]">
+              {t.home.activePlaylists}
+            </span>
           </button>
 
           <button
             type="button"
             onClick={() => onNavigate('notes')}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#F4F5F7] px-3.5 py-2 text-xs font-medium text-[#141518] transition-colors hover:bg-[#E9EBEE]"
+            className="inline-flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-2xl bg-[#F4F5F7] px-2 py-2 text-center text-xs font-medium text-[#141518] transition-colors hover:bg-[#E9EBEE] sm:flex-row sm:gap-2 sm:rounded-full sm:px-3.5 sm:text-start"
           >
-            <BookOpen
-              className="h-3.5 w-3.5 text-[#666A73]"
-              aria-hidden="true"
-            />
-            <span className="font-bold tabular-nums">{stats.totalNotes}</span>
-            <span className="text-[#666A73]">{t.home.totalNotes}</span>
+            <span className="inline-flex items-center gap-1.5">
+              <BookOpen
+                className="h-3.5 w-3.5 shrink-0 text-[#666A73]"
+                aria-hidden="true"
+              />
+              <span className="font-bold tabular-nums">{stats.totalNotes}</span>
+            </span>
+            <span className="truncate text-[#666A73]">
+              {t.home.totalNotes}
+            </span>
           </button>
 
           <button
             type="button"
             onClick={() => onNavigate('tasks')}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#F4F5F7] px-3.5 py-2 text-xs font-medium text-[#141518] transition-colors hover:bg-[#E9EBEE]"
+            className="inline-flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-2xl bg-[#F4F5F7] px-2 py-2 text-center text-xs font-medium text-[#141518] transition-colors hover:bg-[#E9EBEE] sm:flex-row sm:gap-2 sm:rounded-full sm:px-3.5 sm:text-start"
           >
-            <CheckSquare
-              className="h-3.5 w-3.5 text-[#666A73]"
-              aria-hidden="true"
-            />
-            <span className="font-bold tabular-nums">{stats.pendingTasks}</span>
-            <span className="text-[#666A73]">{t.home.pendingTasks}</span>
+            <span className="inline-flex items-center gap-1.5">
+              <CheckSquare
+                className="h-3.5 w-3.5 shrink-0 text-[#666A73]"
+                aria-hidden="true"
+              />
+              <span className="font-bold tabular-nums">
+                {stats.pendingTasks}
+              </span>
+            </span>
+            <span className="truncate text-[#666A73]">
+              {t.home.pendingTasks}
+            </span>
           </button>
         </div>
       </section>
 
       {/* Row 3: 2-Column Bento Grid */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
         {/* Start Column: Continue Learning */}
-        <section className="masar-card flex flex-col justify-between p-5 sm:p-6 lg:col-span-7">
+        <section className="masar-card flex flex-col justify-between p-4 sm:p-6 lg:col-span-7">
           <div>
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-base font-semibold text-[#141518]">
@@ -347,11 +361,11 @@ export function HomeDashboard({
                       key={playlist.id}
                       type="button"
                       onClick={() => onOpenPlaylist(playlist.id)}
-                      className="flex w-full items-center justify-between gap-3 rounded-2xl border border-black/[0.06] bg-[#F7F8FA]/70 p-3 text-start transition-all hover:bg-white hover:shadow-masar-card-hover"
+                      className="flex w-full items-center justify-between gap-2.5 rounded-2xl border border-black/[0.06] bg-[#F7F8FA]/70 p-2.5 text-start transition-all hover:bg-white hover:shadow-masar-card-hover sm:gap-3 sm:p-3"
                     >
-                      <div className="flex min-w-0 flex-1 items-center gap-3">
+                      <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
                         {playlist.thumbnailUrl ? (
-                          <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-xl bg-[#E9EBEE]">
+                          <div className="relative h-11 w-16 shrink-0 overflow-hidden rounded-xl bg-[#E9EBEE] sm:h-12 sm:w-20">
                             <Image
                               src={playlist.thumbnailUrl}
                               alt=""
@@ -361,7 +375,7 @@ export function HomeDashboard({
                             />
                           </div>
                         ) : (
-                          <div className="flex h-12 w-20 shrink-0 items-center justify-center rounded-xl bg-[#E9EBEE] text-[#62666F]">
+                          <div className="flex h-11 w-16 shrink-0 items-center justify-center rounded-xl bg-[#E9EBEE] text-[#62666F] sm:h-12 sm:w-20">
                             <ListVideo className="h-5 w-5" aria-hidden="true" />
                           </div>
                         )}
@@ -395,9 +409,9 @@ export function HomeDashboard({
         </section>
 
         {/* End Column: Needs Attention + Recent Notes */}
-        <div className="space-y-5 lg:col-span-5">
+        <div className="space-y-4 sm:space-y-5 lg:col-span-5">
           {/* Card A: Needs Your Attention */}
-          <section className="masar-card p-5 sm:p-6">
+          <section className="masar-card p-4 sm:p-6">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-semibold text-[#141518]">
@@ -467,7 +481,7 @@ export function HomeDashboard({
           </section>
 
           {/* Card B: Recent Notes */}
-          <section className="masar-card p-5 sm:p-6">
+          <section className="masar-card p-4 sm:p-6">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-base font-semibold text-[#141518]">
                 {t.home.recentNotes}

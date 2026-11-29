@@ -221,10 +221,10 @@ export function AppShell({
               aria-label={t.nav[id]}
               aria-current={isActive ? 'page' : undefined}
               className={cn(
-                'flex min-h-11 items-center justify-center gap-2 rounded-full px-3.5 text-xs font-semibold transition-colors focus-visible:outline-[#DDF867]',
+                'flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors focus-visible:outline-[#DDF867]',
                 isActive
                   ? 'flex-1 bg-[#DDF867] text-[#141518] shadow-xs'
-                  : 'min-w-11 text-white/75 hover:bg-white/10 hover:text-white',
+                  : 'min-w-10 text-white/75 hover:bg-white/10 hover:text-white sm:min-w-11',
               )}
             >
               <Icon size={18} aria-hidden="true" className="shrink-0" />

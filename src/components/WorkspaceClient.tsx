@@ -21,12 +21,13 @@ import {
 } from '@/components/playlists/PlaylistsWorkspace';
 import { SettingsModal } from '@/components/settings/SettingsModal';
 import { TaskBoard } from '@/components/tasks/TaskBoard';
+import { VoiceAssistantWorkspace } from '@/components/voice/VoiceAssistantWorkspace';
 import { db } from '@/lib/db';
 import { useTranslation } from '@/lib/i18n';
 
 export function WorkspaceClient() {
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState<NavTab>('home');
+  const [activeTab, setActiveTab] = useState<NavTab>('assistant');
   const [importModalOpen, setImportModalOpen] = useState(false);
 
   const [sidebarSearch, setSidebarSearch] = useState('');
@@ -122,6 +123,9 @@ export function WorkspaceClient() {
   };
 
   const renderTab = (tab: NavTab) => {
+    if (tab === 'assistant') {
+      return <VoiceAssistantWorkspace onNavigate={setActiveTab} />;
+    }
     if (tab === 'home') {
       return (
         <HomeDashboard

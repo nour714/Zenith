@@ -13,6 +13,7 @@ export const dictionaries = {
       localWorkspace: 'مساحة عمل شخصية',
     },
     nav: {
+      assistant: 'المساعد الصوتي',
       home: 'الرئيسية',
       playlists: 'قوائم التشغيل',
       notes: 'الدفتر الذكي',
@@ -42,6 +43,7 @@ export const dictionaries = {
       newTaskCta: 'مهمة جديدة',
       closeTaskForm: 'إغلاق',
       breadcrumbs: {
+        assistant: 'مسار / المساعد الصوتي',
         home: 'مسار / الرئيسية',
         playlists: 'مسار / قوائم التشغيل',
         notes: 'مسار / الدفتر الذكي',
@@ -274,6 +276,56 @@ export const dictionaries = {
       importError: 'ملف النسخة الاحتياطية غير صالح أو تالف.',
       clearSuccess: 'تم مسح جميع البيانات.',
     },
+    voice: {
+      heroTitle: 'مساعد مسار الصوتي الحي',
+      heroSubtitle:
+        'تكلّم بحرية بالعربي أو الإنجليزي — أضف مهام، لخّص ملاحظات، وتابع كورساتك بصوتك مباشرة.',
+      statusIdle: 'جاهز للبدء',
+      statusNeedsGesture: 'اضغط للترحيب وبدء المحادثة',
+      statusConnecting: 'جارٍ الاتصال بمساعد مسار...',
+      statusListening: 'يستمع إليك الآن...',
+      statusSpeaking: 'مسار يتحدث...',
+      statusThinking: 'جارٍ تنفيذ الأمر...',
+      statusMuted: 'الميكروفون مكتوم',
+      statusEnded: 'انتهت الجلسة',
+      statusError: 'تعذر الاتصال',
+      tapToGreet: 'اضغط للترحيب وبدء المحادثة',
+      startCall: 'ابدأ المحادثة',
+      endCall: 'إنهاء المكالمة',
+      muteMic: 'كتم المايك',
+      unmuteMic: 'تشغيل المايك',
+      openSettings: 'فتح الإعدادات',
+      retry: 'إعادة المحاولة',
+      suggestionsTitle: 'جرّب تقول أو تضغط:',
+      suggestions: [
+        'إيه المهام اللي ورايا النهارده؟',
+        'ضيف مهمة أراجع المشروع بكرة بأولوية عالية',
+        'امتحني في آخر ملاحظة كتبتها',
+        'وصلت فين في كورساتي؟',
+      ],
+      transcriptTitle: 'النص المباشر والأوامر',
+      recentActionsTitle: 'أوامر تم تنفيذها',
+      emptyTranscriptTitle: 'المحادثة ستظهر هنا لحظة بلحظة',
+      emptyTranscriptDesc:
+        'تكلّم مع مسار في أي وقت أو قاطعه أثناء الكلام بشكل طبيعي.',
+      textInputPlaceholder: 'أو اكتب رسالة أثناء الجلسة...',
+      textInputConnectHint: 'ابدأ المكالمة أولاً لإرسال رسالة...',
+      sendText: 'إرسال',
+      errors: {
+        noApiKey:
+          'لم يتم إعداد مفتاح Gemini API بعد. أضف مفتاحك من الإعدادات لتشغيل المساعد الصوتي.',
+        micDenied:
+          'تم رفض إذن الميكروفون. اسمح للموقع باستخدام المايك من إعدادات المتصفح ثم حاول مجدداً.',
+        unsupported:
+          'المتصفح الحالي لا يدعم تشغيل الصوت الحي (AudioWorklet / Microphone).',
+        autoplayBlocked:
+          'المتصفح يحتاج ضغطة واحدة لتفعيل الصوت والترحيب بك.',
+        tokenFailed:
+          'تعذر إنشاء جلسة صوتية آمنة حالياً. تأكد من صحة مفتاح Gemini API.',
+        connectionError:
+          'انقطع الاتصال بالمساعد الصوتي. اضغط إعادة المحاولة للاستمرار.',
+      },
+    },
     common: {
       loading: 'جارٍ التحميل...',
       comingSoon: 'سيتم تفعيل هذه الوحدة في المرحلة القادمة.',
@@ -289,6 +341,7 @@ export const dictionaries = {
       localWorkspace: 'Personal Workspace',
     },
     nav: {
+      assistant: 'Voice Assistant',
       home: 'Overview',
       playlists: 'Playlists',
       notes: 'Smart Notebook',
@@ -318,6 +371,7 @@ export const dictionaries = {
       newTaskCta: 'New Task',
       closeTaskForm: 'Close',
       breadcrumbs: {
+        assistant: 'MASAR / VOICE ASSISTANT',
         home: 'MASAR / OVERVIEW',
         playlists: 'MASAR / PLAYLISTS',
         notes: 'MASAR / NOTEBOOK',
@@ -549,6 +603,56 @@ export const dictionaries = {
       importSuccess: 'Backup restored successfully.',
       importError: 'Invalid or corrupted backup file.',
       clearSuccess: 'All local data cleared.',
+    },
+    voice: {
+      heroTitle: 'Masar Live Voice Assistant',
+      heroSubtitle:
+        'Speak naturally in Arabic or English — manage tasks, take notes, and track courses hands-free.',
+      statusIdle: 'Ready to talk',
+      statusNeedsGesture: 'Tap to start greeting & talk',
+      statusConnecting: 'Connecting to Masar Live...',
+      statusListening: 'Listening...',
+      statusSpeaking: 'Masar is speaking...',
+      statusThinking: 'Running action...',
+      statusMuted: 'Microphone muted',
+      statusEnded: 'Session ended',
+      statusError: 'Connection issue',
+      tapToGreet: 'Tap to start greeting & talk',
+      startCall: 'Start Conversation',
+      endCall: 'End Call',
+      muteMic: 'Mute',
+      unmuteMic: 'Unmute',
+      openSettings: 'Open Settings',
+      retry: 'Try Again',
+      suggestionsTitle: 'Try saying or tapping:',
+      suggestions: [
+        'What tasks do I have today?',
+        'Add a high-priority task to review the project tomorrow',
+        'Quiz me on my latest note',
+        'How is my playlist progress?',
+      ],
+      transcriptTitle: 'Live Transcript & Actions',
+      recentActionsTitle: 'Executed Actions',
+      emptyTranscriptTitle: 'Live conversation appears here',
+      emptyTranscriptDesc:
+        'Talk naturally with Masar anytime — you can even interrupt mid-sentence.',
+      textInputPlaceholder: 'Or type a message during the call...',
+      textInputConnectHint: 'Start the call first to send a message...',
+      sendText: 'Send',
+      errors: {
+        noApiKey:
+          'No Gemini API key configured yet. Add your key in Settings to use the live voice assistant.',
+        micDenied:
+          'Microphone permission was denied. Allow mic access in your browser settings and try again.',
+        unsupported:
+          'Your current browser does not support live audio streaming (AudioWorklet / Microphone).',
+        autoplayBlocked:
+          'Your browser requires one tap to enable audio playback and start the greeting.',
+        tokenFailed:
+          'Could not start a secure live session right now. Please verify your Gemini API key.',
+        connectionError:
+          'Lost connection to the voice assistant. Tap Try Again to reconnect.',
+      },
     },
     common: {
       loading: 'Loading...',

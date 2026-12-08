@@ -7,6 +7,7 @@ import {
   CheckSquare,
   Home,
   ListVideo,
+  Mic,
   Plus,
   Settings,
 } from 'lucide-react';
@@ -37,6 +38,7 @@ const RAIL_ITEMS: Array<{
   id: Exclude<NavTab, 'settings'>;
   icon: typeof ListVideo;
 }> = [
+  { id: 'assistant', icon: Mic },
   { id: 'home', icon: Home },
   { id: 'playlists', icon: ListVideo },
   { id: 'notes', icon: BookOpen },
@@ -44,7 +46,7 @@ const RAIL_ITEMS: Array<{
 ];
 
 export function AppShell({
-  initialTab = 'home',
+  initialTab = 'assistant',
   activeTab: controlledTab,
   onSelectTab,
   onQuickImport,

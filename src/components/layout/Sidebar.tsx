@@ -8,6 +8,7 @@ import {
   CheckSquare,
   Home,
   ListVideo,
+  Mic,
   Search,
   Settings,
   X,
@@ -16,7 +17,13 @@ import { db } from '@/lib/db';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
-export type NavTab = 'home' | 'playlists' | 'notes' | 'tasks' | 'settings';
+export type NavTab =
+  | 'assistant'
+  | 'home'
+  | 'playlists'
+  | 'notes'
+  | 'tasks'
+  | 'settings';
 
 interface SidebarProps {
   activeTab: NavTab;
@@ -33,6 +40,7 @@ const WORKSPACE_ITEMS: Array<{
   id: Exclude<NavTab, 'settings'>;
   icon: typeof ListVideo;
 }> = [
+  { id: 'assistant', icon: Mic },
   { id: 'home', icon: Home },
   { id: 'playlists', icon: ListVideo },
   { id: 'notes', icon: BookOpen },
